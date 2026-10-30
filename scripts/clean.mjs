@@ -77,6 +77,8 @@ const CACHE_PATTERNS = [
   "**/.vitest",
   "**/.vitest-cache",
   "**/.vitest-cache-dev",
+  // pnpm illustrations:sheet output
+  "**/.illustration-sheets",
 ];
 
 // Generated artifacts — removed by --all. Comment notes what regenerates each.
