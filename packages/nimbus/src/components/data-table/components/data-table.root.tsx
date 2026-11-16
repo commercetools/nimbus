@@ -343,6 +343,14 @@ export const DataTableRoot = function DataTableRoot<
     hasDraggableKeys && hasExpandableContent,
     "[Nimbus] DataTable: `draggableKeys` together with expandable rows is not supported. Remove the nested rows or `renderNestedContent`, or remove `draggableKeys`."
   );
+  // Rows only stick in a scroll area with a sticky header, which needs
+  // `maxHeight`. Without it no row is sticky, so say why.
+  const hasStickyRows = !!stickyRows && stickyRows.size > 0;
+  const hasMaxHeight = !!maxHeight;
+  useDevWarning(
+    hasStickyRows && !hasMaxHeight,
+    "[Nimbus] DataTable: `stickyRows` has no effect without `maxHeight`. Rows only stick in a scroll area with a sticky header. Set `maxHeight`, or remove `stickyRows`."
+  );
   // The single rule for whether the selection column exists. Header, cells
   // and the nested row's colSpan all read it, so they cannot disagree.
   const showSelectionColumn = selectionMode !== "none";
@@ -576,7 +584,7 @@ export const DataTableRoot = function DataTableRoot<
   useStickyStacks({
     rootRef: ref,
     registry,
-    isEnabled: !!maxHeight && !!stickyRows && stickyRows.size > 0,
+    isEnabled: hasMaxHeight && hasStickyRows,
     stickyRows,
     sortedRows,
   });
