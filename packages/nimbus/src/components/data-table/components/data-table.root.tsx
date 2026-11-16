@@ -38,6 +38,7 @@ import {
   useStableKeySet,
   useDevWarning,
   useDataTableApi,
+  useStickyStacks,
 } from "../hooks";
 import { useLocalizedStringFormatter } from "@/hooks";
 import { dataTableMessagesStrings } from "../data-table.messages";
@@ -568,6 +569,16 @@ export const DataTableRoot = function DataTableRoot<
     sortedRows,
     getRowKey,
     disabledKeys,
+  });
+
+  // Rows only stick in a scroll area with a sticky header, which needs
+  // `maxHeight` (see `DataTable.Body`).
+  useStickyStacks({
+    rootRef: ref,
+    registry,
+    isEnabled: !!maxHeight && !!stickyRows && stickyRows.size > 0,
+    stickyRows,
+    sortedRows,
   });
 
   const selectionContextValue: TableSelectionContextValue = useMemo(
