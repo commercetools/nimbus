@@ -34,14 +34,10 @@ The code block becomes three layers, following the Component vs Pattern split in
   updates for streamed code. **BREAKING (unreleased):** the flat `CodeBlock`
   props API on this branch is removed; its behavior moves to the `CodeSnippet`
   pattern.
-- **Layer 3 — patterns** (`src/patterns/code/`), each with a flat-props API and
-  no own recipe:
+- **Layer 3 — pattern** (`src/patterns/code/`), with a flat-props API and no
+  own recipe:
   - `CodeSnippet` — the default snippet: title, language label, copy, download,
     and all line options.
-  - `CodeSnippetGroup` — several snippets with one visible at a time, switched
-    by tabs or a select.
-  - `JsonSnippet` — formats any value as JSON.
-  - `CommandSnippet` — shell commands with a prompt that is not copied.
 - Fixes found in the first version: aligned line-number gutter, no extra empty
   line for a trailing newline, colors for `bash`, and correct keyboard order in
   the docs.
@@ -54,9 +50,6 @@ The code block becomes three layers, following the Component vs Pattern split in
   highlighter, the highlighter provider, and the `CodeBlock` compound component
   with all its parts.
 - `nimbus-code-snippet`: the `CodeSnippet` pattern.
-- `nimbus-code-snippet-group`: the `CodeSnippetGroup` pattern.
-- `nimbus-json-snippet`: the `JsonSnippet` pattern.
-- `nimbus-command-snippet`: the `CommandSnippet` pattern.
 
 ### Modified Capabilities
 
@@ -67,7 +60,7 @@ The code block becomes three layers, following the Component vs Pattern split in
 
 - **New code**: `packages/nimbus/src/components/code-block/` (compound
   component, highlighter, provider) and `packages/nimbus/src/patterns/code/`
-  (four patterns), with stories, docs and consumer tests.
+  (one pattern), with stories, docs and consumer tests.
 - **Dependencies**: remove `prism-react-renderer` from
   `packages/nimbus/package.json`; add `refractor` (`^5.0.0`). Measured engine
   size: 24.1 KB gzip with 14 languages, compared with 26.2 KB gzip for
@@ -75,12 +68,11 @@ The code block becomes three layers, following the Component vs Pattern split in
   `pnpm check:package-shape` apply.
 - **Exports**: `CodeBlock`, `CodeHighlighterProvider`, `createPrismHighlighter`,
   `defaultCodeLanguages` and their types from the components barrel;
-  `CodeSnippet`, `CodeSnippetGroup`, `JsonSnippet`, `CommandSnippet` from the
-  patterns barrel.
+  `CodeSnippet` from the patterns barrel.
 - **Theme**: the `nimbusCodeBlock` slot recipe gets new slots; it stays
   registered in `packages/nimbus/src/theme/slot-recipes/index.ts`.
 - **i18n**: new messages for download, show more / show less, marked-line
-  announcements, copy failure, and the snippet-group switcher label; the unused
+  announcements, and copy failure; the unused
   "Code block" region label is removed; requires `pnpm extract-intl`.
 - **Changeset**: the unreleased `add-code-block-component` changeset is
   rewritten to describe the final API.

@@ -12,9 +12,9 @@ choose the parts that your layout needs.
 
 ### Best practices
 
-- **Start with a pattern:** For common cases, use `CodeSnippet`,
-  `CodeSnippetGroup`, `JsonSnippet` or `CommandSnippet`. Use the `CodeBlock`
-  parts directly only for layouts that the patterns do not cover.
+- **Start with the pattern:** For the common case, use `CodeSnippet`. Use the
+  `CodeBlock` parts directly only for layouts that `CodeSnippet` does not
+  cover.
 - **Match the language:** Set `language` to the real language of the code. This
   gives correct highlighting and a useful language label.
 - **Keep snippets short and focused:** Show the code that matters in the
@@ -41,10 +41,7 @@ choose the parts that your layout needs.
 | You want to show                                                      | Use                                                     |
 | --------------------------------------------------------------------- | ------------------------------------------------------- |
 | One snippet with a title, a language label, copy and download buttons | [`CodeSnippet`](/patterns/code/code-snippet)            |
-| The same example in several languages, with tabs or a select          | [`CodeSnippetGroup`](/patterns/code/code-snippet-group) |
-| Any value as formatted JSON                                           | [`JsonSnippet`](/patterns/code/json-snippet)            |
-| Shell commands with a prompt that is not copied                       | [`CommandSnippet`](/patterns/code/command-snippet)      |
-| A layout that the patterns do not cover                               | `CodeBlock` parts                                       |
+| A layout that the pattern does not cover                                | `CodeBlock` parts                                       |
 
 Use the `CodeBlock` parts directly for layouts such as:
 

@@ -158,7 +158,10 @@ removed):
 | `code-block-*` ES chunk (refractor + all parts)       | 82.0 KB raw, 26.7 KB gzip       |
 | All code-block files in `dist` (ES, CJS, maps, entry) | 675.9 KB                        |
 
-Final measurement, after all sections (patterns, docs, engine):
+Final measurement, after all sections (patterns, docs, engine). Measured on
+2026-10-10 with four patterns; `CodeSnippetGroup`, `JsonSnippet` and
+`CommandSnippet` were removed afterwards and the numbers were not measured
+again:
 
 | Item                                                     | Value                           |
 | -------------------------------------------------------- | ------------------------------- |
