@@ -22,15 +22,12 @@ import {
 
 ### Which one to use
 
-For common cases, use a pattern. Use the `CodeBlock` parts directly only for
-layouts that the patterns do not cover.
+For the common case, use the `CodeSnippet` pattern. Use the `CodeBlock` parts directly only for
+layouts that the pattern does not cover.
 
 | You want to show                                                      | Use                |
 | --------------------------------------------------------------------- | ------------------ |
 | One snippet with a title, a language label, copy and download buttons | `CodeSnippet`      |
-| The same example in several languages, with tabs or a select          | `CodeSnippetGroup` |
-| Any value as formatted JSON                                           | `JsonSnippet`      |
-| Shell commands with a prompt that is not copied                       | `CommandSnippet`   |
 
 ### Basic usage
 
@@ -581,8 +578,8 @@ as `window.Prism`, is changed.
 ### CodeHighlighterProvider
 
 `CodeHighlighterProvider` gives a highlighter to every `CodeBlock.Root` below
-it. It renders no DOM element. The nearest provider wins. The CodeSnippet,
-CodeSnippetGroup, JsonSnippet and CommandSnippet patterns also use it.
+it. It renders no DOM element. The nearest provider wins. The CodeSnippet
+pattern also uses it.
 
 The example below uses a small custom highlighter, because extra grammars need
 imports that are not available in live examples:

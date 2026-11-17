@@ -26,10 +26,6 @@ Compose `CodeBlock.Root` with `Header`, `Title`, `LanguageLabel`, `Actions`,
 
 ### Patterns
 
-New patterns built on `CodeBlock`:
+New pattern built on `CodeBlock`:
 
 - `CodeSnippet`: one snippet with title, language, copy and download.
-- `CodeSnippetGroup`: one example in several languages, switched by tabs or a
-  select.
-- `JsonSnippet`: any value as formatted JSON.
-- `CommandSnippet`: shell commands with a prompt that is not copied.

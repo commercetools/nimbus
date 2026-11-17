@@ -83,10 +83,6 @@
     "developer_comment": "Label of the button that shows all lines of a collapsed CodeBlock",
     "string": "Show more"
   },
-  "Nimbus.CodeSnippetGroup.switcherLabel": {
-    "developer_comment": "Default accessible name for the tabs or select that switch between the code examples of a CodeSnippetGroup",
-    "string": "Code example"
-  },
   "Nimbus.ComboBox.clearSelection": {
     "developer_comment": "aria-label for clear selection button in ComboBox",
     "string": "Effacer la sélection"

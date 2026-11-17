@@ -15,9 +15,8 @@ import {
  * CodeBlock
  * ============================================================
  * A read-only, syntax-highlighted, accessible block of source code, built
- * from parts. For common layouts, use the patterns `CodeSnippet`,
- * `CodeSnippetGroup`, `JsonSnippet` and `CommandSnippet`; use `CodeBlock`
- * directly for custom layouts.
+ * from parts. For a common layout, use the pattern `CodeSnippet`; use
+ * `CodeBlock` directly for custom layouts.
  *
  * @see {@link https://nimbus-documentation.vercel.app/components/data-display/code-block}
  *

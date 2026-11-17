@@ -108,9 +108,7 @@
       `addedLinesStart`, `addedLinesEnd`, `removedLinesStart`,
       `removedLinesEnd`; keep `copyCode`, `copied`; remove `regionLabel`
       (unnamed blocks are not regions).
-- [x] 5.2 Add pattern messages: `Nimbus.CodeSnippetGroup.switcherLabel` ("Code
-      example").
-- [x] 5.3 Run `pnpm extract-intl` and confirm the generated files and `en`
+- [x] 5.2 Run `pnpm extract-intl` and confirm the generated files and `en`
       defaults.
 
 ## 6. CodeBlock stories and tests
@@ -153,23 +151,13 @@
       with play functions for every scenario in
       `specs/nimbus-code-snippet/spec.md`, `.mdx`, `.dev.mdx`, `.docs.spec.tsx`,
       `index.ts`. Reuse docs content from the first version.
-- [x] 7.3 `patterns/code/code-snippet-group/`: same file set plus `.i18n.ts`;
-      built from `CodeBlock` parts with `Tabs` or `Select`; play functions for
-      arrow-key switching, select switching and its accessible name, single
-      item, copy and download following the selected item, controlled selection.
-- [x] 7.4 `patterns/code/json-snippet/`: same file set; a safe stringify utility
-      with unit tests for indentation, circular references, `BigInt` and
-      `undefined`; play functions for highlighting and copying formatted JSON.
-- [x] 7.5 `patterns/code/command-snippet/`: same file set; play
-      functions for the prompt, no prompt, output lines, copy without prompts,
-      floating copy button, region only with `aria-label`.
-- [x] 7.6 Confirm that no pattern folder contains a `.recipe.ts` or `.slots.tsx`
+- [x] 7.3 Confirm that no pattern folder contains a `.recipe.ts` or `.slots.tsx`
       file.
 
 ## 8. Documentation
 
 - [x] 8.1 Rewrite `code-block.mdx` for the compound API: start "When to use"
-      with a table that points to the four patterns; fix the keyboard table so
+      with a table that points to the pattern; fix the keyboard table so
       it matches DOM order.
 - [x] 8.2 Rewrite `code-block.dev.mdx` and `code-block.docs.spec.tsx` with
       composition examples: copy without header, title, diff lines, collapse,
@@ -190,7 +178,7 @@
 - [x] 9.2 Confirm `packages/nimbus/src/components/index.ts` and
       `packages/nimbus/src/patterns/index.ts` expose all new exports.
 - [x] 9.3 Rewrite `.changeset/add-code-block-component.md` for consumers: the
-      `CodeBlock` compound component and the four patterns.
+      `CodeBlock` compound component and the `CodeSnippet` pattern.
 
 ## 10. Validation
 

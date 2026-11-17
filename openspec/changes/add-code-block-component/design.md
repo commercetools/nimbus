@@ -42,8 +42,6 @@ Constraints:
 - Editing code (that is an editor, not a display component).
 - Focus/dim lines, error/warning lines, auto-scroll for logs. Each was found 0–1
   times in our repositories. They can be added later on the same `Content` part.
-- Remembering the selected language across `CodeSnippetGroup`s (the docs kit
-  does this with `localStorage`); deferred until a product needs it.
 - Comment notation (`[!code ++]`) or Markdown meta strings (`{1,3-4}`) as an
   API. Props are the API; the Markdown follow-up can map fence meta to props.
 - Automatic language detection, virtualization, terminal window frames.
@@ -65,7 +63,7 @@ that do "not need [their] own recipe". The code block maps onto that:
 | ----- | ------------------------------------------------------------------ | ---------------------------- |
 | 1     | `CodeHighlighter` engine interface                                 | `src/components/code-block/` |
 | 2     | `CodeBlock` compound component                                     | `src/components/code-block/` |
-| 3     | `CodeSnippet`, `CodeSnippetGroup`, `JsonSnippet`, `CommandSnippet` | `src/patterns/code/`         |
+| 3     | `CodeSnippet`                                                      | `src/patterns/code/`         |
 
 All visual treatment lives in the `CodeBlock` recipe, because patterns may not
 have their own recipe. A pattern only arranges parts and passes props.
@@ -309,8 +307,8 @@ reason.
   a `Title` is rendered; `aria-label` wins over the `Title` text (through
   `aria-labelledby`). Without a name it is a plain `section`. A fixed default
   name made several blocks on one page into landmarks with the same name,
-  which fails axe `landmark-unique`; the patterns follow the same rule (no
-  default "Command" name).
+  which fails axe `landmark-unique`; `CodeSnippet` follows the same rule (no
+  default name).
 - **No name on `code`.** `<code>` never has an accessible name, because ARIA
   prohibits it.
 - **Focusable code area.** The `pre` keeps `tabIndex={0}` so overflowing code
@@ -345,8 +343,8 @@ reason).
 
 ### Decision 10: Patterns
 
-All patterns live in `src/patterns/code/` and are exported through
-`src/patterns/index.ts`. They follow the existing pattern file set (no recipe,
+The pattern lives in `src/patterns/code/` and is exported through
+`src/patterns/index.ts`. It follows the existing pattern file set (no recipe,
 no slots).
 
 - **`CodeSnippet`** — `code`, `language`, `title`, `showLanguage` (default
@@ -355,36 +353,20 @@ no slots).
   `footer`.
   - A `Header` is rendered when a title or the language label is shown.
   - Otherwise the actions float inside `Content`.
-- **`CodeSnippetGroup`** —
-  `items: { key, label, code, language?, fileName? }[]`,
-  `switcher: "tabs" | "select"` (default `"tabs"`), `selectedKey`,
-  `defaultSelectedKey`, `onSelectionChange` (names as in Nimbus `Tabs`), and
-  shared snippet options.
-  - Built from `CodeBlock` parts plus Nimbus `Tabs` or `Select`.
-  - Copy and download act on the selected item.
-  - The download button is shown when the selected item has a `fileName`.
-  - The select gets a localized accessible name.
-- **`JsonSnippet`** — `value: unknown`, `indent` (default 2), and the
-  `CodeSnippet` options except `code`/`language`. It formats with
-  `JSON.stringify` and never throws: circular references become `"[Circular]"`,
-  and `BigInt` values become their decimal string.
-- **`CommandSnippet`** — `command`, `language` (default `bash`), `prompt`
-  (default `"$"`), `outputLines`, `size`, `aria-label`, `onCopy`.
-  - No header.
-  - Copy floats inside `Content` and copies the command without prompts.
+
+Further patterns (a tabbed or select-based group of examples, a JSON snippet and
+a command snippet) are deferred until a product asks for them. They can be built
+on `CodeBlock` and `CodeSnippet` without changing this change's API.
 
 ### Decision 11: Names and discoverability
 
 - **`CodeBlock`.** The component keeps this name: it is the block sibling of
   inline `Code`, and the name Chakra uses for its compound API.
-- **"Snippet" for the patterns.** The dashboard named both of its stand-ins
+- **"Snippet" for the pattern.** The dashboard named both of its stand-ins
   `CodeSnippet`, and IBM Carbon uses `CodeSnippet`.
-- **Docs search.** `CodeSnippet` and `CodeSnippetGroup` contain "Code", and
-  `JsonSnippet` and `CommandSnippet` match the words people search for ("json",
-  "command").
 - **Cross-links.** Patterns appear in a separate docs section. The `CodeBlock`
-  docs ("When to use") therefore start with a table that points to the four
-  patterns, and each pattern links back to `CodeBlock` for custom layouts.
+  docs ("When to use") therefore start with a table that points to the
+  pattern, and the pattern links back to `CodeBlock` for custom layouts.
 
 ## Risks / Trade-offs
 
@@ -415,8 +397,6 @@ no slots).
 - [44×44px touch targets conflict with the compact `sm` copy button (24px high
   on this branch)] → Extend the hit area with a pseudo-element; the visible size
   stays compact.
-- [Patterns use `Tabs` and `Select`] → Both are already in Nimbus; consumers who
-  do not use `CodeSnippetGroup` do not pay for them (tree shaking).
 
 ## Migration Plan
 
@@ -442,6 +422,3 @@ Rollback: revert the change; nothing else depends on it.
   direct `refractor` dependency?
 - **Global highlighter.** Should the highlighter also be configurable on
   `NimbusProvider`, in addition to `CodeHighlighterProvider`?
-- **Tabs or select.** For `CodeSnippetGroup`, should the docs recommend a number
-  of items above which `switcher="select"` is preferred? The developer settings
-  page uses a select for about 15 formats.
