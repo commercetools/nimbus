@@ -328,3 +328,149 @@ Charts SHALL accept optional layout props.
 - **THEN** the live region SHALL still announce the default text for the active
   data point
 - **AND** the visible content SHALL be hidden from assistive technology
+
+### Requirement: Chart Labels and Center Content
+
+Charts SHALL accept optional text labels on data marks and optional content in
+the center of a donut or a radial ring.
+
+#### Scenario: Value labels
+
+- **WHEN** `BarChart`, `LineChart` or `Chart.Bar` receives `showValueLabels`
+- **THEN** each data mark SHALL show its value, formatted with `valueFormatter`
+  when it is set
+- **AND** the text SHALL use the `fg` or `fg.subtle` token
+- **AND** without `showValueLabels` no value labels SHALL be shown
+
+#### Scenario: Category labels on horizontal bars
+
+- **WHEN** `BarChart` has `orientation="horizontal"` and `showCategoryLabels`
+- **THEN** each bar SHALL show its category name
+
+#### Scenario: Pie and radial labels
+
+- **WHEN** `PieChart` or `RadialChart` receives `showLabels`
+- **THEN** each slice or ring SHALL show a label
+- **AND** `PieChart` `labelContent` SHALL choose between the category name and
+  the value
+- **AND** a label drawn on a colored shape SHALL have at least 4.5:1 contrast
+  against that color in light and dark mode
+
+#### Scenario: Center content
+
+- **WHEN** `PieChart` (with `innerRadius`) or `RadialChart` receives
+  `centerContent`
+- **THEN** the content SHALL be drawn in the center of the hole
+- **AND** text in it SHALL use the Nimbus text tokens
+- **AND** without `centerContent` nothing SHALL be drawn there
+
+### Requirement: Chart Highlight and Default Active Point
+
+Charts SHALL accept `highlightedIndex` and `defaultActiveIndex`.
+
+#### Scenario: Highlighted data point
+
+- **WHEN** `BarChart`, `PieChart` or `RadialChart` has `highlightedIndex`
+- **THEN** that data point SHALL be drawn with a second signal besides color,
+  such as a larger size or an outline
+- **AND** the tooltip and the keyboard behavior SHALL not change
+- **AND** without `highlightedIndex` no point SHALL be highlighted
+
+#### Scenario: Default active point
+
+- **WHEN** a chart has `defaultActiveIndex`
+- **THEN** the tooltip SHALL show that data point before any interaction
+- **AND** the live region SHALL announce it
+- **AND** without it the tooltip SHALL start closed
+
+### Requirement: Chart Config Icons
+
+`ChartConfigEntry` SHALL accept an optional `icon`.
+
+#### Scenario: Icon in legend and tooltip
+
+- **WHEN** a config entry has an `icon`
+- **THEN** the legend and the tooltip SHALL show the icon next to the text label
+- **AND** the text label SHALL still be shown
+- **AND** the icon SHALL be hidden from assistive technology
+
+#### Scenario: No icon
+
+- **WHEN** a config entry has no `icon`
+- **THEN** the legend and the tooltip SHALL show the color swatch, as before
+
+### Requirement: Chart Category and Sign Colors
+
+`BarChart` and `Chart.Bar` SHALL accept `colorByCategory` and `negativePalette`.
+
+#### Scenario: Color by category
+
+- **WHEN** a single-series bar chart has `colorByCategory`
+- **THEN** each bar SHALL take its color from the `config` entry that is named
+  by its `xAxisKey` value
+- **AND** the legend SHALL list the categories
+
+#### Scenario: Negative values
+
+- **WHEN** `negativePalette` is set and a value is below zero
+- **THEN** that bar SHALL use the `negativePalette` color
+- **AND** bars with other values SHALL keep the series color
+
+#### Scenario: Not set
+
+- **WHEN** neither prop is set
+- **THEN** all bars of a series SHALL use the series color
+
+### Requirement: Chart Fill and Grid Options
+
+Charts SHALL accept optional props for the fill and the grid.
+
+#### Scenario: Area fill
+
+- **WHEN** `AreaChart` or `Chart.Area` receives `fill="solid"`
+- **THEN** the area SHALL use one flat opacity of the series color
+- **AND** with `fill="gradient"` or no `fill`, the area SHALL use the gradient
+  described in "Area fill"
+
+#### Scenario: Y axis tick count
+
+- **WHEN** `Chart.YAxis` receives `tickCount`
+- **THEN** the axis SHALL aim for that number of labels
+
+#### Scenario: Radar grid
+
+- **WHEN** `RadarChart` receives `showRadialLines` or `gridFill`
+- **THEN** the spokes SHALL be shown or hidden, and the grid area SHALL be
+  filled or not
+- **AND** without them the spokes SHALL be shown and the grid SHALL not be
+  filled
+
+#### Scenario: Radial grid and ends
+
+- **WHEN** `RadialChart` receives `showGrid` or `cornerRadius`
+- **THEN** a circle grid SHALL be drawn behind the rings, or the ring ends SHALL
+  be rounded
+- **AND** without them there SHALL be no grid and the ends SHALL be square
+
+### Requirement: Chart Tooltip Appearance
+
+Charts SHALL accept `tooltipIndicator` and `showTooltipLabel`.
+
+#### Scenario: Indicator
+
+- **WHEN** `tooltipIndicator` is `"line"` or `"none"`
+- **THEN** the visible tooltip mark of each row SHALL be a line or SHALL be
+  left out
+- **AND** each row SHALL still show the series label
+- **AND** the live region text SHALL not change
+
+#### Scenario: Hidden label
+
+- **WHEN** `showTooltipLabel` is false
+- **THEN** the visible tooltip SHALL not show the category label
+- **AND** the live region SHALL still announce it
+
+#### Scenario: Defaults
+
+- **WHEN** neither prop is set
+- **THEN** the tooltip SHALL show the color swatch and the label, as before
