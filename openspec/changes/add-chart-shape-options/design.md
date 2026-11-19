@@ -398,10 +398,10 @@ reference marks and tooltip appearance (change
 | `curve`               | `"monotone"`                      | archived `design.md`, decision 8a                                                                               |
 | `showDots`            | `false`                           | `dot={false}` today                                                                                             |
 | `connectNulls`        | `false`                           | Recharts default is `false` for Area (`Area.d.ts:260`); for Line I did not check the default. A task checks it. |
-| `fillOpacity` (Radar) | `0.3`                             | `radar-chart.tsx:14`                                                                                            |
+| `polygonFillOpacity` (Radar) | `0.3`                             | `radar-chart.tsx:14`                                                                                            |
 | `gridShape` (Radar)   | `"polygon"`                       | `PolarGrid.d.ts:103`                                                                                            |
 | `stacked`             | `false`; also accepts `"percent"` | widening a boolean input type keeps old code valid                                                              |
-| `fill` (Area) | `"gradient"` | the current gradient (`chart-area.tsx:36-41`) |
+| `areaFill` (Area) | `"gradient"` | the current gradient (`chart-area.tsx:36-41`) |
 | `showValueLabels` | `false` | no labels today |
 | `showLabels`, `labelContent` (Pie, Radial) | `false` | no labels today |
 | `showRadialLines` (Radar) | `true` | `PolarGrid.d.ts:104` |
