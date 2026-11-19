@@ -1,169 +1,165 @@
-## 1. Phase 0: checks before building
+## 0. How to use this file (read before any task)
 
-- [ ] 1.1 Compute the contrast of each chart palette solid
-      (`var(--nimbus-colors-<palette>-9)`) against `bg` in light and dark mode
-      (WCAG 1.4.11, 3:1), and of white text on the solid (4.5:1, for labels
-      inside slices). Write the numbers into `design.md`. Nothing computed this
-      before; archived `design.md` relies on APCA only
-- [ ] 1.2 Test the chart with a screen reader (VoiceOver and one more) for a
-      double accessible-name announcement (group with `aria-label` plus the
-      Recharts `role="application"`). Write the result into `design.md`. If a
-      screen reader is not available, write "not tested"
-- [ ] 1.3 Spike: with Recharts 3.10.1 in Storybook, check (a) what a
-      `tickFormatter` receives with `stackOffset="expand"`, (b) what `RadialBar`
-      draws when a value is above the `PolarAngleAxis` domain, (c) the default
-      of `connectNulls` for `Line`, (d) horizontal bars with the Nimbus axis
-      parts, (e) a typed generic `<T>` with a fallback to `string` for
-      `xAxisKey` and `series` (open decision 1), (f) that `shape` or
-      `activeBar` on one bar keeps the keyboard tooltip working, (g) the data
-      rules of `colorByCategory`, (h) concentric pie rings from an array
-      `valueKey` (config keys, legend rule, announcement), (i) stacked radial
-      segments from an array `valueKey` (`RadialBar` `stackId`), (j) a radial
-      sweep above 360 degrees (radial `label` uses 470), (k) `separator`
-      `"none"`: which palettes touch badly. Write each result into `design.md`
-- [ ] 1.4 Confirm the open decisions in `design.md` with the user (9 and 10 for
-      the variants; 8 is decided) and update the delta spec and these
-      tasks if an answer differs from the recommendation
-- [ ] 1.5 Make a coverage check list from the table in `design.md`: one story
-      per variant (70). Each story must show the variant with Nimbus
-      props only. Keep the list in `chart.playground.variants.stories.tsx` or a
-      new file, so a missing variant is easy to see
+**Brief for an implementer.** Each task below is meant to be one short brief.
+A brief must contain: the task ID, the files to change (and to leave alone), the
+prop table row, the spec requirement and scenarios to satisfy, the test to
+write first, the commands to run, and the spike results it depends on. Do not
+edit `design.md` or `tasks.md` unless the task says so. Do not touch files of
+another task that runs in parallel.
+
+**Task order inside a feature:** write the failing story first, then implement,
+then docs. Use the prop table below for names, types and defaults. If a name,
+type or default is missing, stop and ask; do not invent one.
+
+**Paths** (all under `packages/nimbus/src/components/`):
+- shared: `chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
+  `chart/chart-container.tsx`, `chart/chart.context.tsx`, `chart/chart.tsx`
+  (the `Chart` namespace), `chart/components/*.tsx` and `chart/components/index.ts`,
+  `chart/chart.slots.tsx`, `chart/chart.recipe.ts`, `chart/chart.i18n.ts`,
+  `chart/utils/`
+- per chart `<x>-chart/` with `<x>-chart.tsx`, `<x>-chart.types.ts`,
+  `<x>-chart.stories.tsx`, `<x>-chart.mdx` (designer), `<x>-chart.dev.mdx`,
+  `<x>-chart.docs.spec.tsx`, `index.ts`; `x` is bar, line, area, pie, radar,
+  radial
+- composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
+  `chart/chart.docs.spec.tsx`
+- changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
+  "Experimental"; follow `docs/changeset-conventions.md`)
+
+**Definition of done for every feature task (checklist):**
+1. Types in `*.types.ts` with JSDoc and `@experimental` on every new prop or part.
+2. Story with play function written first (failing), then passing; stories without
+   the new prop stay unchanged.
+3. Designer docs `<x>-chart.mdx` (and `chart.mdx` when a `Chart.*` part changes).
+4. Developer docs `<x>-chart.dev.mdx` (and `chart.dev.mdx` for parts).
+5. `<x>-chart.docs.spec.tsx` with a consumer example per new prop.
+6. A changeset.
+7. Tick the task in this file.
+8. If text read by a screen reader changes, update `chart.i18n.ts` and run
+   `pnpm extract-intl`.
+9. Search `.claude/skills/`, `.claude/commands/` and `docs/` for text that names
+   the chart props (CLAUDE.md "Keep docs and tooling in sync").
+10. Run `pnpm lint`, `pnpm --filter @commercetools/nimbus typecheck:dev`,
+    `pnpm test <file>`, and at the end of a phase `pnpm check:bundle-size`.
+
+**Parallel plan.** Tasks that change the same file must run in sequence:
+`chart/chart.types.ts`, `chart/chart.context.tsx`, `chart/chart-container.tsx`,
+`chart/chart.tsx`, `chart/components/chart-tooltip.tsx`. Tasks that change only
+one `<x>-chart/` folder can run in parallel with tasks of other folders.
+
+## Prop table (names, types, defaults)
+
+All props are optional and `@experimental`. "All charts" means the six charts
+and `Chart.Root` (shared props go into `ChartBaseProps`).
+
+| Prop | On | Type | Default | Mapping | Spec requirement |
+| --- | --- | --- | --- | --- | --- |
+| `innerRadius` | `PieChart` | `number` (0 to 95, percent of the outer radius) | `0` | `Pie innerRadius` as `` `${n}%` `` | Donut Pie |
+| `maxValue` | `RadialChart` | `number` (greater than 0) | not set | `PolarAngleAxis domain [0, maxValue]`; plot `min(value, maxValue)` | Radial Fixed Maximum |
+| `showYAxis` | `BarChart`, `LineChart`, `AreaChart` | `boolean` | `false` | renders `Chart.YAxis` | Chart Y Axis |
+| `Chart.YAxis` `tickCount` | part | `number` | not set | `YAxis tickCount` | Chart Y Axis |
+| `valueFormatter` | all charts | `(value: number) => string` | not set | tooltip, Y ticks, labels, live region | Chart Value Formatting |
+| `categoryFormatter` | Bar, Line, Area, Radar, `Chart.Root` | `(value: string) => string` | not set | `XAxis` or `PolarAngleAxis tickFormatter` | Chart Value Formatting |
+| `tooltipLabelFormatter` | all charts | `(label: string) => string` | not set | tooltip label and live region text | Chart Value Formatting |
+| `onActiveDataPointChange` | all charts | `(point: ChartDataPoint \| undefined) => void` | not set | chart-level mouse and keyboard state | Chart Data Point Events |
+| `onDataPointClick` | all charts | `(point: ChartDataPoint) => void` | not set | Bar, Pie, Radial: item `onClick`; Line, Area, Radar: chart `onClick` and `activeIndex`; Space key | Chart Data Point Events |
+| `highlightedIndex` | Bar, Pie, Radial | `number` | not set | `Cell` or `shape` | Highlight and Default Active Point |
+| `defaultActiveIndex` | all charts | `number` | not set | `Tooltip defaultIndex` | Highlight and Default Active Point |
+
+`ChartDataPoint<TDatum extends object = object> = { index: number; datum: TDatum; seriesKey?: string }`.
+`series` becomes `readonly string[]`; `xAxisKey` stays `string`.
+
+## 1. Phase 0: checks before building (spikes and baseline)
+
+- [ ] A0.1 Baseline: in this worktree run `pnpm test packages/nimbus/src/components/chart`
+      and the six chart story files, and write the pass counts into a comment on
+      the first pull request. If anything fails before changes, stop
+- [ ] A0.2 Confirm how MCP data is produced (`packages/nimbus-mcp`): is chart data
+      generated from the docs build? Write the answer into `design.md`
+- [ ] A0.3 Screen reader test (needs a human with VoiceOver and one more reader):
+      is the chart name announced twice (group with `aria-label` plus the Recharts
+      `role="application"`)? Write the result into `design.md`; "not tested" is
+      an allowed result
+- [ ] A0.4 Spike Space handler: can a Nimbus child component read the active data
+      point index with the read-only Recharts hooks (`useActiveTooltipDataPoints`,
+      `useIsTooltipActive`, `recharts/es6/index.js:70`) and handle `keydown` for
+      Space on the chart root? Write the result into `design.md`
+- [ ] A0.5 Spike Escape: can the tooltip be hidden from Nimbus code (for example
+      with the `active` prop)? Write the result. If not feasible, record that
+      Escape is not shipped
+- [ ] A0.6 Confirm with the user the items marked "not yet confirmed" in the
+      `design.md` section "Decisions made after the reviewer round"
 
 ## 2. Phase 1: donut pie and radial fixed maximum
 
-- [ ] 2.1 Write failing stories: `PieChart` with `innerRadius` (hole drawn, 2 px
-      `bg` stroke, legend, tooltip, keyboard) and without it (output as before)
-- [ ] 2.2 Implement `innerRadius` on `PieChart` and update its types with JSDoc
-      and `@experimental`
-- [ ] 2.3 Write failing stories: `RadialChart` with `maxValue={100}` and a value
-      of 25 (quarter ring), a value above `maxValue` (rule from task 1.3), and
-      without `maxValue` (largest value is a full circle)
-- [ ] 2.4 Implement `maxValue` on `RadialChart` (the domain of the angle axis)
-- [ ] 2.5 Update designer and developer docs and `*.docs.spec.tsx` for both
-      charts (a donut example and a progress ring example)
-- [ ] 2.6 Add a changeset (`docs/changeset-conventions.md`), say the props are
-      experimental
-- [ ] 2.7 Run `pnpm lint`, `pnpm --filter @commercetools/nimbus typecheck:dev`,
-      `pnpm test`, `pnpm check:bundle-size`
+- [ ] A1.1 Failing stories in `pie-chart/pie-chart.stories.tsx`: with `innerRadius`
+      (hole drawn, 2 px `bg` stroke, legend, tooltip, keyboard) and without it
+      (output as before). Files: that file only
+- [ ] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc,
+      `@experimental`), `pie-chart/pie-chart.tsx` (`Pie innerRadius`)
+- [ ] A1.3 Failing stories in `radial-chart/radial-chart.stories.tsx`:
+      `maxValue={100}` with value 25 (quarter ring), value 150 (full ring, tooltip
+      shows 150), no `maxValue` (largest value is a full circle)
+- [ ] A1.4 Implement `maxValue`: `radial-chart/radial-chart.types.ts`,
+      `radial-chart/radial-chart.tsx` (domain `[0, maxValue]`, plot
+      `min(value, maxValue)`; the tooltip reads the real row)
+- [ ] A1.5 Docs for both charts: `.mdx`, `.dev.mdx`, `.docs.spec.tsx` (a donut
+      example and a progress ring example)
+- [ ] A1.6 Changeset `.changeset/chart-donut-and-radial-max.md`
+- [ ] A1.7 Run the checks of the checklist (item 10) including `pnpm check:bundle-size`
 
 ## 3. Phase 2: Y axis and value formatting
 
-- [ ] 3.1 Write failing stories: Y axis off by default (output as before),
+- [ ] A2.1 Failing stories (`chart/chart-composition.stories.tsx` and the three
+      cartesian chart story files): Y axis off by default (output as before),
       `showYAxis`, `Chart.YAxis` in a composed chart, `tickCount`, long labels
-      (not cut off), light and dark mode
-- [ ] 3.2 Implement `Chart.YAxis` (with `tickCount`) and `showYAxis` on
-      `BarChart`, `LineChart` and `AreaChart`; add the part to the `Chart`
-      namespace with JSDoc
-- [ ] 3.3 Extend `chart-text-contrast.spec.ts` so Y axis text has at least 4.5:1
-      against `bg` in both modes
-- [ ] 3.4 Write failing unit and story tests for `valueFormatter`: tooltip text,
-      Y axis labels and live region text are equal; no formatter gives today's
-      output
-- [ ] 3.5 Implement `valueFormatter` on `ChartBaseProps` and `Chart.Root`, pass it
-      through context, and use it in `chart-tooltip.tsx` for both the visible
-      text and the announcement
-- [ ] 3.6 Implement `categoryFormatter` for X axis labels (test that the first
-      and last label are still drawn) and `tooltipLabelFormatter` for the
-      tooltip label and the live region text (test that the axis does not
-      change)
-- [ ] 3.7 Update docs, docs specs (a currency example) and add a changeset
-- [ ] 3.8 Run the checks of task 2.7
+      (checked by eye or Chromatic, not jsdom), light and dark mode
+- [ ] A2.2 New `chart/components/chart-y-axis.tsx` (`Chart.YAxis`, `tickCount`),
+      export in `chart/components/index.ts` and `chart/chart.tsx` with JSDoc
+- [ ] A2.3 Wire `showYAxis` in `bar-chart`, `line-chart`, `area-chart` (types and
+      component each; these three can run in parallel)
+- [ ] A2.4 Extend `chart/utils/chart-text-contrast.spec.ts` for Y axis text (4.5:1
+      against `bg`, both modes)
+- [ ] A2.5 Failing tests for `valueFormatter` (unit test for the shared function;
+      story that checks tooltip text, Y axis labels and live region text are
+      equal)
+- [ ] A2.6 Implement `valueFormatter`, `categoryFormatter`, `tooltipLabelFormatter`
+      in `chart/chart.types.ts` (`ChartBaseProps`), `chart/chart.context.tsx`,
+      `chart/chart-container.tsx`, `chart/components/chart-tooltip.tsx` (one
+      function builds the visible text and the live region text, lines 66-73),
+      and the X axis and angle axis parts. Sequential, same files
+- [ ] A2.7 Docs and docs specs (a currency example; a date example for
+      `tooltipLabelFormatter`), changeset, checks
 
 ## 4. Phase 3: events, highlight and default active point
 
-- [ ] 4.1 Define the `ChartDataPoint` type with JSDoc and export it
-- [ ] 4.2 Write failing stories: `onActiveDataPointChange` by pointer, by
-      ArrowLeft and ArrowRight, and with `undefined` when the tooltip goes away;
-      `onDataPointClick` for all six charts; root `onClick` still works
-- [ ] 4.3 Implement the callbacks: item-level `onClick` for Bar, Pie and Radial
-      (fill `seriesKey`), chart-level handlers for Line, Area and Radar
-- [ ] 4.4 Add the `onDataPointClick` documentation text about pointer use and
-      another control (open decision 4, option A)
-- [ ] 4.5 Write failing stories and implement `highlightedIndex` for Bar, Pie and
-      Radial (a second signal besides color; tooltip and keyboard unchanged)
-- [ ] 4.6 Write failing stories and implement `defaultActiveIndex` (tooltip open
-      and announced at start) and `showTooltipCursor`
-- [ ] 4.7 Add docs examples for the interactive variants without chart changes:
-      a time-range Select that filters `data` (area), buttons that switch
-      `series` (bar and line), and a Select that sets `highlightedIndex` (pie)
-- [ ] 4.8 Update docs and docs specs, add a changeset, run the checks of task 2.7
+- [ ] A3.1 Add and export `ChartDataPoint` in `chart/chart.types.ts`
+- [ ] A3.2 Failing stories: `onActiveDataPointChange` by pointer, by ArrowLeft and
+      ArrowRight, and with `undefined` on pointer leave, focus leave and Enter;
+      `onDataPointClick` by pointer for all six charts; by Space; Enter still
+      toggles; root `onClick` still works; `preventDefault` only with the callback
+- [ ] A3.3 Implement the shared handler in `chart/chart-container.tsx` and the
+      context (uses the result of A0.4)
+- [ ] A3.4 One task per chart: wire item-level or chart-level click and the
+      active point in `bar-chart`, `pie-chart`, `radial-chart` (item `onClick`,
+      `seriesKey`), then `line-chart`, `area-chart`, `radar-chart` (chart-level)
+- [ ] A3.5 Failing stories and implement `highlightedIndex` for Bar, Pie, Radial
+      (larger slice or dashed outline plus 0.8 opacity; tooltip and keyboard
+      unchanged; shapes set no string `fill`)
+- [ ] A3.6 Failing stories and implement `defaultActiveIndex` (tooltip open and
+      announced at start)
+- [ ] A3.7 Docs examples with no chart change: a time-range Select that filters
+      `data` (area), buttons that switch `series` (bar and line), a Select that sets
+      `highlightedIndex` (pie). In each chart's `.dev.mdx` and `.docs.spec.tsx`
+- [ ] A3.8 If A0.5 says Escape is feasible: add the requirement and story and
+      implement it; otherwise write "Escape not shipped" into `design.md`
+- [ ] A3.9 Docs, changeset, checks
 
-## 5. Phase 4: shape and label options
+## 5. Final checks (once per phase that ships)
 
-- [ ] 5.1 Bar: stories first, then `orientation`, `barSize`, `barGap`,
-      `barRadius` (outer ends only for stacked bars), `showValueLabels`,
-      `showCategoryLabels` (use the result of task 1.3 (d))
-- [ ] 5.2 Line: stories first, then `curve` (`monotone`, `linear`, `step` only),
-      `showDots`, `dotSize`, `renderDot`, `connectNulls`, `showValueLabels`,
-      `showCategoryLabels` (labels need room at the top)
-- [ ] 5.3 Area: stories first, then `curve`, `fill` (`gradient` or `solid`),
-      `connectNulls`, and `stacked="percent"` with the stacking mode prop on
-      `Chart.Plot`
-- [ ] 5.4 Pie: stories first, then `startAngle`, `endAngle`, `showLabels`,
-      `labelContent`, `labelPosition`, `showLabelLines`, `centerContent`,
-      `separator` (label contrast from task 1.1)
-- [ ] 5.5 Radar: stories first, then the radius axis option, `showDots`,
-      `dotSize`, `fillOpacity`, `gridShape`, `showRadialLines`, `gridFill`,
-      `gridRadii`, `renderCategoryLabel`
-- [ ] 5.6 Radial: stories first, then `innerRadius`, `startAngle`, `endAngle`
-      (sweep rule from task 1.3 (j)), `cornerRadius`, `showGrid`, `showLabels`,
-      `labelContent`, `centerContent`, `separator`
-- [ ] 5.7 Pie and Radial with several values: stories first, then `valueKey` as
-      an array (concentric pie rings, stacked radial segments) and
-      `valueLabels` (rules from task 1.3 (h) and (i))
-- [ ] 5.8 For each chart: check that stories without the new props still pass
-      unchanged, update docs and docs specs, add a changeset, run the checks of
-      task 2.7
-
-## 6. Phase 5: config-driven options
-
-- [ ] 6.1 Write failing stories and implement `icon` in `ChartConfigEntry`:
-      legend and tooltip show it next to the text label, `aria-hidden`
-- [ ] 6.2 Write failing stories and implement `colorByCategory` on `BarChart` and
-      `Chart.Bar` (rules from task 1.3 (g)); the legend lists the categories
-- [ ] 6.3 Write failing stories and implement `negativePalette`
-- [ ] 6.4 Update docs and docs specs, add a changeset, run the checks of task 2.7
-
-## 7. Phase 6: reference marks, layout, tooltip
-
-- [ ] 7.1 Write failing stories and implement `Chart.ReferenceLine` and
-      `Chart.ReferenceArea` with a required `label`
-- [ ] 7.2 Implement `margin` on `Chart.Plot` (merged over the 12 px sides) and
-      `legendPosition` on all charts
-- [ ] 7.3 Implement `vertical` and `horizontal` on `Chart.Grid`, and
-      `showAxisLine` and `showTickLine` on the axis parts (open decision 3,
-      option A). Keep `interval="preserveStartEnd"` fixed
-- [ ] 7.4 Implement custom tooltip content with a Nimbus payload; test that the
-      live region text and `aria-hidden` stay as before
-- [ ] 7.5 Implement `tooltipIndicator` (`swatch`, `line`, `dashed`, `none`) and
-      `showTooltipLabel`; test that the live region text does not change
-- [ ] 7.6 Update docs and docs specs, add a changeset, run the checks of task 2.7
-
-## 8. Phase 7: series colors (own change if the user decides so)
-
-- [ ] 8.1 Decide with the user if this phase stays here or moves to its own
-      change (open decision 6)
-- [ ] 8.2 Needs task 1.1 first. Design a `color` field in `ChartConfigEntry`
-      (`chart.types.ts:37-49`) and how a custom color adapts to light and dark
-      mode (archived `design.md:304`); write the design into `design.md`
-
-## 9. Open question: tooltip dismiss
-
-- [ ] 9.1 Decide with the user whether Escape should dismiss the tooltip. Today
-      Enter toggles it and there is no Escape handler
-      (`recharts/es6/state/keyboardEventsMiddleware.js:41,52`). If yes, add a
-      requirement and a story
-
-## 10. Final checks (after each phase that ships)
-
-- [ ] 10.1 Run the `nimbus-reviewer` on the changed files and fix findings
-- [ ] 10.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
-      `pnpm check:bundler-compat` and `pnpm check:bundle-size`
-- [ ] 10.3 Check the Chromatic snapshots of existing chart stories are unchanged
+- [ ] A4.1 Run the `nimbus-reviewer` on the changed files and fix findings
+- [ ] A4.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
+      `pnpm check:bundler-compat`, `pnpm check:bundle-size`
+- [ ] A4.3 Check the Chromatic snapshots of existing chart stories are unchanged
       (`docs/chromatic-visual-testing.md`)
-- [ ] 10.4 Check docs and tooling that name the chart parts or props (skills,
-      commands, `docs/`), as required by CLAUDE.md "Keep docs and tooling in
-      sync"
-- [ ] 10.5 Run `pnpm openspec validate add-chart-customization --strict`
-- [ ] 10.6 After the last phase, check that all 70 variant stories of task 1.5
-      exist and pass, and write the result into `design.md`
+- [ ] A4.4 Run `pnpm openspec validate add-chart-customization --strict`
