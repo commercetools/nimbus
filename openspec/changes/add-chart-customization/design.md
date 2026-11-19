@@ -76,101 +76,115 @@ Not verified, so not stated as fact:
 - Whether horizontal bars (`layout`) work with the Nimbus X axis part, which
   always draws a category axis. A spike is in `tasks.md`.
 - A center label for a donut. I did not check how Recharts places one. Nimbus draws it in HTML (decision 10), so this does not block the plan.
-- The variants marked "name" in the coverage table. I did not read their code, so what they show is my reading of the file name.
+- The five variants marked "name" in the coverage table (area `default` and `stacked`, bar `default`, line `default` and `multiple`). I did not read their code.
+- Whether Recharts draws a radial sweep above 360 degrees correctly (radial `label` uses 470). A spike checks it.
+- Whether label text on a colored slice (`labelPosition="inside"`) has 4.5:1 contrast. Task 1.1 computes it.
 - Whether `shape` and `activeBar` can mark one bar without breaking the keyboard tooltip. A story must check it.
 
 ## Coverage of the 70 chart variants
 
-The user wants Nimbus to cover the chart types of .com/charts
-and as many of their variants as the effort allows.
+The goal is that Nimbus covers **all** 70 variants of the chart types. All 70 are covered below. Where a variant needs a
+design step, a spike in `tasks.md` checks it before the work starts.
 
-**Sources.** The list of variants is the file list of
-`apps/v4/registry/new-york-v4/charts` in the repository
-:
-70 examples. The charts pages show the same counts for area (10), bar (10), line
-(10), pie (11), radial (6) and tooltip (9), but 12 for radar, while the repository
-lists 14. I used the repository. The pages have no variant names. I read the
-code of 20 variants from
-`.tsx`
-(marked "code" below). For the others I only know the file name (marked
-"name"), so what they show is my reading of the name.
+**Variants.** 70 variants: area (10), bar (10), line (10), pie (11), radial (6), radar (14) and tooltip (9). Five basic variants are marked "name" (area `default`, area `stacked`, bar `default`, line `default` and line `multiple`). They use features that exist, so they were not analyzed further.
 
 **Effort** is my estimate and was not measured. S: one optional prop on an
-existing code path. M: needs a design step or a new data shape rule. L: needs a
-new data shape or a custom SVG render, which would put Recharts-style render
-functions into the Nimbus API.
+existing code path. M: needs a design step or a new data shape rule. L: a new
+data shape (several values per category).
 
-| Type | Variant (file name) | Shows | Covered by | Phase, effort |
+One difference is not a gap: most area variants use `type="natural"`.
+Nimbus keeps `monotone` on purpose (archived `design.md`, decision 8a).
+
+| Type | Variant | What the code shows | Covered by | Phase, effort |
 | --- | --- | --- | --- | --- |
-| Area | default, legend, stacked | basic, legend, stacked | already in the charts | none |
-| Area | linear, step | other curves (name) | `curve` | 4, S |
-| Area | stacked-expand | 100% stacking (name) | `stacked="percent"` | 4, S |
-| Area | gradient | gradient fill (name); the code of `axes` uses a flat fill with `fillOpacity={0.4}` | `fill: "gradient" or "solid"` | 4, S |
-| Area | axes | X axis `tickFormatter`, `YAxis tickCount={3}` (code) | Y axis, `categoryFormatter`, `tickCount` | 2, S |
-| Area | icons | an `icon` per series in the config, used in the legend (code) | `icon` in `ChartConfigEntry` | 5, S |
-| Area | interactive | a Select outside the chart filters `data` (code) | no chart change; a docs example | none |
-| Bar | default, multiple, stacked | basic, grouped, stacked | already in the charts | none |
-| Bar | horizontal | horizontal bars (name) | `orientation` | 4, M (spike) |
-| Bar | label | value labels (name) | `showValueLabels` | 4, S |
-| Bar | label-custom | category name inside the bar and the value at the right, horizontal (code: two `LabelList`) | `showCategoryLabels` with `orientation` | 4, M |
-| Bar | mixed | one color per bar, horizontal (code: a `fill` in each row) | `colorByCategory` | 5, M |
-| Bar | negative | color by sign (code: `Cell` fill by sign) | `negativePalette` | 5, S |
-| Bar | active | one highlighted bar (code: a `shape` function for index 2, 0.8 opacity, dashed outline) | `highlightedIndex` | 3, M |
-| Bar | interactive | buttons outside the chart switch the series (code) | no chart change; a docs example | none |
-| Line | default, multiple | basic, several lines | already in the charts | none |
-| Line | linear, step | other curves (name) | `curve` | 4, S |
-| Line | dots | dots (name) | `showDots` | 4, S |
-| Line | label | value labels (name) | `showValueLabels` | 4, S |
-| Line | dots-custom | an icon as dot (code: `dot` render function) | not planned | L |
-| Line | dots-colors | dot color per row (code: `fill` in each row, `dot` render function) | not planned | L |
-| Line | label-custom | custom label render (name) | not planned | L |
-| Line | interactive | buttons outside the chart switch the series (name; same as bar) | no chart change; a docs example | none |
-| Pie | simple, legend | basic, legend | already in the charts | none |
-| Pie | donut | hole in the middle (name) | `innerRadius` | 1, S |
-| Pie | donut-text | total in the hole (name; the radial `text` code uses a `Label`) | `centerContent` | 4, M |
-| Pie | donut-active | one slice larger by 10 px (code: `Sector` with `outerRadius + 10`) | `highlightedIndex` | 3, M |
-| Pie | interactive | a Select outside the chart sets the active slice, the center shows its value (code) | `highlightedIndex`, `centerContent`, a docs example | 3 and 4, M |
-| Pie | label | labels at the slices (name) | `showLabels` | 4, S |
-| Pie | label-list | names inside the slices (code: `LabelList dataKey="browser"`) | `labelContent` | 4, S |
-| Pie | label-custom | custom label render (name) | not planned | L |
-| Pie | separator-none | no stroke between slices (name) | **not covered**: the 2 px `bg` stroke is a fixed accessibility rule (archived `design.md`, decision 5). See open decision 8 | none |
-| Pie | stacked | two concentric pies for two series (code: two `Pie`, radii 60 and 70 to 90) | not planned: needs several value keys | L |
-| Radar | default, multiple, legend | basic, two series, legend | already in the charts | none |
-| Radar | grid-none | no grid (name) | `showGrid={false}` exists (`radar-chart.tsx:81`) | none |
-| Radar | dots | dots (name) | `showDots` | 4, S |
-| Radar | lines-only | no fill (name) | `fillOpacity={0}` | 4, S |
-| Radar | grid-circle, grid-circle-no-lines | round grid, without spokes (name) | `gridShape`, `showRadialLines` | 4, S |
-| Radar | grid-fill, grid-circle-fill | filled grid area (name) | `gridFill` (`PolarGrid` `fill`, `PolarGrid.d.ts:93`) | 4, S |
-| Radar | grid-custom | one ring at radius 90, no spokes (code: `radialLines={false}`, `polarRadius={[90]}`) | `showRadialLines` covers the spokes; a fixed ring radius is not planned | partly |
-| Radar | radius | radius axis at 60 degrees (code: `PolarRadiusAxis`) | radius axis option | 4, S |
-| Radar | icons | icons in the legend (name) | `icon` in the config | 5, S |
-| Radar | label-custom | custom angle labels (name) | the text through `categoryFormatter`; custom render is not planned | partly |
-| Radial | simple | rings (name) | already in the charts | none |
-| Radial | label | labels on the rings (name) | `showLabels` | 4, S |
-| Radial | grid | circle grid behind the rings (name) | `showGrid` | 4, S |
-| Radial | text | one ring, 250 degrees, rounded ends, total in the middle (code: `endAngle={250}`, `cornerRadius={10}`, `Label`) | `startAngle`, `endAngle`, `cornerRadius`, `centerContent` | 4, M |
-| Radial | shape | a ring of 100 degrees on a track, total in the middle (code: `endAngle={100}`, `polarRadius={[86, 74]}`) | `startAngle`, `endAngle`, `centerContent`; the track exists | 4, M |
-| Radial | stacked | one ring with two series end to end, half circle (code: `stackId`, `endAngle={180}`) | not planned: needs series in a radial chart | L |
-| Tooltip | default | basic | already in the charts | none |
-| Tooltip | formatter | value with unit (name) | `valueFormatter` | 2, S |
-| Tooltip | label-formatter, label-custom | formatted label (name) | `categoryFormatter` | 2, S |
-| Tooltip | label-none | no label (name) | `showTooltipLabel` | 6, S |
-| Tooltip | indicator-line, indicator-none | line or no color mark (name) | `tooltipIndicator` | 6, S |
-| Tooltip | icons | icons in rows (name) | `icon` in the config | 5, S |
-| Tooltip | advanced | units, a Total row, `hideLabel`, `defaultIndex={1}` (code) | custom tooltip content, `defaultActiveIndex` | 6, M |
+| Area | default | basic (name) | existing | none |
+| Area | stacked | `stackId="a"` (code of `axes`) | existing `stacked` | none |
+| Area | legend | `ChartLegend`, stacked | existing legend rule | none |
+| Area | linear | `type="linear"`, flat fill `fillOpacity={0.4}` | `curve="linear"`, `fill="solid"` | 4, S |
+| Area | step | `type="step"`, flat fill, tooltip `hideLabel` | `curve="step"`, `fill="solid"`, `showTooltipLabel` | 4 and 6, S |
+| Area | stacked-expand | `stackOffset="expand"`, no Y axis | `stacked="percent"` | 4, S |
+| Area | gradient | gradients 0.8 to 0.1, `fillOpacity={0.4}`, natural | the default `fill="gradient"` (already today's Nimbus fill) | none |
+| Area | axes | `XAxis tickFormatter`, `YAxis tickCount={3}`, stacked, flat fill | Y axis, `tickCount`, `categoryFormatter`, `fill="solid"` | 2 and 4, S |
+| Area | icons | `icon` per series in the config, legend, tooltip `indicator="line"` | `icon`, `tooltipIndicator="line"` | 5 and 6, S |
+| Area | interactive | a Select outside the chart filters `data` | docs example | 3, S |
+| Bar | default | basic (name) | existing | none |
+| Bar | multiple | two bars, `radius={4}`, tooltip `indicator="dashed"` | existing, `barRadius`, `tooltipIndicator="dashed"` | 4 and 6, S |
+| Bar | stacked | `stackId`, `radius={[0,0,4,4]}` and `[4,4,0,0]` (outer ends only), legend | existing `stacked`, `barRadius` (rounds the outer ends of a stack) | 4, S |
+| Bar | horizontal | `layout="vertical"`, `YAxis type="category"` with `tickFormatter`, hidden `XAxis`, `radius={5}` | `orientation="horizontal"`, `categoryFormatter`, `barRadius` | 4, M |
+| Bar | label | `LabelList position="top" offset={12}` | `showValueLabels` | 4, S |
+| Bar | label-custom | horizontal; `LabelList` category at `insideLeft`, value at `right` | `orientation`, `showCategoryLabels`, `showValueLabels` | 4, M |
+| Bar | mixed | a `fill` in each row, horizontal, label through `tickFormatter` from config, tooltip `hideLabel` | `colorByCategory`, `orientation`, `showTooltipLabel` | 5, M |
+| Bar | negative | `Cell` fill by sign, `LabelList` shows the month, no axes | `negativePalette`, `showCategoryLabels` | 5, S |
+| Bar | active | `shape` function for index 2: opacity 0.8 and dashed outline | `highlightedIndex` | 3, M |
+| Bar | interactive | buttons outside the chart switch `dataKey` | docs example | 3, S |
+| Line | default | basic (name) | existing | none |
+| Line | multiple | several lines (name) | existing | none |
+| Line | linear | `type="linear"`, `dot={false}` | `curve="linear"` | 4, S |
+| Line | step | `type="step"`, `dot={false}` | `curve="step"` | 4, S |
+| Line | dots | `dot={{ fill }}`, `activeDot={{ r: 6 }}` | `showDots`, `dotSize` | 4, S |
+| Line | dots-custom | `dot` render function that draws an icon (`GitCommitVertical`) | `renderDot` | 4, M |
+| Line | dots-colors | `dot` render function, color from `payload.fill` of each row | `renderDot` (gets `datum` and `color`) | 4, M |
+| Line | label | `LabelList position="top" offset={12}`, `margin.top` 20 | `showValueLabels` (adds room at the top) | 4, S |
+| Line | label-custom | `LabelList` with a `formatter` that turns the browser key into its label; x axis is the browser | `showCategoryLabels` | 4, S |
+| Line | interactive | buttons outside the chart switch `dataKey` | docs example | 3, S |
+| Pie | simple | basic, tooltip `hideLabel` | existing, `showTooltipLabel` | 6, S |
+| Pie | legend | `ChartLegend nameKey="browser"` | existing legend rule | none |
+| Pie | donut | `innerRadius={60}` | `innerRadius` | 1, S |
+| Pie | donut-text | `Label content` in the center: total and caption | `centerContent` | 4, M |
+| Pie | donut-active | `shape` function: `Sector` with `outerRadius + 10` for index 0 | `highlightedIndex`, `innerRadius` | 3, M |
+| Pie | interactive | a Select sets the active slice; the center shows its value | `highlightedIndex`, `centerContent`, docs example | 3 and 4, M |
+| Pie | label | bare `label` prop: values outside, with leader lines | `showLabels` (defaults: value, outside, lines) | 4, S |
+| Pie | label-list | `LabelList dataKey="browser"` with a `formatter`: names inside the slices | `showLabels`, `labelContent="name"`, `labelPosition="inside"` | 4, S |
+| Pie | label-custom | `label` render function that shows the value, `labelLine={false}` | `showLabels`, `labelContent="value"`, `showLabelLines={false}` | 4, S |
+| Pie | separator-none | `stroke="0"` | `separator="none"` (decided by the user, see decision 11) | 4, S |
+| Pie | stacked | two `Pie`: solid to radius 60, ring 70 to 90 | `valueKey` as an array: concentric rings (decision 12) | 4, L |
+| Radar | default | basic | existing | none |
+| Radar | multiple | two `Radar`, `fillOpacity={0.6}`, tooltip `indicator="line"` | existing, `fillOpacity`, `tooltipIndicator` | 4 and 6, S |
+| Radar | legend | legend below, margins | existing legend rule, `legendPosition` | none |
+| Radar | dots | `dot={{ r: 4, fillOpacity: 1 }}`, `fillOpacity={0.6}` | `showDots`, `dotSize`, `fillOpacity` | 4, S |
+| Radar | lines-only | `fillOpacity={0}`, `radialLines={false}`, two series | `fillOpacity={0}`, `showRadialLines={false}` | 4, S |
+| Radar | grid-circle | `PolarGrid gridType="circle"` | `gridShape="circle"` | 4, S |
+| Radar | grid-circle-no-lines | `gridType="circle"`, `radialLines={false}` | `gridShape`, `showRadialLines={false}` | 4, S |
+| Radar | grid-circle-fill | `PolarGrid` class fill with the series color at 0.2, circle | `gridShape`, `gridFill` | 4, S |
+| Radar | grid-fill | the same, polygon | `gridFill` | 4, S |
+| Radar | grid-none | no `PolarGrid` | existing `showGrid={false}` (`radar-chart.tsx:81`) | none |
+| Radar | grid-custom | `radialLines={false}`, `polarRadius={[90]}`, `strokeWidth={1}` | `showRadialLines={false}`, `gridRadii` | 4, S |
+| Radar | icons | `icon` per series in the config, legend, tooltip `indicator="line"` | `icon`, `tooltipIndicator` | 5, S |
+| Radar | label-custom | `PolarAngleAxis tick` render function: two values and the category on a second line | `renderCategoryLabel` | 4, M |
+| Radar | radius | `PolarRadiusAxis angle={60}` | radius axis option | 4, S |
+| Radial | simple | `innerRadius={30}`, `outerRadius={110}`, `background` | existing, `innerRadius` | none |
+| Radial | label | `LabelList position="insideStart"` shows the name; `startAngle={-90}`, `endAngle={380}` (470 degrees), `innerRadius={30}` | `showLabels`, `labelContent="name"`, `startAngle`, `endAngle`, `innerRadius` | 4, M (spike: sweep above 360) |
+| Radial | grid | `PolarGrid gridType="circle"`, `innerRadius={30}` | `showGrid`, `innerRadius` | 4, S |
+| Radial | text | `startAngle={0}`, `endAngle={250}`, `cornerRadius={10}`, `Label` in the center | angles, `cornerRadius`, `centerContent` | 4, M |
+| Radial | shape | `endAngle={100}`, `PolarGrid polarRadius={[86, 74]}`, `background`, center total | angles, `centerContent`; the track exists | 4, M |
+| Radial | stacked | one ring, two series with `stackId`, `endAngle={180}`, center total | `valueKey` as an array with `stacked` (decision 12), angles, `centerContent` | 4, L |
+| Tooltip | default | stacked bars, `defaultIndex={1}`, `cursor={false}` | existing, `defaultActiveIndex`, `showTooltipCursor` | 3 and 6, S |
+| Tooltip | formatter | `formatter` adds the unit "kcal", no swatch | `valueFormatter`, `tooltipIndicator="none"` | 2 and 6, S |
+| Tooltip | label-formatter | `labelFormatter` shows a long date; the axis uses a separate short format | `tooltipLabelFormatter` and `categoryFormatter` | 2, S |
+| Tooltip | label-custom | `labelKey="activities"` (a config label as header), `indicator="line"`, `defaultIndex={1}` | `tooltipLabelFormatter`, `tooltipIndicator`, `defaultActiveIndex` | 2, 3 and 6, S |
+| Tooltip | label-none | `hideIndicator`, `hideLabel`, `defaultIndex={1}` | `showTooltipLabel={false}`, `tooltipIndicator="none"` | 6, S |
+| Tooltip | indicator-line | `indicator="line"` | `tooltipIndicator="line"` | 6, S |
+| Tooltip | indicator-none | `hideIndicator` | `tooltipIndicator="none"` | 6, S |
+| Tooltip | icons | `icon` in the config, `hideLabel` | `icon`, `showTooltipLabel` | 5 and 6, S |
+| Tooltip | advanced | `formatter` with units and a Total row, `hideLabel`, `defaultIndex={1}` | custom tooltip content | 6, M |
 
-**Result (70 variants).** 16 already work. 3 are interactive demos that need no
-chart change, only a docs example. 42 are planned (S or M). 2 are covered
-partly. 7 are not planned: 6 need a custom render or a new data shape (L), and
-`separator-none` conflicts with a fixed accessibility rule.
+**Result.** All 70 are covered. 16 already work. 4 need only a docs example or
+are already today's Nimbus look (area `gradient`, and the `interactive` demos of
+area, bar and line). The rest need the props listed. Two are large (pie and
+radial `stacked`). The `cursor={false}` that most tooltip variants use is covered
+by `showTooltipCursor`.
 
 Recharts props behind the new rows, checked in
-`packages/nimbus/node_modules/recharts/types/`: Bar `shape` (`cartesian/Bar.d.ts:137`)
-and `activeBar` (`:153`); Pie `shape` (`polar/Pie.d.ts:283`) and `activeShape`
-(`:142`); RadialBar `activeShape` (`polar/RadialBar.d.ts:24`) and `cornerRadius`
-(`:96`); `PolarGrid` `radialLines` (`:54`), `polarRadius` (`:45`) and `fill`
-(`:93`); Tooltip `defaultIndex` (`component/Tooltip.d.ts:78`) and `cursor`
-(`:77`); Pie `paddingAngle` (`polar/Pie.d.ts:38`).
+`packages/nimbus/node_modules/recharts/types/`: Bar `shape`
+(`cartesian/Bar.d.ts:137`) and `activeBar` (`:153`); Pie `shape`
+(`polar/Pie.d.ts:283`), `activeShape` (`:142`), `paddingAngle` (`:38`), `label`
+(`:230`); RadialBar `activeShape` (`polar/RadialBar.d.ts:24`), `cornerRadius`
+(`:96`) and `stackId` (`:191`); `PolarGrid` `radialLines` (`:54`), `polarRadius`
+(`:45`) and `fill` (`:93`); `PolarAngleAxis` `tick` (`polar/PolarAngleAxis.d.ts:122`);
+Line `dot` as a render function (`cartesian/Line.d.ts:105-118`); Tooltip
+`defaultIndex` (`component/Tooltip.d.ts:78`) and `cursor` (`:77`);
+`ImplicitLabelListType` includes a content function
+(`component/LabelList.d.ts:140`).
 
 ## Goals / Non-Goals
 
@@ -219,7 +233,7 @@ Rejected: it makes the whole Recharts API the Nimbus API (archived
 | Phase | Content | Why this order |
 | --- | --- | --- |
 | 1 | Pie `innerRadius`; Radial `maxValue` | Two small props. Today a progress ring is impossible and there is no donut. |
-| 2 | `Chart.YAxis` (with `tickCount`), `showYAxis`, `valueFormatter`, `categoryFormatter` | Needed by most real dashboards; touches the tooltip and the screen reader text, so it needs care. |
+| 2 | `Chart.YAxis` (with `tickCount`), `showYAxis`, `valueFormatter`, `categoryFormatter`, `tooltipLabelFormatter` | Needed by most real dashboards; touches the tooltip and the screen reader text, so it needs care. |
 | 3 | `onDataPointClick`, `onActiveDataPointChange`, `highlightedIndex`, `defaultActiveIndex` | The interaction props. Needs the keyboard decision (open decision 4). |
 | 4 | Shape and label options per chart type (the variants of curve, fill, dots, labels, grid, angles, center content) | Independent of each other; can be split. |
 | 5 | Config-driven options: `icon` in the config, `colorByCategory`, `negativePalette` | Touches the shared config and the legend; needs the contrast task first. |
@@ -261,8 +275,19 @@ are my proposal. The variants map to phases in "Coverage of the chart variants".
 | `icon` (config) | not set | the color swatch |
 | `colorByCategory` | `false` | one color per series |
 | `negativePalette` | not set | one color per series |
-| `tooltipIndicator` | `"swatch"` | `chart-tooltip.tsx:91-94` |
+| `tooltipIndicator` | `"swatch"` (also `"line"`, `"dashed"`, `"none"`) | `chart-tooltip.tsx:91-94` |
 | `showTooltipLabel` | `true` | the label is shown today |
+| `tooltipLabelFormatter` | not set | the label is shown as is |
+| `showTooltipCursor` | `true` | the Recharts default cursor (`Tooltip.d.ts:77`) |
+| `showCategoryLabels` (Bar, Line) | `false` | no labels today |
+| `dotSize` (Line, Radar) | not set | Recharts chooses |
+| `renderDot` (Line), `renderCategoryLabel` (Radar) | not set | default dots and labels |
+| `gridRadii` (Radar) | not set | the default grid rings |
+| `separator` (Pie, Radial) | `"stroke"` | the 2 px `bg` stroke (`pie-chart.tsx:40-41`) |
+| `labelPosition` (Pie) | `"outside"` | the Recharts default |
+| `showLabelLines` (Pie) | `true` | the Recharts default |
+| `valueKey` as an array (Pie, Radial) | a single string | one ring, as today |
+| `valueLabels` (Pie, Radial with an array `valueKey`) | not set | the value keys |
 
 `curve` accepts only curves that never leave the data range (`"monotone"`,
 `"linear"`, `"step"`). `"natural"` is left out, for the reason in archived
@@ -285,9 +310,10 @@ are my proposal. The variants map to phases in "Coverage of the chart variants".
 - `Chart.Plot` keeps its 12 px side margin. Whether a Y axis with `width="auto"`
   (`cartesianAxisSlice.d.ts:121`) needs a larger left margin is a task to check
   in a story with long labels.
-- `categoryFormatter` changes the text of X axis labels and of the tooltip
-  label. The `interval="preserveStartEnd"` rule stays (spec "Chart Axis
-  Labels").
+- `categoryFormatter` changes the text of X axis labels. `tooltipLabelFormatter`
+  changes the tooltip label and the live region text. They are separate
+  (variant `tooltip label-formatter`). The `interval="preserveStartEnd"` rule
+  stays (spec "Chart Axis Labels").
 
 ### 5. Event callbacks
 
@@ -370,8 +396,8 @@ are my proposal. The variants map to phases in "Coverage of the chart variants".
 - `negativePalette` (Bar): a value below zero uses this palette. The sign is
   also shown by the bar position relative to the zero line, so color is not the
   only signal. The legend does not list it (one series).
-- Per-row dot colors (`line dots-colors`) are not planned. They would need a
-  render function or a per-row color in the data.
+- Per-row dot colors (`line dots-colors`) use `renderDot`, which gets the row
+  (`datum`) and the series `color` (decision 11).
 
 ### 10. Highlight, labels and center content (Phases 3 and 4)
 
@@ -389,10 +415,48 @@ are my proposal. The variants map to phases in "Coverage of the chart variants".
   or a radial ring. It takes a `ReactNode`. Nimbus text tokens apply. It is not
   part of the accessible name of the chart; a consumer that needs the value
   announced puts it in text near the chart or uses the tooltip.
-- `tooltipIndicator` (`"swatch"`, `"line"`, `"none"`) only changes the visible
+- `tooltipIndicator` (`"swatch"`, `"line"`, `"dashed"`, `"none"`) only changes the visible
   tooltip mark. The label text and the live region stay the same. With
   `"none"` the row still shows the series label, so color is not the only
   signal.
+
+### 11. Render function props, separator and label options
+
+- `renderDot` (Line) and `renderCategoryLabel` (Radar) are render functions
+  with Nimbus types. They cover the variants that are custom by nature
+  (`dots-custom`, `dots-colors`, radar `label-custom`). `renderDot` gets
+  `{ x, y, index, datum, color }` and returns an SVG element. It is the only
+  place where a consumer draws SVG, and the docs say that the consumer must keep
+  contrast and must not use color as the only signal. The payload has no
+  Recharts types.
+- `separator` on `PieChart` and `RadialChart`: `"stroke"` (default, the 2 px
+  `bg` stroke that is an accessibility rule today) or `"none"` (variant `separator-none`). **Decided by the user** for this change. The docs say that
+  with `"none"` neighbouring slice colors touch, so a consumer must check that
+  they stay apart (the default palette order was built for the stroke, archived
+  `design.md`, decision 5). The spec change below keeps the default.
+- Pie labels: `showLabels`, `labelContent` (`"value"`, `"name"`, `"percent"`),
+  `labelPosition` (`"outside"`, `"inside"`) and `showLabelLines`. `label-custom` is `labelContent="value"` with `showLabelLines={false}`.
+- Tooltip: `tooltipLabelFormatter` formats the tooltip label and the live region
+  text; `categoryFormatter` formats the axis. They are separate, as in `label-formatter`.
+- `barRadius` on stacked bars rounds the outer ends of the stack only (variant `bar stacked`).
+- `valueLabels` names the value keys when `valueKey` is an array (decision 12).
+
+### 12. Several values per category (pie and radial `stacked`)
+
+- `PieChart` `valueKey` accepts `string | string[]`. With an array, one ring is
+  drawn per key, from the center out, with a small gap. Colors come from the
+  category (`nameKey`) as today. The tooltip shows one row per ring. The first
+  ring may be solid (variant `pie stacked`); the exact radii are set in the spec
+  step.
+- `RadialChart` `valueKey` accepts `string | string[]`. With an array and
+  `stacked`, each category is a ring whose segments are the keys, end to end
+  (variant `radial stacked`, `RadialBar stackId`, `RadialBar.d.ts:191`). In that
+  mode the colors come from the value keys in `config`, as in a cartesian chart,
+  and the legend lists the keys.
+- A string `valueKey` works as before. Widening `string` to `string | string[]`
+  keeps old code valid.
+- Both need a spike (tasks 1.3 (h), (i)): how `config` keys and ring names
+  interact, the legend rule, and what the live region announces.
 
 ## Open decisions (for the user)
 
@@ -432,18 +496,14 @@ If you choose differently, they must change.
 7. **Phases.** One change with six phases, or one change per phase.
    _Recommended: one change, one changeset and one pull request per phase._
 
-8. **`separator-none` (pie without stroke).** The 2 px `bg` stroke between
-   slices is a fixed accessibility rule (archived `design.md`, decision 5).
-   *Recommended: keep it fixed and do not cover this variant.* `paddingAngle`
-   (`Pie.d.ts:38`), a real gap between slices, is a possible alternative that I
-   did not evaluate.
-9. **Interactive variants** (area, bar, line, pie `interactive`). They move
-   state outside the chart (a Select or buttons). *Recommended: no chart
-   change; docs examples and stories only.*
-10. **Variants not planned** (7, marked L). Custom dots, custom labels,
-    concentric pies and stacked radial need render functions or new data
-    shapes. *Recommended: leave them out of this change; revisit when a team
-    asks.*
+8. **Pie `separator-none`: decided by the user.** `separator="none"` is added,
+   default `"stroke"` (decision 11).
+9. **Render function props** (`renderDot`, `renderCategoryLabel`). They are
+   needed to cover `dots-custom`, `dots-colors` and radar `label-custom`.
+   *Recommended: accept them, with Nimbus-typed payloads and the documented
+   duty about contrast.*
+10. **Several values per category** (pie and radial `stacked`): the data shape
+    in decision 12. *Recommended: `valueKey` as an array.*
 
 ## Risks / Trade-offs
 
