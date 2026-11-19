@@ -16,10 +16,18 @@
       parts, (e) a typed generic `<T>` with a fallback to `string` for
       `xAxisKey` and `series` (open decision 1), (f) that `shape` or
       `activeBar` on one bar keeps the keyboard tooltip working, (g) the data
-      rules of `colorByCategory`. Write each result into `design.md`
-- [ ] 1.4 Confirm the open decisions in `design.md` with the user (including 8
-      to 10 for the variants) and update the delta spec and these tasks
-      if an answer differs from the recommendation
+      rules of `colorByCategory`, (h) concentric pie rings from an array
+      `valueKey` (config keys, legend rule, announcement), (i) stacked radial
+      segments from an array `valueKey` (`RadialBar` `stackId`), (j) a radial
+      sweep above 360 degrees (radial `label` uses 470), (k) `separator`
+      `"none"`: which palettes touch badly. Write each result into `design.md`
+- [ ] 1.4 Confirm the open decisions in `design.md` with the user (9 and 10 for
+      the variants; 8 is decided) and update the delta spec and these
+      tasks if an answer differs from the recommendation
+- [ ] 1.5 Make a coverage check list from the table in `design.md`: one story
+      per variant (70). Each story must show the variant with Nimbus
+      props only. Keep the list in `chart.playground.variants.stories.tsx` or a
+      new file, so a missing variant is easy to see
 
 ## 2. Phase 1: donut pie and radial fixed maximum
 
@@ -54,8 +62,10 @@
 - [ ] 3.5 Implement `valueFormatter` on `ChartBaseProps` and `Chart.Root`, pass it
       through context, and use it in `chart-tooltip.tsx` for both the visible
       text and the announcement
-- [ ] 3.6 Implement `categoryFormatter` for X axis labels and the tooltip label;
-      test that the first and last label are still drawn
+- [ ] 3.6 Implement `categoryFormatter` for X axis labels (test that the first
+      and last label are still drawn) and `tooltipLabelFormatter` for the
+      tooltip label and the live region text (test that the axis does not
+      change)
 - [ ] 3.7 Update docs, docs specs (a currency example) and add a changeset
 - [ ] 3.8 Run the checks of task 2.7
 
@@ -72,7 +82,7 @@
 - [ ] 4.5 Write failing stories and implement `highlightedIndex` for Bar, Pie and
       Radial (a second signal besides color; tooltip and keyboard unchanged)
 - [ ] 4.6 Write failing stories and implement `defaultActiveIndex` (tooltip open
-      and announced at start)
+      and announced at start) and `showTooltipCursor`
 - [ ] 4.7 Add docs examples for the interactive variants without chart changes:
       a time-range Select that filters `data` (area), buttons that switch
       `series` (bar and line), and a Select that sets `highlightedIndex` (pie)
@@ -81,20 +91,27 @@
 ## 5. Phase 4: shape and label options
 
 - [ ] 5.1 Bar: stories first, then `orientation`, `barSize`, `barGap`,
-      `barRadius`, `showValueLabels`, `showCategoryLabels` (use the result of
-      task 1.3 (d))
+      `barRadius` (outer ends only for stacked bars), `showValueLabels`,
+      `showCategoryLabels` (use the result of task 1.3 (d))
 - [ ] 5.2 Line: stories first, then `curve` (`monotone`, `linear`, `step` only),
-      `showDots`, `connectNulls`, `showValueLabels`
+      `showDots`, `dotSize`, `renderDot`, `connectNulls`, `showValueLabels`,
+      `showCategoryLabels` (labels need room at the top)
 - [ ] 5.3 Area: stories first, then `curve`, `fill` (`gradient` or `solid`),
       `connectNulls`, and `stacked="percent"` with the stacking mode prop on
       `Chart.Plot`
 - [ ] 5.4 Pie: stories first, then `startAngle`, `endAngle`, `showLabels`,
-      `labelContent`, `centerContent` (label contrast from task 1.1)
+      `labelContent`, `labelPosition`, `showLabelLines`, `centerContent`,
+      `separator` (label contrast from task 1.1)
 - [ ] 5.5 Radar: stories first, then the radius axis option, `showDots`,
-      `fillOpacity`, `gridShape`, `showRadialLines`, `gridFill`
-- [ ] 5.6 Radial: stories first, then `innerRadius`, `startAngle`, `endAngle`,
-      `cornerRadius`, `showGrid`, `showLabels`, `centerContent`
-- [ ] 5.7 For each chart: check that stories without the new props still pass
+      `dotSize`, `fillOpacity`, `gridShape`, `showRadialLines`, `gridFill`,
+      `gridRadii`, `renderCategoryLabel`
+- [ ] 5.6 Radial: stories first, then `innerRadius`, `startAngle`, `endAngle`
+      (sweep rule from task 1.3 (j)), `cornerRadius`, `showGrid`, `showLabels`,
+      `labelContent`, `centerContent`, `separator`
+- [ ] 5.7 Pie and Radial with several values: stories first, then `valueKey` as
+      an array (concentric pie rings, stacked radial segments) and
+      `valueLabels` (rules from task 1.3 (h) and (i))
+- [ ] 5.8 For each chart: check that stories without the new props still pass
       unchanged, update docs and docs specs, add a changeset, run the checks of
       task 2.7
 
@@ -118,8 +135,8 @@
       option A). Keep `interval="preserveStartEnd"` fixed
 - [ ] 7.4 Implement custom tooltip content with a Nimbus payload; test that the
       live region text and `aria-hidden` stay as before
-- [ ] 7.5 Implement `tooltipIndicator` and `showTooltipLabel`; test that the live
-      region text does not change
+- [ ] 7.5 Implement `tooltipIndicator` (`swatch`, `line`, `dashed`, `none`) and
+      `showTooltipLabel`; test that the live region text does not change
 - [ ] 7.6 Update docs and docs specs, add a changeset, run the checks of task 2.7
 
 ## 8. Phase 7: series colors (own change if the user decides so)
@@ -148,3 +165,5 @@
       commands, `docs/`), as required by CLAUDE.md "Keep docs and tooling in
       sync"
 - [ ] 10.5 Run `pnpm openspec validate add-chart-customization --strict`
+- [ ] 10.6 After the last phase, check that all 70 variant stories of task 1.5
+      exist and pass, and write the result into `design.md`
