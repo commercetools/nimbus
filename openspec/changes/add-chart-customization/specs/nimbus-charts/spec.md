@@ -87,6 +87,8 @@ chart that does not use it.
 - **AND** the line dash patterns, the 2 px `bg` stroke between adjacent bars and
   slices, the chart text tokens and the first and last X axis label SHALL still
   apply
+- **AND** the only exception is `separator="none"`, which a consumer sets on
+  purpose (see "Chart Separators")
 
 ### Requirement: Donut Pie
 
@@ -167,8 +169,14 @@ Charts SHALL accept `valueFormatter` and `categoryFormatter`.
 #### Scenario: Category labels
 
 - **WHEN** `categoryFormatter` is set
-- **THEN** the X axis labels and the tooltip label SHALL use it
+- **THEN** the X axis labels SHALL use it
 - **AND** the first and last X axis label SHALL still be drawn
+
+#### Scenario: Tooltip label
+
+- **WHEN** `tooltipLabelFormatter` is set
+- **THEN** the tooltip label and the live region text SHALL use it
+- **AND** the X axis labels SHALL NOT change
 
 ### Requirement: Chart Data Point Events
 
@@ -221,8 +229,8 @@ Charts SHALL accept optional props for the shape of their data marks.
 
 #### Scenario: Line options
 
-- **WHEN** `LineChart` or `Chart.Line` receives `curve`, `showDots` or
-  `connectNulls`
+- **WHEN** `LineChart` or `Chart.Line` receives `curve`, `showDots`, `dotSize`
+  or `connectNulls`
 - **THEN** the line SHALL change accordingly
 - **AND** `curve` SHALL accept only `"monotone"`, `"linear"` and `"step"`
 - **AND** without them the line SHALL be monotone, without dots, and SHALL have
@@ -249,8 +257,8 @@ Charts SHALL accept optional props for the shape of their data marks.
 
 #### Scenario: Radar options
 
-- **WHEN** `RadarChart` receives a radius axis option, `showDots`,
-  `fillOpacity` or `gridShape`
+- **WHEN** `RadarChart` receives a radius axis option, `showDots`, `dotSize`,
+  `fillOpacity`, `gridShape` or `gridRadii`
 - **THEN** the radar SHALL change accordingly
 - **AND** without them the grid SHALL be a polygon, there SHALL be no dots, and
   the fill opacity SHALL be 0.3
@@ -259,6 +267,8 @@ Charts SHALL accept optional props for the shape of their data marks.
 
 - **WHEN** `RadialChart` receives `innerRadius`, `startAngle` or `endAngle`
 - **THEN** the rings SHALL change accordingly
+- **AND** a sweep larger than 360 degrees SHALL either be drawn without overlap
+  errors or be limited to 360 degrees, as the spike decides
 - **AND** without them the geometry SHALL be as described in "Ring geometry"
 
 ### Requirement: Chart Reference Marks
@@ -342,17 +352,24 @@ the center of a donut or a radial ring.
 - **AND** the text SHALL use the `fg` or `fg.subtle` token
 - **AND** without `showValueLabels` no value labels SHALL be shown
 
-#### Scenario: Category labels on horizontal bars
+#### Scenario: Category labels
 
-- **WHEN** `BarChart` has `orientation="horizontal"` and `showCategoryLabels`
-- **THEN** each bar SHALL show its category name
+- **WHEN** `BarChart`, `LineChart` or `Chart.Bar` and `Chart.Line` receive
+  `showCategoryLabels`
+- **THEN** each data mark SHALL show its category name
+- **AND** a horizontal bar SHALL show it inside the bar, at the start
+- **AND** without `showCategoryLabels` no category labels SHALL be shown
 
 #### Scenario: Pie and radial labels
 
 - **WHEN** `PieChart` or `RadialChart` receives `showLabels`
 - **THEN** each slice or ring SHALL show a label
-- **AND** `PieChart` `labelContent` SHALL choose between the category name and
-  the value
+- **AND** `labelContent` SHALL choose between the category name, the value and
+  (for `PieChart`) the percent
+- **AND** `PieChart` `labelPosition` SHALL place labels outside or inside the
+  slices, and `showLabelLines` SHALL show or hide the leader lines of outside
+  labels
+- **AND** without them a pie SHALL show the value outside with leader lines
 - **AND** a label drawn on a colored shape SHALL have at least 4.5:1 contrast
   against that color in light and dark mode
 
@@ -458,9 +475,9 @@ Charts SHALL accept `tooltipIndicator` and `showTooltipLabel`.
 
 #### Scenario: Indicator
 
-- **WHEN** `tooltipIndicator` is `"line"` or `"none"`
-- **THEN** the visible tooltip mark of each row SHALL be a line or SHALL be
-  left out
+- **WHEN** `tooltipIndicator` is `"line"`, `"dashed"` or `"none"`
+- **THEN** the visible tooltip mark of each row SHALL be a line, a dashed line
+  or SHALL be left out
 - **AND** each row SHALL still show the series label
 - **AND** the live region text SHALL not change
 
@@ -470,7 +487,81 @@ Charts SHALL accept `tooltipIndicator` and `showTooltipLabel`.
 - **THEN** the visible tooltip SHALL not show the category label
 - **AND** the live region SHALL still announce it
 
+#### Scenario: Cursor
+
+- **WHEN** `showTooltipCursor` is false
+- **THEN** no cursor highlight SHALL be drawn when the tooltip is active
+- **AND** without it the cursor SHALL be drawn as before
+
 #### Scenario: Defaults
 
-- **WHEN** neither prop is set
+- **WHEN** none of the tooltip appearance props is set
 - **THEN** the tooltip SHALL show the color swatch and the label, as before
+
+### Requirement: Chart Separators
+
+`PieChart` and `RadialChart` SHALL accept `separator`.
+
+#### Scenario: Default separator
+
+- **WHEN** `separator` is not set or is `"stroke"`
+- **THEN** adjacent slices and rings SHALL be separated by a 2 px stroke in the
+  `bg` color, as before
+
+#### Scenario: No separator
+
+- **WHEN** `separator` is `"none"`
+- **THEN** no stroke SHALL be drawn between slices or rings
+- **AND** the documentation SHALL say that neighbouring colors then touch and
+  must be checked by the consumer
+
+### Requirement: Chart Custom Marks
+
+Charts SHALL accept render functions with Nimbus types for marks that props
+cannot describe.
+
+#### Scenario: Custom dot
+
+- **WHEN** `LineChart` or `Chart.Line` receives `renderDot`
+- **THEN** it SHALL call the function for each data point with `x`, `y`,
+  `index`, `datum` and the series `color`
+- **AND** it SHALL draw the returned SVG element at that point
+- **AND** the payload SHALL contain no Recharts type
+
+#### Scenario: Custom category label
+
+- **WHEN** `RadarChart` receives `renderCategoryLabel`
+- **THEN** it SHALL call the function for each spoke label with `x`, `y`,
+  `textAnchor`, `index`, `value` and `datum`
+- **AND** it SHALL draw the returned SVG element instead of the default label
+
+#### Scenario: Documented duty
+
+- **WHEN** a consumer reads the documentation of a render function prop
+- **THEN** it SHALL say that the consumer keeps the text contrast and does not
+  use color as the only signal
+
+### Requirement: Chart Multi-Value Pie and Radial
+
+`PieChart` and `RadialChart` SHALL accept an array as `valueKey`.
+
+#### Scenario: Concentric pie rings
+
+- **WHEN** `PieChart` has `valueKey` as an array of two or more keys
+- **THEN** it SHALL draw one ring per key, from the center out
+- **AND** each slice SHALL take its color from its category in `config`
+- **AND** the tooltip SHALL show one row per ring, named by `valueLabels` or by
+  the key
+
+#### Scenario: Stacked radial segments
+
+- **WHEN** `RadialChart` has `valueKey` as an array and `stacked`
+- **THEN** each category SHALL be a ring whose segments are the keys, end to
+  end
+- **AND** the colors SHALL come from the value keys in `config`
+- **AND** the legend SHALL list the value keys
+
+#### Scenario: String valueKey
+
+- **WHEN** `valueKey` is a string
+- **THEN** the chart SHALL behave as before
