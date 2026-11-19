@@ -19,7 +19,7 @@ All additions are optional, non-breaking and `@experimental`.
   `"none"`), `showTooltipLabel`, `showTooltipCursor`.
 - Not allowed: custom legend content (the legend guards "color is not the only
   signal").
-- Series colors that are not palette names stay a later change (Phase 7).
+- Series colors that are not palette names are dropped for now (no change planned).
 
 ## Capabilities
 

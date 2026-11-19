@@ -235,7 +235,7 @@ The phase numbers of the first proposal are kept in the coverage table.
 | `add-chart-customization` | 1 to 3 | donut and `maxValue`; Y axis and formatters; events, highlight, default active point |
 | `add-chart-shape-options` | 4 and 5 | shape and label options per chart type; `icon`, `colorByCategory`, `negativePalette` |
 | `add-chart-reference-and-tooltip` | 6 | reference marks, margin, legend position, tooltip content and appearance, grid and axis props |
-| later change (not written yet) | 7 | series colors that are not palette names; needs the contrast calculation |
+| none (dropped for now) | 7 | series colors that are not palette names |
 
 Order: `add-chart-customization` first (it adds `valueFormatter`, which labels
 use). `add-chart-shape-options` second. `add-chart-reference-and-tooltip` last.
@@ -262,13 +262,17 @@ Chosen by the user:
   no `tabIndex` or `role`), and an optional `centerLabel` string in the
   accessible description. Signatures: `(props) => ReactElement | null`.
 
-Taken from the reviewers' consensus, **not yet confirmed by the user** (confirm
-tomorrow before the first task): Y axis off by default; documented grid and axis
-line props (`vertical`, `horizontal`, `showAxisLine`, `showTickLine`);
-`interval="preserveStartEnd"` fixed; no custom legend content; series colors in
-their own later change; `valueKey: string | readonly string[]`;
-`stacked: boolean | "percent"` (Area only; Bar percent is cut because no
-variant needs it); `series: readonly string[]`.
+Also chosen by the user (asked at the end of the review round):
+
+- Y axis off by default (`showYAxis={false}`).
+- Documented grid and axis line props (`vertical`, `horizontal`, `showAxisLine`,
+  `showTickLine`; lines only). `interval="preserveStartEnd"` stays fixed.
+- No custom legend content. Only `legendPosition` and `config.icon`.
+- Series colors that are not palette names: **dropped for now** (no change
+  planned). Phase 7 is not written.
+- Types: `valueKey: string | readonly string[]`, `series: readonly string[]`,
+  `stacked: boolean | "percent"` with `"percent"` on Area only.
+- Spikes and the screen reader test stay tasks for the apply run.
 
 Renames to avoid silent collisions with Chakra style props on the root
 (`margin`, `fill`, `fillOpacity` exist there): `AreaChart` and `Chart.Area`
@@ -302,8 +306,7 @@ allowed, because the legend guards "color is not the only signal").
   still hears the default text. The visible content stays `aria-hidden`, as in
   `chart-tooltip.tsx:85`.
 - Custom legend content is **not** allowed: the legend guards "color is not the
-  only signal" and Nimbus cannot check a consumer render output (reviewer
-  consensus; to confirm with the user).
+  only signal" and Nimbus cannot check a consumer render output (confirmed by the user).
 
 - `tooltipIndicator` (`"swatch"`, `"line"`, `"dashed"`, `"none"`) only changes
   the visible tooltip mark. The label text and the live region stay the same.

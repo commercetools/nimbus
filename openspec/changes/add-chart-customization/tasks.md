@@ -87,8 +87,8 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 - [ ] A0.5 Spike Escape: can the tooltip be hidden from Nimbus code (for example
       with the `active` prop)? Write the result. If not feasible, record that
       Escape is not shipped
-- [ ] A0.6 Confirm with the user the items marked "not yet confirmed" in the
-      `design.md` section "Decisions made after the reviewer round"
+- [x] A0.6 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see
+      the `design.md` section "Decisions made after the reviewer round")
 
 ## 2. Phase 1: donut pie and radial fixed maximum
 

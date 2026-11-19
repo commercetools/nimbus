@@ -72,8 +72,8 @@ All props are optional and `@experimental`.
 - [ ] C0.1 Confirm that `add-chart-customization` and `add-chart-shape-options`
       are merged and archived, and that this change's delta of "Chart
       Composition" includes their text (YAxis)
-- [ ] C0.2 Confirm with the user the items marked "not yet confirmed" in the
-      `design.md` section "Decisions made after the reviewer round"
+- [x] C0.2 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see
+      the `design.md` section "Decisions made after the reviewer round")
 
 ## 2. Phase 6: reference marks, layout, tooltip
 

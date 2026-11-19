@@ -10,8 +10,7 @@ Nimbus is an anti-corruption layer (ACL) for Recharts: strong opinions on layout
 and styling, few on charting. So the answer is optional props with Nimbus styling
 as the default, not more fixed Recharts values.
 
-This is change 1 of 3. The complete plan (all 70 chart variants, 7
-phases) is in `design.md`. The other changes are `add-chart-shape-options` and
+This is change 1 of 3. The complete plan (all 70 chart variants) is in `design.md`. The other changes are `add-chart-shape-options` and
 `add-chart-reference-and-tooltip`.
 
 ## What Changes

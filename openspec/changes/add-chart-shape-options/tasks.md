@@ -110,8 +110,8 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 - [ ] B0.4 Spike stacked radial: `PolarAngleAxis domain [0, total]`, one `stackId`,
       half circle, config keys from value keys
 - [ ] B0.5 Spike `colorByCategory`: config keys, legend entries, tooltip rows
-- [ ] B0.6 Confirm with the user the items marked "not yet confirmed" in the
-      `design.md` section "Decisions made after the reviewer round"
+- [x] B0.6 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see
+      the `design.md` section "Decisions made after the reviewer round")
 
 ## 2. Phase 4: shape and label options (one task per chart; run in parallel across charts)
 
