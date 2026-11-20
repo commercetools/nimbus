@@ -164,7 +164,7 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       unchanged; shapes set no string `fill`)
 - [x] A3.6 Failing stories and implement `defaultActiveIndex` (tooltip open and
       announced at start)
-- [ ] A3.7 Docs examples with no chart change: a time-range Select that filters
+- [x] A3.7 Docs examples with no chart change: a time-range Select that filters
       `data` (area), buttons that switch `series` (bar and line), a Select that sets
       `highlightedIndex` (pie). In each chart's `.dev.mdx` and `.docs.spec.tsx`
 - [x] A3.8 If A0.5 says Escape is feasible: add the requirement and story and
@@ -173,7 +173,12 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       the Escape state, so Escape then Enter toggles Recharts' own state and may
       leave the tooltip closed until the next arrow key or pointer move. The
       spec scenario "Escape closes the tooltip" is added
-- [ ] A3.9 Docs, changeset, checks
+- [x] A3.9 Docs, changeset, checks
+      Result (2026-11-20): all chart folders pass (23 files, 275 tests), lint and
+      `typecheck:dev` clean. Bundle size nimbus dist 22025.1 KB (+41.3 KB against the
+      end of Phase 2: 21983.8 KB; +1.4% against the stored baseline). Not done: the
+      human screen reader test (A0.3), a look at the docs pages and live examples in
+      a browser, and the `nimbus-reviewer` review
 
 ## 5. Final checks (once per phase that ships)
 
