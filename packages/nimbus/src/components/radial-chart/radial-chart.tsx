@@ -29,7 +29,6 @@ type RadialChartPlotProps = Pick<
   RadialChartProps,
   | "data"
   | "nameKey"
-  | "valueKey"
   | "maxValue"
   | "highlightedIndex"
   | "innerRadius"
@@ -40,7 +39,10 @@ type RadialChartPlotProps = Pick<
   | "showLabels"
   | "labelContent"
   | "separator"
->;
+> & {
+  /** The single value key of the plain chart */
+  valueKey: string;
+};
 
 /** The allowed range of the `innerRadius` prop, in percent of the outer radius */
 const DEFAULT_INNER_RADIUS = 20;
@@ -232,6 +234,160 @@ const RadialChartPlot = ({
   );
 };
 
+type RadialMultiPlotProps = Pick<
+  RadialChartProps,
+  | "data"
+  | "nameKey"
+  | "valueLabels"
+  | "stacked"
+  | "maxValue"
+  | "highlightedIndex"
+  | "innerRadius"
+  | "startAngle"
+  | "endAngle"
+  | "cornerRadius"
+  | "showGrid"
+  | "separator"
+> & {
+  /** The value keys, one series (and color) each */
+  valueKeys: readonly string[];
+};
+
+/** One value key of a multi-value radial chart: a `RadialBar` per key */
+const RadialSegment = ({
+  dataKey,
+  stacked,
+  isFirst,
+  highlightedIndex,
+  cornerRadius,
+  separator,
+}: Pick<RadialMultiPlotProps, "highlightedIndex" | "cornerRadius"> & {
+  dataKey: string;
+  stacked: boolean;
+  isFirst: boolean;
+  separator: "stroke" | "none";
+}) => {
+  const { data, series, isAnimationActive } = useChartContext();
+  const handleClick = useChartItemClick(dataKey);
+  const item = series.find((s) => s.key === dataKey);
+  if (!item) return null;
+  return (
+    <RadialBar
+      dataKey={dataKey}
+      stackId={stacked ? "stack" : undefined}
+      fill={item.color}
+      stroke={separator === "none" ? "none" : "var(--nimbus-colors-bg)"}
+      strokeWidth={separator === "none" ? 0 : 2}
+      // One gray track per ring, drawn once
+      background={isFirst ? { fill: "var(--nimbus-colors-neutral-4)" } : false}
+      cornerRadius={cornerRadius}
+      isAnimationActive={isAnimationActive}
+      // A highlighted ring gets a dashed outline. The shape must not set a
+      // string `fill`: it would change the tooltip color.
+      shape={
+        highlightedIndex === undefined
+          ? undefined
+          : (props) => (
+              <Sector
+                {...props}
+                {...(props.index === highlightedIndex
+                  ? {
+                      stroke: "var(--nimbus-colors-fg)",
+                      strokeDasharray: "4 2",
+                    }
+                  : {})}
+              />
+            )
+      }
+      onClick={
+        handleClick
+          ? (_entry, index) => handleClick({ payload: data[index] })
+          : undefined
+      }
+    />
+  );
+};
+
+/**
+ * The Recharts chart for an array `valueKey`. Each row is a ring (or a group of
+ * rings); the colors come from the value keys.
+ */
+const RadialMultiPlot = ({
+  data,
+  nameKey,
+  valueKeys,
+  valueLabels,
+  stacked = false,
+  maxValue,
+  highlightedIndex,
+  innerRadius = DEFAULT_INNER_RADIUS,
+  startAngle = 0,
+  endAngle = 360,
+  cornerRadius,
+  showGrid = false,
+  separator = "stroke",
+}: RadialMultiPlotProps) => {
+  const { showTooltip, labelProps } = useChartContext();
+  const tooltipProps = useChartTooltipProps();
+  const angles = toRechartsAngles(startAngle, endAngle);
+  const clampedInnerRadius = Math.min(
+    MAX_INNER_RADIUS,
+    Math.max(MIN_INNER_RADIUS, innerRadius)
+  );
+
+  // The full circle is the largest row total (stacked) or the largest value
+  const values = (row: object) =>
+    valueKeys.map((key) => Number((row as Record<string, unknown>)[key]));
+  const sizes = data.map((row) =>
+    stacked
+      ? values(row)
+          .filter(Number.isFinite)
+          .reduce((sum, value) => sum + value, 0)
+      : Math.max(0, ...values(row).filter(Number.isFinite))
+  );
+  const max = Math.max(0, ...sizes);
+  const limit = usableMaxValue(maxValue);
+
+  return (
+    <RechartsRadialBarChart
+      data={data}
+      innerRadius={`${clampedInnerRadius}%`}
+      outerRadius="100%"
+      startAngle={angles.startAngle}
+      endAngle={angles.endAngle}
+      {...labelProps}
+    >
+      {showGrid && <PolarGrid gridType="circle" />}
+      {showTooltip && (
+        <Tooltip
+          content={
+            <ChartTooltip labelKey={nameKey} valueLabels={valueLabels} />
+          }
+          {...tooltipProps}
+        />
+      )}
+      <ChartActivePointTracker />
+      <PolarAngleAxis
+        type="number"
+        domain={[0, limit ?? (max > 0 ? max : 1)]}
+        tick={false}
+        axisLine={false}
+      />
+      {valueKeys.map((key, index) => (
+        <RadialSegment
+          key={key}
+          dataKey={key}
+          stacked={stacked}
+          isFirst={index === 0}
+          highlightedIndex={highlightedIndex}
+          cornerRadius={cornerRadius}
+          separator={separator}
+        />
+      ))}
+    </RechartsRadialBarChart>
+  );
+};
+
 /**
  * # RadialChart
  *
@@ -267,6 +423,8 @@ export const RadialChart = (props: RadialChartProps) => {
   const {
     nameKey,
     valueKey,
+    valueLabels,
+    stacked,
     maxValue,
     highlightedIndex,
     innerRadius,
@@ -279,6 +437,31 @@ export const RadialChart = (props: RadialChartProps) => {
     separator,
     ...rest
   } = props;
+  const valueKeys = typeof valueKey === "string" ? [valueKey] : [...valueKey];
+
+  // Several value keys: the colors come from the value keys
+  if (valueKeys.length >= 2) {
+    return (
+      <ChartContainer {...rest} seriesKeys={valueKeys}>
+        <RadialMultiPlot
+          data={rest.data}
+          nameKey={nameKey}
+          valueKeys={valueKeys}
+          valueLabels={valueLabels}
+          stacked={stacked}
+          maxValue={maxValue}
+          highlightedIndex={highlightedIndex}
+          innerRadius={innerRadius}
+          startAngle={startAngle}
+          endAngle={endAngle}
+          cornerRadius={cornerRadius}
+          showGrid={showGrid}
+          separator={separator}
+        />
+      </ChartContainer>
+    );
+  }
+
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
@@ -287,7 +470,7 @@ export const RadialChart = (props: RadialChartProps) => {
       <RadialChartPlot
         data={rest.data}
         nameKey={nameKey}
-        valueKey={valueKey}
+        valueKey={valueKeys[0]}
         maxValue={maxValue}
         highlightedIndex={highlightedIndex}
         innerRadius={innerRadius}

@@ -964,3 +964,165 @@ export const ShapeOptionsKeepTooltip: Story = {
     await expect(liveRegion(canvasElement)).toHaveTextContent("Chrome 275");
   },
 };
+// ============================================================
+// Several values per row: an array valueKey
+// ============================================================
+
+const monthData = [
+  { month: "jan", desktop: 1260, mobile: 570 },
+  { month: "feb", desktop: 500, mobile: 300 },
+];
+const monthConfig = {
+  desktop: { label: "Desktop", palette: "ctviolet" },
+  mobile: { label: "Mobile", palette: "orange" },
+} as const;
+
+const MultiChart = (
+  props: Partial<Omit<RadialChartProps, "aria-label" | "aria-labelledby">>
+) => (
+  <SampleChart
+    data={monthData}
+    config={monthConfig}
+    nameKey="month"
+    valueKey={["desktop", "mobile"]}
+    {...props}
+  />
+);
+
+/** `stacked` puts the values of a row end to end, in the value key colors */
+export const StackedSegments: Story = {
+  render: () => <MultiChart stacked startAngle={270} endAngle={450} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(4));
+    // The colors come from the value keys
+    const fills = rings(canvasElement).map((ring) => ring.getAttribute("fill"));
+    await expect(fills).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-orange-9)",
+      "var(--nimbus-colors-orange-9)",
+    ]);
+    // The largest row (jan) fills the half circle exactly with its two segments
+    const all = rings(canvasElement);
+    const box = unionBox([all[0], all[2]]);
+    await expect(box.width / box.height).toBeGreaterThan(1.8);
+    // The legend lists the value keys
+    const items = Array.from(canvasElement.querySelectorAll("li")).map(
+      (item) => item.textContent
+    );
+    await expect(items).toEqual(["Desktop", "Mobile"]);
+  },
+};
+
+/** The tooltip has the row name as header and one line per value key */
+export const StackedTooltip: Story = {
+  render: () => <MultiChart stacked />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("jan")
+    );
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Desktop1,260");
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Mobile570");
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "jan, Desktop 1,260, Mobile 570"
+    );
+  },
+};
+
+/** `valueLabels` renames the lines of the tooltip */
+export const StackedValueLabels: Story = {
+  render: () => (
+    <MultiChart
+      stacked
+      valueLabels={{ desktop: "On desktop", mobile: "On mobile" }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("On desktop1,260")
+    );
+  },
+};
+
+/** The keyboard has one stop per row */
+export const StackedKeyboardStops: Story = {
+  render: () => <MultiChart stacked />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("jan")
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("feb")
+    );
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(tooltipText(canvasElement)).toHaveTextContent("feb");
+  },
+};
+
+/** Without `stacked` each value key draws its own ring */
+export const SeparateRings: Story = {
+  render: () => <MultiChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(4));
+    const radius = (ring: Element) =>
+      Number((ring.getAttribute("d") ?? "").match(/A ?([\d.]+)/)?.[1]);
+    // Desktop and mobile of the first row are on different radii
+    await expect(radius(rings(canvasElement)[0])).not.toBe(
+      radius(rings(canvasElement)[2])
+    );
+  },
+};
+
+/** A click on a segment reports the row and the value key */
+export const StackedClick: Story = {
+  render: () => {
+    const onDataPointClick = fn();
+    (window as unknown as { __segClick: unknown }).__segClick =
+      onDataPointClick;
+    return <MultiChart stacked onDataPointClick={onDataPointClick} />;
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(4));
+    await userEvent.click(rings(canvasElement)[3]);
+    const spy = (window as unknown as { __segClick: ReturnType<typeof fn> })
+      .__segClick;
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    const point = spy.mock.calls[0][0];
+    await expect(point.index).toBe(1);
+    await expect(point.seriesKey).toBe("mobile");
+    await expect(point.datum).toEqual(monthData[1]);
+  },
+};
+
+/** `highlightedIndex` outlines every segment of one row */
+export const StackedHighlight: Story = {
+  render: () => <MultiChart stacked highlightedIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(4));
+    const dashed = rings(canvasElement).map((ring) =>
+      Boolean(ring.getAttribute("stroke-dasharray"))
+    );
+    await expect(dashed).toEqual([false, true, false, true]);
+  },
+};
+
+/** An array with one key is the plain chart */
+export const SingleKeyArrayIsPlainChart: Story = {
+  render: () => <SampleChart valueKey={["visitors"]} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(3));
+    await expect(canvasElement.querySelectorAll("li")).toHaveLength(3);
+  },
+};
