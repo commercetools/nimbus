@@ -10,7 +10,8 @@ tab-order: 3
 > **Experimental.** `RadarChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `RadarChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `RadarChart` and the chart types come from `@commercetools/nimbus`.
 
 ### Import
 
@@ -26,7 +27,8 @@ import {
 
 `RadarChart` takes the rows as `data`, the field that names each spoke as
 `xAxisKey`, the data keys to draw as `series`, and a `config` that maps each
-data key to a `label` and an optional `palette`. `aria-label` or `aria-labelledby` is required.
+data key to a `label` and an optional `palette`. `aria-label` or
+`aria-labelledby` is required.
 
 Each key in `series` must exist in `config`. A key that is missing in `config`
 is skipped, and a warning is logged in development. The shape needs at least
@@ -141,19 +143,210 @@ const App = () => {
 };
 ```
 
+### Grid options
+
+These props are experimental and may change in a later version. Each prop is
+marked below. They apply only when `showGrid` is `true`.
+
+- `gridShape` (default `"polygon"`, experimental): `"polygon" | "circle"`. Draws
+  the rings as polygons that follow the spokes, or as circles.
+- `showRadialLines` (default `true`, experimental): `boolean`. Shows the lines
+  from the center to each spoke label.
+- `gridFill` (default `false`, experimental): `boolean`. Fills the area inside
+  the grid with the color of the first series, at a low opacity.
+- `gridRadii` (experimental): `readonly number[]`, the radii of the rings in px,
+  for example `[40, 90]`. Without it, the grid draws its default rings. The
+  radii do not change when the chart is resized.
+
+The example draws circle rings without radial lines, fills the grid, and sets
+two ring radii.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, with grid options"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      gridShape="circle"
+      showRadialLines={false}
+      gridFill
+      gridRadii={[40, 90]}
+      maxWidth="600px"
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Dots and polygon fill
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `showDots` (default `false`, experimental): `boolean`. Draws a dot at each
+  corner of each polygon, in the color of its series.
+- `dotSize` (experimental): `number`, the radius of the dots in px. Used with
+  `showDots`.
+- `polygonFillOpacity` (default `0.3`, experimental): `number` from `0` to `1`.
+  Sets the fill of the polygons. `0` draws the outline only. A value below `0`
+  or above `1` is set to the nearest limit.
+
+The example draws dots with a radius of 5 px and a lighter fill.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, with dots"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      showDots
+      dotSize={5}
+      polygonFillOpacity={0.15}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Radius axis
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `showRadiusAxis` (default `false`, experimental): `boolean`. Shows value
+  labels along one spoke. The labels use `valueFormatter` when you set it.
+- `radiusAxisAngle` (default `60`, experimental): `number`, in degrees. It is
+  measured counterclockwise from the horizontal line to the right of the center.
+  Used with `showRadiusAxis`. At `0` the axis runs flat to the right.
+
+The example shows the radius axis flat to the right, and formats its values as
+points.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, with radius axis"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      showRadiusAxis
+      radiusAxisAngle={0}
+      valueFormatter={(value) => `${value} pts`}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Custom spoke labels
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `renderCategoryLabel` (experimental):
+  `(point: RadarCategoryLabelPoint) => ReactElement | null`. Draws the label of
+  one spoke. Your element replaces the default spoke text. Return `null` to draw
+  nothing for that spoke.
+
+The `point` argument has these fields:
+
+- `x` and `y` (`number`): the position of the label anchor, in px.
+- `index` (`number`): the position of the spoke, which is the row in `data`.
+- `value` (`string`): the spoke name, after `categoryFormatter`.
+- `datum` (`object`): the row of `data` itself.
+- `textAnchor` (`"start" | "middle" | "end"`): how to anchor the text to `x`, so
+  that it points away from the center.
+
+The label is drawn inside the chart's SVG, so return an SVG element. The example
+returns a `<text>` element. The label is decorative: Nimbus hides it from
+assistive technology and gives it no pointer events and no focus. Do not use
+color as the only signal. The spoke names stay in the tooltip. Any information
+that the label shows must also be in the tooltip or the legend.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, with custom spoke labels"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      renderCategoryLabel={(point) => (
+        <text
+          x={point.x}
+          y={point.y}
+          textAnchor={point.textAnchor}
+          fontSize={12}
+          style={{ fill: "var(--nimbus-colors-fg)" }}
+        >
+          {point.value.toUpperCase()}
+        </text>
+      )}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
 ### Number and label formats
 
-`categoryFormatter`, `valueFormatter` and `tooltipLabelFormatter` change the text
-that the chart shows. Without them, the chart shows the labels and values from
-the data as they are, and numbers use the default number format of the user's
-language and region. The props are experimental.
+`categoryFormatter`, `valueFormatter` and `tooltipLabelFormatter` change the
+text that the chart shows. Without them, the chart shows the labels and values
+from the data as they are, and numbers use the default number format of the
+user's language and region. The props are experimental.
 
 - `categoryFormatter: (value: string) => string` formats the spoke labels.
-- `valueFormatter: (value: number) => string` formats the numbers in the tooltip
-  and in the text that a screen reader announces.
-- `tooltipLabelFormatter: (label: string) => string` formats the label at the top
-  of the tooltip and the label in the text that a screen reader announces. It does
-  not change the spoke labels.
+- `valueFormatter: (value: number) => string` formats the numbers in the
+  tooltip, in the labels of the radius axis when `showRadiusAxis` is set, and in
+  the text that a screen reader announces.
+- `tooltipLabelFormatter: (label: string) => string` formats the label at the
+  top of the tooltip and the label in the text that a screen reader announces.
+  It does not change the spoke labels.
 
 ```jsx live-dev
 const App = () => {
@@ -216,19 +409,37 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a later version. Without them, the chart works as before.
+These props are optional and experimental. They may change or be removed in a
+later version. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point when the active point changes, by pointer or by ArrowLeft and ArrowRight. It is called with `undefined` when the pointer or focus leaves the chart, or when Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks the chart, or presses Space while a data point is active. Enter still shows and hides the tooltip. The chart calls `preventDefault` for Space only when this prop is set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the data point whose tooltip is open when the chart first renders. Screen readers announce it. Without it, the tooltip starts closed.
+- `onActiveDataPointChange` (experimental) is called with the active data point
+  when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
+  is called with `undefined` when the pointer or focus leaves the chart, or when
+  Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental) is called when the person clicks the chart,
+  or presses Space while a data point is active. Enter still shows and hides the
+  tooltip. The chart calls `preventDefault` for Space only when this prop is
+  set.
+- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+  data point whose tooltip is open when the chart first renders. Screen readers
+  announce it. Without it, the tooltip starts closed.
 
-Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the row in `data`, and `datum` is the row itself. For a radar chart, a click on the chart reports the active data point, and `seriesKey` is not set. Read the values from `datum`, for example `datum.skill`.
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
+row in `data`, and `datum` is the row itself. For a radar chart, a click on the
+chart reports the active data point, and `seriesKey` is not set. Read the values
+from `datum`, for example `datum.skill`.
 
-Do not make a click the only way to reach an action. Keep a second way to the same action, for example a button or a list.
+Do not make a click the only way to reach an action. Keep a second way to the
+same action, for example a button or a list.
 
-Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13 (Content on Hover or Focus), which requires that content shown on hover or focus can be dismissed without moving the pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13
+(Content on Hover or Focus), which requires that content shown on hover or focus
+can be dismissed without moving the pointer or the focus. The next arrow key or
+pointer move shows the tooltip again.
 
-In the example below, `defaultActiveIndex={1}` opens the tooltip for the second measure when the chart loads. A click on the chart sets the text under the chart.
+In the example below, `defaultActiveIndex={1}` opens the tooltip for the second
+measure when the chart loads. A click on the chart sets the text under the
+chart.
 
 ```jsx live-dev
 const App = () => {
@@ -249,7 +460,9 @@ const App = () => {
         xAxisKey="skill"
         series={["alpha", "beta"]}
         defaultActiveIndex={1}
-        onDataPointClick={(point) => setClicked(`Clicked: ${point.datum.skill}`)}
+        onDataPointClick={(point) =>
+          setClicked(`Clicked: ${point.datum.skill}`)
+        }
         config={{
           alpha: { label: "Alpha", palette: "ctviolet" },
           beta: { label: "Beta", palette: "orange" },
@@ -295,14 +508,14 @@ const App = () => {
 
 ### Accessibility
 
-Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe what the chart shows, for example "Skills by
-player".
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Skills by player".
 
 - **Legend**: the legend is always shown for two or more series, so color is
   never the only signal. `showLegend` only matters for one series.
-- **Tooltip**: a polite live region (`role="status"`) in the chart root announces
-  the active data point to a screen reader. The visible tooltip is hidden from
-  assistive technology.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
 - **Motion**: `isAnimationActive` defaults to off when the person prefers
   reduced motion.
 

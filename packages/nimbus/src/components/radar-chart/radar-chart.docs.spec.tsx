@@ -228,3 +228,178 @@ describe("RadarChart - Events and default point", () => {
     expect(within(legend).getByText("Beta")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section grid-options
+ * @docs-title Grid Options Tests
+ * @docs-description Check that the chart renders with the grid options. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 6
+ */
+describe("RadarChart - Grid options", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with the grid props", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, grid options"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          gridShape="circle"
+          showRadialLines={false}
+          gridFill
+          gridRadii={[40, 90]}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, grid options" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section dots-and-fill
+ * @docs-title Dots and Polygon Fill Tests
+ * @docs-description Check that the chart renders with dots and a polygon fill. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 7
+ */
+describe("RadarChart - Dots and polygon fill", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with the dot and fill props", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, dots"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          showDots
+          dotSize={5}
+          polygonFillOpacity={0}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, dots" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section radius-axis
+ * @docs-title Radius Axis Tests
+ * @docs-description Check that the chart renders with a radius axis and its formatter. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 8
+ */
+describe("RadarChart - Radius axis", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with the radius axis props", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, radius axis"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          showRadiusAxis
+          radiusAxisAngle={0}
+          valueFormatter={(value) => `${value} pts`}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, radius axis" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section custom-spoke-labels
+ * @docs-title Custom Spoke Label Tests
+ * @docs-description Check that the chart renders with a custom spoke label. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 9
+ */
+describe("RadarChart - Custom spoke labels", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with a custom spoke label", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, custom labels"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          renderCategoryLabel={(point) => (
+            <text x={point.x} y={point.y} textAnchor={point.textAnchor}>
+              {point.value.toUpperCase()}
+            </text>
+          )}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, custom labels" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});
