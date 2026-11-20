@@ -537,3 +537,195 @@ export const EscapeHidesTooltipWithoutFocus: Story = {
     await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
   },
 };
+// ============================================================
+// Shape and label options
+// ============================================================
+
+const dots = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<SVGCircleElement>(".recharts-line-dot"));
+const labelTexts = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll(".recharts-label-list text")).map(
+    (text) => text.textContent
+  );
+const pathData = (root: HTMLElement) => curves(root)[0].getAttribute("d") ?? "";
+
+/** By default the line is smooth, without dots */
+export const SmoothWithoutDotsByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(2));
+    await expect(pathData(canvasElement)).toContain("C");
+    await expect(dots(canvasElement)).toHaveLength(0);
+  },
+};
+
+/** `curve="linear"` draws straight segments */
+export const LinearCurve: Story = {
+  render: () => <SampleChart curve="linear" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(2));
+    await expect(pathData(canvasElement)).not.toContain("C");
+    await expect(pathData(canvasElement)).toContain("L");
+  },
+};
+
+/** `curve="step"` draws horizontal and vertical segments only */
+export const StepCurve: Story = {
+  render: () => <SampleChart curve="step" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(2));
+    const d = pathData(canvasElement);
+    await expect(d).not.toContain("C");
+    // A step path alternates between a horizontal and a vertical move
+    const points = (d.match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g) ?? []).map((pair) =>
+      pair.split(",").map(Number)
+    );
+    const diagonal = points
+      .slice(1)
+      .filter(([x, y], i) => x !== points[i][0] && y !== points[i][1]);
+    await expect(diagonal).toHaveLength(0);
+  },
+};
+
+/** `showDots` draws a dot at each point, and `dotSize` sets its radius */
+export const Dots: Story = {
+  render: () => <SampleChart showDots dotSize={6} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(dots(canvasElement)).toHaveLength(8));
+    await expect(dots(canvasElement)[0].getAttribute("r")).toBe("6");
+  },
+};
+
+/** `renderDot` draws your own mark, wrapped as decorative */
+export const CustomDot: Story = {
+  render: () => {
+    const calls: unknown[] = [];
+    return (
+      <SampleChart
+        series={["desktop"]}
+        renderDot={(point) => {
+          calls.push(point);
+          (window as unknown as { __dotCalls: unknown[] }).__dotCalls = calls;
+          return (
+            <rect
+              data-testid="custom-dot"
+              x={point.x - 4}
+              y={point.y - 4}
+              width={8}
+              height={8}
+              fill={point.color}
+            />
+          );
+        }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll("[data-testid='custom-dot']")
+      ).toHaveLength(4)
+    );
+    const mark = canvasElement.querySelector("[data-testid='custom-dot']")!;
+    const group = mark.parentElement!;
+    await expect(group.getAttribute("aria-hidden")).toBe("true");
+    await expect(group.getAttribute("pointer-events")).toBe("none");
+    await expect(group.getAttribute("focusable")).toBe("false");
+    const calls = (
+      window as unknown as { __dotCalls: Record<string, unknown>[] }
+    ).__dotCalls;
+    const last = calls[calls.length - 1];
+    await expect(Object.keys(last).sort()).toEqual(
+      ["color", "datum", "index", "seriesKey", "x", "y"].sort()
+    );
+    await expect(last.seriesKey).toBe("desktop");
+    await expect(last.color).toBe("var(--nimbus-colors-ctviolet-9)");
+    await expect((last.datum as { month: string }).month).toBeTruthy();
+  },
+};
+
+const gapData = [
+  { month: "Jan", desktop: 186, mobile: 80 },
+  { month: "Feb", desktop: null, mobile: 200 },
+  { month: "Mar", desktop: 237, mobile: 120 },
+  { month: "Apr", desktop: 73, mobile: 190 },
+];
+
+/** A missing value leaves a gap by default */
+export const GapAtMissingValue: Story = {
+  render: () => <SampleChart data={gapData as never} series={["desktop"]} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(1));
+    await expect((pathData(canvasElement).match(/M/g) ?? []).length).toBe(2);
+  },
+};
+
+/** `connectNulls` joins the line across the gap */
+export const ConnectNulls: Story = {
+  render: () => (
+    <SampleChart data={gapData as never} series={["desktop"]} connectNulls />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(1));
+    await expect((pathData(canvasElement).match(/M/g) ?? []).length).toBe(1);
+  },
+};
+
+/** `showValueLabels` writes the formatted value at each point */
+export const ValueLabels: Story = {
+  render: () => (
+    <SampleChart showValueLabels valueFormatter={(value) => `$${value}`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(8));
+    await expect(labelTexts(canvasElement)).toContain("$186");
+  },
+};
+
+/** `showCategoryLabels` writes the category name at each point */
+export const CategoryLabels: Story = {
+  render: () => <SampleChart series={["desktop"]} showCategoryLabels />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(4));
+    await expect(labelTexts(canvasElement)).toEqual([
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+    ]);
+  },
+};
+
+/** Without the label props no label is drawn */
+export const NoLabelsByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(curves(canvasElement)).toHaveLength(2));
+    await expect(labelTexts(canvasElement)).toHaveLength(0);
+  },
+};
+
+/** The new props leave the tooltip and the live region as they are */
+export const ShapeOptionsKeepTooltip: Story = {
+  render: () => <SampleChart curve="step" showDots showValueLabels />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Desktop 186, Mobile 80"
+    );
+  },
+};

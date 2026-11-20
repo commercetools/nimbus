@@ -18,7 +18,18 @@ import {
 } from "@/components/chart/components/chart-line";
 import type { LineChartProps } from "./line-chart.types";
 
-type LineChartPlotProps = Pick<LineChartProps, "data" | "xAxisKey"> & {
+type LineChartPlotProps = Pick<
+  LineChartProps,
+  | "data"
+  | "xAxisKey"
+  | "curve"
+  | "showDots"
+  | "dotSize"
+  | "renderDot"
+  | "connectNulls"
+  | "showValueLabels"
+  | "showCategoryLabels"
+> & {
   showGrid: boolean;
   showYAxis: boolean;
 };
@@ -32,6 +43,13 @@ const LineChartPlot = ({
   xAxisKey,
   showGrid,
   showYAxis,
+  curve,
+  showDots,
+  dotSize,
+  renderDot,
+  connectNulls,
+  showValueLabels,
+  showCategoryLabels,
 }: LineChartPlotProps) => {
   const { series, labelProps } = useChartContext();
   const handleClick = useChartClick();
@@ -45,7 +63,12 @@ const LineChartPlot = ({
       data={data}
       {...labelProps}
       onClick={handleClick}
-      margin={{ left: 12, right: 12 }}
+      // Labels above the points need room at the top
+      margin={{
+        left: 12,
+        right: 12,
+        top: showValueLabels || showCategoryLabels ? 28 : undefined,
+      }}
     >
       {showGrid && <ChartGrid />}
       <ChartXAxis dataKey={xAxisKey} />
@@ -56,6 +79,14 @@ const LineChartPlot = ({
         <ChartLine
           key={item.key}
           dataKey={item.key}
+          curve={curve}
+          showDots={showDots}
+          dotSize={dotSize}
+          renderDot={renderDot}
+          connectNulls={connectNulls}
+          showValueLabels={showValueLabels}
+          showCategoryLabels={showCategoryLabels}
+          categoryKey={xAxisKey}
           strokeDasharray={
             series.length > MAX_SOLID_SERIES
               ? LINE_DASH_PATTERNS[index % LINE_DASH_PATTERNS.length]
@@ -103,6 +134,13 @@ export const LineChart = (props: LineChartProps) => {
     series,
     showGrid = true,
     showYAxis = false,
+    curve,
+    showDots,
+    dotSize,
+    renderDot,
+    connectNulls,
+    showValueLabels,
+    showCategoryLabels,
     ...rest
   } = props;
 
@@ -113,6 +151,13 @@ export const LineChart = (props: LineChartProps) => {
         xAxisKey={xAxisKey}
         showGrid={showGrid}
         showYAxis={showYAxis}
+        curve={curve}
+        showDots={showDots}
+        dotSize={dotSize}
+        renderDot={renderDot}
+        connectNulls={connectNulls}
+        showValueLabels={showValueLabels}
+        showCategoryLabels={showCategoryLabels}
       />
     </ChartContainer>
   );

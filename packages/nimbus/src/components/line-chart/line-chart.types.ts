@@ -1,3 +1,4 @@
+import type { ChartLineProps } from "@/components/chart/components/chart-line";
 import type {
   ChartBaseProps,
   ChartCategoryFormatterProps,
@@ -36,4 +37,50 @@ export type LineChartProps = ChartBaseProps &
      * @experimental This prop is experimental and may change or be removed in future versions.
      */
     showYAxis?: boolean;
+    /**
+     * How the lines connect their points: smooth (`"monotone"`, which never
+     * overshoots the data), straight (`"linear"`) or as steps (`"step"`).
+     * @default "monotone"
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    curve?: ChartLineProps["curve"];
+    /**
+     * Draws a dot at each data point.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    showDots?: boolean;
+    /**
+     * Radius of the dots in px. Used with `showDots`.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    dotSize?: number;
+    /**
+     * Draws your own mark at each data point instead of the default dot. The
+     * mark is purely decorative: Nimbus hides it from assistive technology and
+     * gives it no pointer events and no focus. Do not use color as the only
+     * signal, and show any information of the mark in the tooltip or the legend
+     * too. Return `null` to draw nothing at a point.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    renderDot?: ChartLineProps["renderDot"];
+    /**
+     * Joins the lines across missing values (`null` or `undefined`) instead of
+     * leaving a gap.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    connectNulls?: boolean;
+    /**
+     * Writes the value above each point, formatted with `valueFormatter`.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    showValueLabels?: boolean;
+    /**
+     * Writes the category name above each point.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    showCategoryLabels?: boolean;
   };
