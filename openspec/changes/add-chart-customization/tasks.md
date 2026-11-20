@@ -71,9 +71,12 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 1. Phase 0: checks before building (spikes and baseline)
 
-- [ ] A0.1 Baseline: in this worktree run `pnpm test packages/nimbus/src/components/chart`
+- [x] A0.1 Baseline: in this worktree run `pnpm test packages/nimbus/src/components/chart`
       and the six chart story files, and write the pass counts into a comment on
-      the first pull request. If anything fails before changes, stop
+      the first pull request. If anything fails before changes, stop.
+      Result (2026-11-20, `pnpm test:dev`, all seven chart folders): 23 files,
+      220 tests, all passed. Needs `pnpm build:tokens` first in a fresh worktree
+      (without it the Storybook tests fail on `@commercetools/nimbus-tokens`)
 - [ ] A0.2 Confirm how MCP data is produced (`packages/nimbus-mcp`): is chart data
       generated from the docs build? Write the answer into `design.md`
 - [ ] A0.3 Screen reader test (needs a human with VoiceOver and one more reader):
