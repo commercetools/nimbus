@@ -97,11 +97,12 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 
 ## 1. Phase 0: checks before building
 
-- [ ] B0.1 Compute contrast: each chart palette solid against `bg` (3:1, WCAG
+- [x] B0.1 Compute contrast: each chart palette solid against `bg` (3:1, WCAG
       1.4.11), white text on the solid (4.5:1, for labels inside slices), and each
       adjacent pair of the default palette order against each other (3:1, for
-      `separator="none"`). Write the numbers into `design.md`. Nothing computed
-      this before
+      `separator="none"`). Write the numbers into `design.md`. Done 2026-11-20:
+      see "Spike results". Two plan changes need a user decision (label text color,
+      B1.9 warning)
 - [ ] B0.2 Spike concentric pie rings: data on `PieChart` with a different
       `dataKey` per `Pie`; check keyboard (2N steps), tooltip payload and
       highlight. Write the result and the chosen approach into `design.md`

@@ -426,6 +426,51 @@ reference marks and tooltip appearance (change
 | `valueKey` as an array (Pie, Radial) | a single string | one ring, as today |
 | `valueLabels` (Pie, Radial with an array `valueKey`) | not set | the value keys |
 
+## Spike results
+
+### B0.1 Contrast numbers (computed 2026-11-20)
+
+Method: the WCAG 2.x relative luminance formula. Colors are the step 9 values of
+`packages/tokens/src/generated/chakra/theme-tokens.ts` (HSL, light and dark).
+Background `bg` is `#fff` (light) and `neutral.1` (dark), from
+`packages/nimbus/src/theme/semantic-tokens/colors.ts:5-9`. The script is
+`/tmp/contrast.py` (not committed). All 23 chart palettes were computed; the
+numbers below are the ones that matter.
+
+1. **Solid against `bg`, goal 3:1 (WCAG 1.4.11).** 21 of 23 palettes pass in both
+   modes. Two fail in light mode: `orange` 2.94 and `cyan` 2.99. Dark mode: all
+   pass (lowest `ctviolet` 3.09). `orange` is the second color of the default
+   order, so this is true of today's charts too, not only of new props.
+2. **White text on the solid, goal 4.5:1 (labels inside slices).** Only 6
+   palettes pass in both modes: `ctviolet` 6.07, `violet` 5.51, `iris` 5.32,
+   `indigo` 5.31, `purple` 5.20, `plum` 4.75 (`gray` and `slate` pass in dark mode
+   only). **17 of 23 fail**, for example `orange` 2.94, `cyan` 2.99, `teal` 3.06,
+   `blue` 3.25. The comment "palettes whose solid works with white text"
+   (`chart.palettes.ts:7`, `chart.types.ts` JSDoc) is therefore not true at 4.5:1.
+   With the better of white and black, every palette reaches at least 4.75 in both
+   modes (black on `crimson` 5.50, white on `plum` 4.75). The `neutral.12` token
+   is not enough: `crimson` 4.21, `red` 4.10, `pink` 3.95.
+3. **Adjacent colors against each other, goal 3:1 (`separator="none"`).** No pair
+   reaches it. The best adjacent pair of the default order is `ctviolet`/`orange`
+   at 2.07; `orange`/`teal` is 1.04 and `blue`/`grass` 1.05. Across all 55 pairs of
+   the default order the lowest is 1.01. The default order was built for color
+   difference in hue, not luminance (archived `design.md`, decision 5).
+
+**What this means for the tasks (to confirm with the user):**
+
+- Labels inside slices (B1.5, B1.7): do not use one fixed text color. Pick white
+  or black per palette, whichever has the higher ratio. This needs a new helper
+  and a black value that is not a Nimbus semantic token today (not checked whether
+  a token exists).
+- The B1.9 warning as planned ("one warning below 3:1") would fire for every
+  chart with two or more slices and `separator="none"`, because no pair passes.
+  A warning that always fires carries no information. Options: warn once per
+  mount in development with the lowest ratio in the text; use a lower threshold;
+  or drop the check and keep only the docs text.
+- `orange` and `cyan` in light mode are below 3:1 against `bg` already. This is
+  outside this change. I did not check whether the 3:1 rule applies to filled
+  chart marks that also have a 2 px `bg` stroke and other cues.
+
 ## Risks / Trade-offs
 
 - [Concentric pies: keyboard steps to 2N indexes, tooltip shows the first ring]
