@@ -213,6 +213,115 @@ const App = () => {
 
 For an example of `tooltipLabelFormatter` with a date, see the [Bar chart](/components/charts/barchart) page, which has the same props.
 
+### Events and default point
+
+These props are experimental and may change in a later version. All of them are
+optional.
+
+- `onActiveDataPointChange` (experimental): `(point: ChartDataPoint | undefined) => void`.
+  It is called when the active data point changes, by pointer or by ArrowLeft and
+  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
+  chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
+  called when the user clicks the chart, and when the user presses Space while a
+  data point is active. Enter still shows and hides the tooltip. Space calls
+  `preventDefault` only when this prop is set and a data point is active.
+- `defaultActiveIndex` (experimental): `number`, the position of a row in `data`.
+  The tooltip of that row is open when the chart first appears, and screen readers
+  announce it. Without this prop, the tooltip starts closed.
+
+A `ChartDataPoint` has two fields that matter here. `index` is the position of the
+row in `data`, and `datum` is the row itself. For `AreaChart`, a click reports the
+active data point, the same point that Space reports. The point has no `seriesKey`.
+
+Do not make a click the only way to reach an action. Space on an active data point
+does the same as a click, so keyboard users can reach the same action.
+
+The example below opens the tooltip of the second row at the start. Click the chart
+to show the month of the active row.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [clicked, setClicked] = useState("Nothing clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <AreaChart
+        aria-label="Visitors per month, with clicks"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+        defaultActiveIndex={1}
+        onDataPointClick={(point) => setClicked(`Clicked: ${data[point.index].month}`)}
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Time range
+
+The chart draws the rows that you pass as `data`. To show a time range, filter the
+rows before you pass them. The example below uses a Select and `slice` to keep the
+last 7, 30 or 90 rows.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { day: "Nov 9", visitors: 120 },
+    { day: "Nov 10", visitors: 150 },
+    { day: "Nov 11", visitors: 135 },
+    { day: "Nov 12", visitors: 170 },
+    { day: "Nov 13", visitors: 160 },
+    { day: "Nov 14", visitors: 140 },
+    { day: "Nov 15", visitors: 180 },
+    { day: "Nov 16", visitors: 190 },
+    { day: "Nov 17", visitors: 165 },
+    { day: "Nov 18", visitors: 200 },
+    { day: "Nov 19", visitors: 210 },
+    { day: "Nov 20", visitors: 195 },
+  ];
+  const [days, setDays] = useState(30);
+  // The sample has 12 rows, so "Last 30 days" and "Last 90 days" show the same rows.
+  const rows = data.slice(-days);
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={days}
+        onSelectionChange={(key) => setDays(Number(key))}
+        aria-label="Time range"
+      >
+        <Select.Options>
+          <Select.Option id={7}>Last 7 days</Select.Option>
+          <Select.Option id={30}>Last 30 days</Select.Option>
+          <Select.Option id={90}>Last 90 days</Select.Option>
+        </Select.Options>
+      </Select.Root>
+      <AreaChart
+        aria-label={`Visitors per day, last ${days} days`}
+        data={rows}
+        xAxisKey="day"
+        series={["visitors"]}
+        config={{ visitors: { label: "Visitors", palette: "ctviolet" } }}
+      />
+    </Stack>
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
@@ -316,6 +425,11 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
+- `Escape`: hides the tooltip. The next arrow key or pointer move shows it again.
+  This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13, Content on
+  Hover or Focus.
+- `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
+  works only when `onDataPointClick` is set.
 
 ## API reference
 
