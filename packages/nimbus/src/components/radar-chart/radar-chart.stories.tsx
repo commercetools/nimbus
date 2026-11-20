@@ -387,3 +387,17 @@ export const ClickReportsActivePoint: Story = {
     await expect(point).not.toHaveProperty("seriesKey");
   },
 };
+
+/** `defaultActiveIndex` opens the tooltip before any interaction and announces it */
+export const DefaultActiveIndex: Story = {
+  render: () => <SampleChart defaultActiveIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Power")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Power")
+    );
+  },
+};
