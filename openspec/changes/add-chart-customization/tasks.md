@@ -184,8 +184,13 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 ## 5. Final checks (once per phase that ships)
 
 - [ ] A4.1 Run the `nimbus-reviewer` on the changed files and fix findings
-- [ ] A4.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
+- [x] A4.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
+      Result (2026-11-20): `pnpm test` 311 files, 3956 tests, all passed (against the
+      built bundle); `typecheck:strict`, `check:package-shape` (after building
+      `design-token-ts-plugin` and `nimbus-mcp`, see `design.md`), `check:bundler-compat`
+      passed; `check:bundle-size` ok (nimbus dist 22025.1 KB, +1.4% against the stored
+      baseline)
 - [ ] A4.3 Check the Chromatic snapshots of existing chart stories are unchanged
       (`docs/chromatic-visual-testing.md`)
 - [x] A4.4 Run `pnpm openspec validate add-chart-customization --strict`
