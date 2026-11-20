@@ -537,6 +537,47 @@ deleted after the run.
   that palette, also with `colorByCategory` (the sign wins). The legend lists
   categories only. This is a design choice; the test did not combine both.
 
+## Decisions made during the build (2026-11-20)
+
+Where the build differs from the plan above. Each one was chosen to keep today's
+output unchanged, or because a spike result required it.
+
+- **Pie default angles.** Today's pie starts at 3 o'clock and runs
+  counterclockwise. In Nimbus angles (degrees clockwise from 12 o'clock) that is
+  `startAngle` 90 and `endAngle` -270, not 0 and 360 as the first table said. The
+  defaults are these values, so a pie without the props is drawn as before.
+  `RadialChart` defaults are 0 and 360, which is today's output.
+- **`orientation` and `barGap` are on `BarChart` only.** `Chart.Plot` is a
+  `ComposedChart`: its cursor is a line (B0.3) and its axes are the fixed
+  `Chart.XAxis` and `Chart.YAxis`. `Chart.Bar` reads the layout from Recharts
+  (`useChartLayout`) and draws labels and radius correctly in both layouts.
+- **Arrow keys in horizontal bars.** Recharts moves with ArrowLeft and
+  ArrowRight, and in this layout in reverse. `BarChart` remaps ArrowDown to
+  "next" and ArrowUp to "previous" and ignores ArrowLeft and ArrowRight
+  (`chart/utils/chart-keys.ts`).
+- **`categoryKey` on `Chart.Bar` and `Chart.Line`.** A part does not know the
+  x axis key. `showCategoryLabels` on a part needs `categoryKey` (set by
+  `BarChart` and `LineChart` themselves). Same for `colorByCategory`.
+- **Text on a series color.** Labels inside bars, slices and rings use the
+  palette `contrast` step (`var(--nimbus-colors-<palette>-contrast)`), as
+  `colors.mdx` says for solid steps 9 and 10 (`getChartContrastColor`).
+- **`icon` replaces the swatch.** The icon takes the series color and the text
+  label stays. `config` is read from the chart context at draw time because an
+  icon is a React element: it is left out of the memo key of the container.
+- **Pie rings.** `data` is on the `PieChart`, each `Pie` has only its `dataKey`
+  (B0.2). Rings share the range from the hole to the outer radius, with a 2
+  percent gap. The tooltip builds one row per value key from the data row.
+  Labels are drawn on the outer ring only.
+- **Radial with an array `valueKey`.** One `RadialBar` per key. With `stacked`
+  they share a `stackId` and the scale ends at the largest row total. The
+  header of the tooltip is the row name (`labelKey`). Labels and the `maxValue`
+  clamp work with a single `valueKey` only; `maxValue` only sets the end of the
+  scale in the array form.
+- **Percent stacking.** `AreaChart` `stacked="percent"` and `Chart.Plot`
+  `stackMode="percent"` set `stackOffset="expand"`. `Chart.YAxis` reads the mode
+  from a small context and formats ticks as percent. The tooltip keeps the real
+  values.
+
 ## Risks / Trade-offs
 
 - [Concentric pies: tooltip shows one row] -> `data` on `PieChart` keeps the keyboard at N stops (B0.2); one row per ring is built from the data row (B2.1).

@@ -57,12 +57,12 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 
 | Prop | On | Type | Default | Mapping | Spec requirement |
 | --- | --- | --- | --- | --- | --- |
-| `orientation` | Bar | `"vertical" \| "horizontal"` | `"vertical"` | chart `layout` `"horizontal"`/`"vertical"`; swap axis types; flip grid | Shape Options |
+| `orientation` | BarChart only | `"vertical" \| "horizontal"` | `"vertical"` | chart `layout` `"horizontal"`/`"vertical"`; swap axis types; flip grid | Shape Options |
 | `barSize` | Bar | `number` (px) | not set | `Bar barSize` | Shape Options |
-| `barGap` | Bar | `number` (px) | not set (Recharts 4) | chart `barGap` | Shape Options |
+| `barGap` | BarChart only | `number` (px) | not set (Recharts 4) | chart `barGap` | Shape Options |
 | `barRadius` | Bar | `number` (px) | `0` | `Bar radius`; stacked: outer ends only | Shape Options |
 | `showValueLabels` | Bar, Line | `boolean` | `false` | `LabelList` with `valueFormatter` | Labels and Center Content |
-| `showCategoryLabels` | Bar, Line | `boolean` | `false` | `LabelList`; horizontal bar: inside start | Labels and Center Content |
+| `showCategoryLabels` | Bar, Line (parts also take `categoryKey`) | `boolean` | `false` | `LabelList`; horizontal bar: inside start | Labels and Center Content |
 | `colorByCategory` | Bar (single series) | `boolean` | `false` | `Cell` per row from `config[xAxisKey value]`; legend lists categories | Category and Sign Colors |
 | `negativePalette` | Bar | `ChartPalette` | not set | `Cell` for values below 0 | Category and Sign Colors |
 | `curve` | Line, Area | `"monotone" \| "linear" \| "step"` | `"monotone"` | `type` | Shape Options |
@@ -72,7 +72,7 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 | `connectNulls` | Line, Area | `boolean` | `false` | `connectNulls` | Shape Options |
 | `areaFill` | Area | `"gradient" \| "solid"` | `"gradient"` | gradient `defs`, or flat fill opacity 0.4 | Fill and Grid Options |
 | `stacked` | Area | `boolean \| "percent"` | `false` | `"percent"`: chart `stackOffset="expand"` | Shape Options |
-| `startAngle`, `endAngle` | Pie, Radial | `number` (degrees) | Pie: 0 and 360; Radial: today's | converted; sweep capped at 360 | Shape Options |
+| `startAngle`, `endAngle` | Pie, Radial | `number` (degrees) | Pie: 90 and -270 (today's: 3 o'clock, counterclockwise); Radial: 0 and 360 (today's) | converted; sweep capped at 360 | Shape Options |
 | `showLabels` | Pie, Radial | `boolean` | `false` | `Pie label` or `LabelList` | Labels and Center Content |
 | `labelContent` | Pie, Radial | Pie: `"value" \| "name" \| "percent"`; Radial: `"value" \| "name"` | `"value"` | label text | Labels and Center Content |
 | `labelPosition` | Pie | `"outside" \| "inside"` | `"outside"` | label position | Labels and Center Content |
@@ -93,7 +93,7 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 | `gridFill` | Radar | `boolean` | `false` | `PolarGrid fill` (series color, opacity 0.2) | Fill and Grid Options |
 | `gridRadii` | Radar | `readonly number[]` (px) | not set | `PolarGrid polarRadius` | Shape Options |
 | `renderCategoryLabel` | Radar | `(p: { x: number; y: number; index: number; value: string; datum: object; textAnchor: "start" \| "middle" \| "end" }) => ReactElement \| null` | not set | `PolarAngleAxis tick` function, wrapped decorative | Custom Marks |
-| `icon` | `ChartConfigEntry` | `ReactNode` | not set | legend and tooltip, `aria-hidden` | Config Icons |
+| `icon` | `ChartConfigEntry` | `ReactNode` | not set | legend and tooltip, in place of the swatch, `aria-hidden` | Config Icons |
 
 ## 1. Phase 0: checks before building
 
@@ -119,20 +119,20 @@ Every task: failing stories first, implement, docs (`.mdx`, `.dev.mdx`,
 `.docs.spec.tsx`), changeset, checks. Files: only that chart's folder, plus the
 shared files named in the task.
 
-- [ ] B1.1 Shared: `chart/chart.types.ts` and `chart/chart.context.tsx` for the
+- [x] B1.1 Shared: `chart/chart.types.ts` and `chart/chart.context.tsx` for the
       shared label helpers; `chart/components/chart-bar.tsx`,
       `chart-line.tsx`, `chart-area.tsx` for the part props (`orientation`,
       `barSize`, `barGap`, `barRadius`, `curve`, `showDots`, `dotSize`,
       `renderDot`, `connectNulls`, `areaFill`, labels). Sequential, before B1.2 to B1.4
-- [ ] B1.2 Bar: `bar-chart/*` for the Bar props in the table (use B0.3)
-- [ ] B1.3 Line: `line-chart/*` for the Line props in the table
-- [ ] B1.4 Area: `area-chart/*` for `curve`, `areaFill`, `connectNulls`,
+- [x] B1.2 Bar: `bar-chart/*` for the Bar props in the table (use B0.3)
+- [x] B1.3 Line: `line-chart/*` for the Line props in the table
+- [x] B1.4 Area: `area-chart/*` for `curve`, `areaFill`, `connectNulls`,
       `stacked="percent"` (and `Chart.Plot` stacking mode prop `stackMode`:
       `"none" | "percent"`)
-- [ ] B1.5 Pie: `pie-chart/*` for `startAngle`, `endAngle`, labels, `centerContent`,
+- [x] B1.5 Pie: `pie-chart/*` for `startAngle`, `endAngle`, labels, `centerContent`,
       `centerLabel`, `separator`
-- [ ] B1.6 Radar: `radar-chart/*` for the Radar props in the table
-- [ ] B1.7 Radial: `radial-chart/*` for `innerRadius`, angles, `cornerRadius`,
+- [x] B1.6 Radar: `radar-chart/*` for the Radar props in the table
+- [x] B1.7 Radial: `radial-chart/*` for `innerRadius`, angles, `cornerRadius`,
       `showGrid`, labels, `centerContent`, `centerLabel`, `separator`
 - [x] B1.8 Decorative wrapper helper for render functions in
       `chart/components/chart-decorative.tsx` (`g aria-hidden pointer-events=none
@@ -141,16 +141,16 @@ shared files named in the task.
 
 ## 3. Phase 4b: several values per category
 
-- [ ] B2.1 Pie `valueKey` as an array and `valueLabels` (uses B0.2)
-- [ ] B2.2 Radial `valueKey` as an array with `stacked` (uses B0.4)
+- [x] B2.1 Pie `valueKey` as an array and `valueLabels` (uses B0.2)
+- [x] B2.2 Radial `valueKey` as an array with `stacked` (uses B0.4)
 - [ ] B2.3 Docs, docs specs and changeset for both
 
 ## 4. Phase 5: config-driven options
 
-- [ ] B3.1 `icon` in `ChartConfigEntry`: `chart/chart.types.ts`,
+- [x] B3.1 `icon` in `ChartConfigEntry`: `chart/chart.types.ts`,
       `chart/components/chart-legend.tsx`, `chart-tooltip.tsx` (`aria-hidden`,
       text label stays). Sequential
-- [ ] B3.2 `colorByCategory` and `negativePalette` for `bar-chart/*` and
+- [x] B3.2 `colorByCategory` and `negativePalette` for `bar-chart/*` and
       `chart/components/chart-bar.tsx` (uses B0.5)
 - [ ] B3.3 Docs, docs specs and changeset
 

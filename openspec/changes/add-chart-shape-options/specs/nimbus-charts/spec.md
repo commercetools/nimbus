@@ -7,7 +7,8 @@ the center of a donut or a radial ring.
 
 #### Scenario: Value labels
 
-- **WHEN** `BarChart`, `LineChart` or `Chart.Bar` receives `showValueLabels`
+- **WHEN** `BarChart`, `LineChart`, `Chart.Bar` or `Chart.Line` receives
+  `showValueLabels`
 - **THEN** each data mark SHALL show its value, formatted with `valueFormatter`
   when it is set
 - **AND** the text SHALL use the `fg` or `fg.subtle` token
@@ -15,10 +16,11 @@ the center of a donut or a radial ring.
 
 #### Scenario: Category labels
 
-- **WHEN** `BarChart`, `LineChart` or `Chart.Bar` and `Chart.Line` receive
-  `showCategoryLabels`
+- **WHEN** `BarChart`, `LineChart`, `Chart.Bar` or `Chart.Line` receives
+  `showCategoryLabels` (the parts also need `categoryKey`)
 - **THEN** each data mark SHALL show its category name
-- **AND** a horizontal bar SHALL show it inside the bar, at the start
+- **AND** a horizontal bar SHALL show it inside the bar, at the start, in the
+  text color of the bar color, and a vertical bar SHALL show it above the bar
 - **AND** without `showCategoryLabels` no category labels SHALL be shown
 
 #### Scenario: Pie and radial labels
@@ -52,13 +54,17 @@ Charts SHALL accept optional props for the shape of their data marks.
 
 #### Scenario: Bar options
 
-- **WHEN** `BarChart` or `Chart.Bar` receives `orientation`, `barSize`,
-  `barGap`, `barRadius` or `showValueLabels`
-- **THEN** with `orientation="horizontal"` the bars SHALL grow from left to
-  right, and the category axis SHALL be vertical
-- **AND** `barSize` SHALL set the bar thickness in px, `barGap` the gap between
-  bars of a group in px, and `barRadius` the corner radius in px (for stacked
-  bars only the outer ends of the stack)
+- **WHEN** `BarChart` receives `orientation`, `barGap`, `barSize` or
+  `barRadius`, or `Chart.Bar` receives `barSize` or `barRadius`
+- **THEN** with `orientation="horizontal"` (`BarChart` only) the bars SHALL grow
+  from left to right, the category axis SHALL be vertical, and the value axis
+  SHALL be hidden unless `showYAxis` is set
+- **AND** in a horizontal chart ArrowDown and ArrowUp SHALL move the active data
+  point to the next and previous category, and ArrowLeft and ArrowRight SHALL
+  not move it
+- **AND** `barSize` SHALL set the bar thickness in px, `barGap` (`BarChart` only)
+  the gap between bars of a group in px, and `barRadius` the corner radius in px
+  (for stacked bars only the outer ends of the stack)
 - **AND** without them the bars SHALL be vertical with today's size, gap and
   corners
 
@@ -91,6 +97,8 @@ Charts SHALL accept optional props for the shape of their data marks.
 - **WHEN** `PieChart` receives `startAngle`, `endAngle`, `showLabels` or
   `centerContent`
 - **THEN** `startAngle` and `endAngle` SHALL set the sweep in degrees
+- **AND** without them the pie SHALL start at 3 o'clock and run counterclockwise,
+  as before (`startAngle` 90 and `endAngle` -270)
 - **AND** text in `centerContent` SHALL use the Nimbus text tokens
 
 #### Scenario: Radar options
@@ -150,7 +158,7 @@ cannot describe.
 
 - **WHEN** `LineChart` or `Chart.Line` receives `renderDot`
 - **THEN** it SHALL call the function for each data point with `x`, `y`,
-  `index`, `datum` and the series `color`
+  `index`, `datum`, the series `color` and the `seriesKey`
 - **AND** it SHALL draw the returned SVG element at that point
 - **AND** the payload SHALL contain no Recharts type
 
@@ -185,6 +193,7 @@ cannot describe.
 - **AND** each slice SHALL take its color from its category in `config`
 - **AND** the tooltip SHALL show one row per ring, named by `valueLabels` or by
   the key
+- **AND** the keyboard SHALL have one stop per category, not one per ring
 
 #### Scenario: Stacked radial segments
 
@@ -193,6 +202,12 @@ cannot describe.
   end
 - **AND** the colors SHALL come from the value keys in `config`
 - **AND** the legend SHALL list the value keys
+
+#### Scenario: Separate radial rings
+
+- **WHEN** `RadialChart` has `valueKey` as an array and `stacked` is not set
+- **THEN** each value key SHALL draw its own ring next to the others, with the
+  colors from the value keys
 
 #### Scenario: String valueKey
 
@@ -223,7 +238,8 @@ cannot describe.
 #### Scenario: Icon in legend and tooltip
 
 - **WHEN** a config entry has an `icon`
-- **THEN** the legend and the tooltip SHALL show the icon next to the text label
+- **THEN** the legend and the tooltip SHALL show the icon, in the series color,
+  in place of the color swatch, next to the text label
 - **AND** the text label SHALL still be shown
 - **AND** the icon SHALL be hidden from assistive technology
 
@@ -242,6 +258,7 @@ cannot describe.
 - **THEN** each bar SHALL take its color from the `config` entry that is named
   by its `xAxisKey` value
 - **AND** the legend SHALL list the categories
+- **AND** with more than one series the option SHALL be ignored
 
 #### Scenario: Negative values
 
