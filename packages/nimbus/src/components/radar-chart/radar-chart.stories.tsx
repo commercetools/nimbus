@@ -343,3 +343,20 @@ export const Dark: Story = {
     ).toBe(true);
   },
 };
+
+/** `categoryFormatter` changes the labels of the spokes */
+export const CategoryFormatterChangesSpokeLabels: Story = {
+  render: () => (
+    <SampleChart categoryFormatter={(value) => value.toUpperCase()} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => {
+      const texts = Array.from(
+        canvasElement.querySelectorAll(".recharts-polar-angle-axis-tick-value")
+      ).map((text) => text.textContent ?? "");
+      expect(texts.length).toBeGreaterThan(1);
+      for (const text of texts) expect(text).toBe(text.toUpperCase());
+    });
+  },
+};

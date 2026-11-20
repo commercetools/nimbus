@@ -22,13 +22,25 @@ type RadarChartPlotProps = Pick<RadarChartProps, "data" | "xAxisKey"> & {
  * the accessible name from the surrounding `ChartContainer`.
  */
 const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
-  const { series, isAnimationActive, showTooltip, labelProps } =
-    useChartContext();
+  const {
+    series,
+    isAnimationActive,
+    showTooltip,
+    labelProps,
+    categoryFormatter,
+  } = useChartContext();
 
   return (
     <RechartsRadarChart data={data} {...labelProps}>
       {showGrid && <PolarGrid />}
-      <PolarAngleAxis dataKey={xAxisKey} />
+      <PolarAngleAxis
+        dataKey={xAxisKey}
+        tickFormatter={
+          categoryFormatter
+            ? (value) => categoryFormatter(String(value))
+            : undefined
+        }
+      />
       {showTooltip && <Tooltip content={<ChartTooltip />} />}
       {series.map((item) => (
         <Radar

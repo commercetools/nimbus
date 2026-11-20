@@ -479,3 +479,72 @@ export const WithYAxis: Story = {
     for (const fill of fills) await expect(fill).toBe(xAxisFill(canvasElement));
   },
 };
+
+/** X axis label texts, in order */
+const xLabelTexts = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll(".recharts-xAxis-tick-labels text")).map(
+    (text) => text.textContent
+  );
+
+/** `valueFormatter` formats the tooltip, the Y axis labels and the live region text */
+export const ValueFormatterEverywhere: Story = {
+  render: () => (
+    <SampleChart showYAxis valueFormatter={(value) => `$${value}`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(yAxisLabels(canvasElement).texts.length).toBeGreaterThan(1)
+    );
+    for (const text of yAxisLabels(canvasElement).texts) {
+      await expect(text.textContent).toMatch(/^\$\d+$/);
+    }
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("$186")
+    );
+    await expect(tooltipText(canvasElement)).toHaveTextContent("$80");
+    // The live region says the same as the visible tooltip
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Desktop $186")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent("Mobile $80");
+  },
+};
+
+/** `categoryFormatter` changes the X axis labels only; first and last label are still drawn */
+export const CategoryFormatterChangesXAxisOnly: Story = {
+  render: () => (
+    <SampleChart categoryFormatter={(value) => value.toUpperCase()} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(xLabelTexts(canvasElement)).toContain("JAN"));
+    await expect(xLabelTexts(canvasElement)).toContain("APR");
+    await userEvent.tab();
+    // The tooltip label is not changed by `categoryFormatter`
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await expect(tooltipText(canvasElement)).not.toHaveTextContent("JAN");
+  },
+};
+
+/** `tooltipLabelFormatter` changes the tooltip label and the live region, not the X axis */
+export const TooltipLabelFormatterChangesTooltipOnly: Story = {
+  render: () => (
+    <SampleChart tooltipLabelFormatter={(label) => `Month: ${label}`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Month: Jan")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Month: Jan")
+    );
+    await expect(xLabelTexts(canvasElement)).toContain("Jan");
+    await expect(xLabelTexts(canvasElement)).not.toContain("Month: Jan");
+  },
+};

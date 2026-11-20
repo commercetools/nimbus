@@ -519,3 +519,18 @@ export const Dark: Story = {
     await waitFor(() => expect(legendRed(canvasElement)).toBeGreaterThan(128));
   },
 };
+
+/** `valueFormatter` formats the tooltip and the live region text */
+export const ValueFormatterInTooltip: Story = {
+  render: () => <SampleChart valueFormatter={(value) => `${value} visits`} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent(" visits")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent(" visits")
+    );
+  },
+};
