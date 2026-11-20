@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { RadarChart, NimbusProvider } from "@commercetools/nimbus";
 
@@ -182,5 +182,49 @@ describe("RadarChart - Number and label format", () => {
     expect(
       within(screen.getByRole("list")).getAllByRole("listitem")
     ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section events
+ * @docs-title Events and Default Point Tests
+ * @docs-description Check that the chart renders with the event props and a default point. The tooltip and the drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 5
+ */
+describe("RadarChart - Events and default point", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with the event props and a default point", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, with events"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          onDataPointClick={vi.fn()}
+          onActiveDataPointChange={vi.fn()}
+          defaultActiveIndex={1}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, with events" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Alpha")).toBeInTheDocument();
+    expect(within(legend).getByText("Beta")).toBeInTheDocument();
   });
 });

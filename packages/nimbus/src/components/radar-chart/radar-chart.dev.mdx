@@ -214,6 +214,53 @@ const App = () => (
 `isAnimationActive` turns the draw animation on or off. When you do not set it,
 the animation is off if the person prefers reduced motion, and on otherwise.
 
+### Events and default point
+
+These props are optional and experimental. They may change or be removed in a later version. Without them, the chart works as before.
+
+- `onActiveDataPointChange` (experimental) is called with the active data point when the active point changes, by pointer or by ArrowLeft and ArrowRight. It is called with `undefined` when the pointer or focus leaves the chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental) is called when the person clicks the chart, or presses Space while a data point is active. Enter still shows and hides the tooltip. The chart calls `preventDefault` for Space only when this prop is set.
+- `defaultActiveIndex` (experimental, a number) is the index in `data` of the data point whose tooltip is open when the chart first renders. Screen readers announce it. Without it, the tooltip starts closed.
+
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the row in `data`, and `datum` is the row itself. For a radar chart, a click on the chart reports the active data point, and `seriesKey` is not set. Read the values from `datum`, for example `datum.skill`.
+
+Do not make a click the only way to reach an action. Keep a second way to the same action, for example a button or a list.
+
+Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13 (Content on Hover or Focus), which requires that content shown on hover or focus can be dismissed without moving the pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+
+In the example below, `defaultActiveIndex={1}` opens the tooltip for the second measure when the chart loads. A click on the chart sets the text under the chart.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  const [clicked, setClicked] = useState("No measure clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <RadarChart
+        aria-label="Skills by player, with events"
+        data={data}
+        xAxisKey="skill"
+        series={["alpha", "beta"]}
+        defaultActiveIndex={1}
+        onDataPointClick={(point) => setClicked(`Clicked: ${point.datum.skill}`)}
+        config={{
+          alpha: { label: "Alpha", palette: "ctviolet" },
+          beta: { label: "Beta", palette: "orange" },
+        }}
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
 ### Style props
 
 Chakra style props apply to the root element. Without a size, the chart fills

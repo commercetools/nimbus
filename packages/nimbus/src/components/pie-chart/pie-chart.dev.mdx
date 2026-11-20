@@ -243,6 +243,101 @@ const App = () => (
 `isAnimationActive` turns the draw animation on or off. When you do not set it,
 the animation is off if the person prefers reduced motion, and on otherwise.
 
+### Events and default point
+
+These props are optional and experimental. They may change or be removed in a later version. Without them, the chart works as before.
+
+- `onActiveDataPointChange` (experimental) is called with the active data point when the active point changes, by pointer or by ArrowLeft and ArrowRight. It is called with `undefined` when the pointer or focus leaves the chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental) is called when the person clicks a slice, or presses Space while a data point is active. Enter still shows and hides the tooltip. The chart calls `preventDefault` for Space only when this prop is set.
+- `defaultActiveIndex` (experimental, a number) is the index in `data` of the data point whose tooltip is open when the chart first renders. Screen readers announce it. Without it, the tooltip starts closed.
+- `highlightedIndex` (experimental, a number) highlights one slice. See Highlighted slice below.
+
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the row in `data`, and `datum` is the row itself. `seriesKey` is set only for a click. On a pie chart it is the category name, for example `"chrome"`.
+
+Do not make a click the only way to reach an action. Keep a second way to the same action, for example a button or a Select.
+
+Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13 (Content on Hover or Focus), which requires that content shown on hover or focus can be dismissed without moving the pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+
+In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when the chart loads. A click on a slice sets the text under the chart.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const [clicked, setClicked] = useState("No slice clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <PieChart
+        aria-label="Visitors by browser, with events"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        defaultActiveIndex={1}
+        onDataPointClick={(point) => setClicked(`Clicked: ${point.seriesKey}`)}
+        config={{
+          chrome: { label: "Chrome", palette: "ctviolet" },
+          safari: { label: "Safari", palette: "orange" },
+          firefox: { label: "Firefox", palette: "teal" },
+        }}
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Highlighted slice
+
+`highlightedIndex` (experimental) draws the slice at that index in `data` 10 px larger. Use it to link the chart to a control outside the chart. It is a visual hint only: it does not open the tooltip, and screen readers do not announce it. So the control must show the choice as text. The example uses a Nimbus `Select`, which shows its selected option as text.
+
+`highlightedIndex` takes a number. The example finds the index of the selected category with `findIndex`, and passes `undefined` when nothing is selected.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const [selectedBrowser, setSelectedBrowser] = useState(null);
+  const highlightedIndex = data.findIndex(
+    (row) => row.browser === selectedBrowser
+  );
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={selectedBrowser}
+        onSelectionChange={setSelectedBrowser}
+        aria-label="Highlight a browser"
+      >
+        <Select.Options placeholder="Choose a browser">
+          <Select.Option id="chrome">Chrome</Select.Option>
+          <Select.Option id="safari">Safari</Select.Option>
+          <Select.Option id="firefox">Firefox</Select.Option>
+        </Select.Options>
+      </Select.Root>
+      <PieChart
+        aria-label="Visitors by browser, with highlight"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        highlightedIndex={highlightedIndex === -1 ? undefined : highlightedIndex}
+        config={{
+          chrome: { label: "Chrome", palette: "ctviolet" },
+          safari: { label: "Safari", palette: "orange" },
+          firefox: { label: "Firefox", palette: "teal" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
 ### Style props
 
 Chakra style props apply to the root element. Without a size, the chart fills

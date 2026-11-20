@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { PieChart, NimbusProvider } from "@commercetools/nimbus";
 
@@ -268,5 +268,52 @@ describe("PieChart - Number format", () => {
     expect(
       screen.getByRole("group", { name: "Visitors by browser, with unit" })
     ).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section events
+ * @docs-title Events and Default Point Tests
+ * @docs-description Check that the chart renders with the event props, a default point and a highlighted slice. The tooltip and the drawn slices need a browser, because JSDOM has no layout
+ * @docs-order 7
+ */
+describe("PieChart - Events and default point", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("renders with the event props, a default point and a highlighted slice", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, with events"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          config={config}
+          onDataPointClick={vi.fn()}
+          onActiveDataPointChange={vi.fn()}
+          defaultActiveIndex={1}
+          highlightedIndex={0}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, with events" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Chrome")).toBeInTheDocument();
+    expect(within(legend).getByText("Safari")).toBeInTheDocument();
+    expect(within(legend).getByText("Firefox")).toBeInTheDocument();
   });
 });
