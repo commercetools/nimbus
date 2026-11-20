@@ -243,6 +243,164 @@ const App = () => {
 };
 ```
 
+### Events and default point
+
+These props are experimental and may change in a later version. All of them are
+optional.
+
+- `onActiveDataPointChange` (experimental): `(point: ChartDataPoint | undefined) => void`.
+  It is called when the active data point changes, by pointer or by ArrowLeft and
+  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
+  chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
+  called when the user clicks a bar, and when the user presses Space while a data
+  point is active. Enter still shows and hides the tooltip. Space calls
+  `preventDefault` only when this prop is set and a data point is active.
+- `defaultActiveIndex` (experimental): `number`, the position of a row in `data`.
+  The tooltip of that row is open when the chart first appears, and screen readers
+  announce it. Without this prop, the tooltip starts closed.
+
+A `ChartDataPoint` has three fields. `index` is the position of the row in `data`,
+and `datum` is the row itself. `seriesKey` is the series of the clicked bar. Only
+a click on a bar sets `seriesKey`. Space does not set it, because Space reports
+the active data point, and that point has no series.
+
+Do not make a click the only way to reach an action. Space on an active data point
+does the same as a click, so keyboard users can reach the same action.
+
+The example below opens the tooltip of the second row at the start. Click a bar to
+show the month of its row.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [clicked, setClicked] = useState("Nothing clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <BarChart
+        aria-label="Visitors per month, with clicks"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+        defaultActiveIndex={1}
+        onDataPointClick={(point) => setClicked(`Clicked: ${data[point.index].month}`)}
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Highlight a bar
+
+`highlightedIndex` (experimental) takes the position of a row in `data`. The bars
+of that row get a dashed outline and a slightly lighter fill. It is a visual hint
+only. It does not open the tooltip, and screen readers do not announce it. Set it
+from a control outside the chart, as the example does with a Select.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [month, setMonth] = useState("Mar");
+  // Position of the chosen month in `data`
+  const highlightedIndex = data.findIndex((row) => row.month === month);
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={month}
+        onSelectionChange={(key) => setMonth(String(key))}
+        aria-label="Month to highlight"
+      >
+        <Select.Options>
+          {data.map((row) => (
+            <Select.Option key={row.month} id={row.month}>
+              {row.month}
+            </Select.Option>
+          ))}
+        </Select.Options>
+      </Select.Root>
+      <BarChart
+        aria-label="Visitors per month, with a highlighted month"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        highlightedIndex={highlightedIndex}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Show and hide series
+
+Use a ToggleButtonGroup to choose which series the chart draws. The example keeps
+at least one series selected, and it keeps the series in their original order.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const allSeries = ["desktop", "mobile"];
+  const [visible, setVisible] = useState(allSeries);
+
+  return (
+    <Stack direction="column" gap="400">
+      <ToggleButtonGroup.Root
+        selectionMode="multiple"
+        selectedKeys={visible}
+        onSelectionChange={(keys) => {
+          if (keys !== "all" && keys.size > 0) {
+            setVisible(allSeries.filter((key) => keys.has(key)));
+          }
+        }}
+        aria-label="Series to show"
+      >
+        <ToggleButtonGroup.Button id="desktop">Desktop</ToggleButtonGroup.Button>
+        <ToggleButtonGroup.Button id="mobile">Mobile</ToggleButtonGroup.Button>
+      </ToggleButtonGroup.Root>
+      <BarChart
+        aria-label="Visitors per month, by device"
+        data={data}
+        xAxisKey="month"
+        series={visible}
+        showLegend
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
@@ -346,6 +504,11 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
+- `Escape`: hides the tooltip. The next arrow key or pointer move shows it again.
+  This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13, Content on
+  Hover or Focus.
+- `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
+  works only when `onDataPointClick` is set.
 
 ## API reference
 
