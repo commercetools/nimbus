@@ -143,7 +143,7 @@ shared files named in the task.
 
 - [x] B2.1 Pie `valueKey` as an array and `valueLabels` (uses B0.2)
 - [x] B2.2 Radial `valueKey` as an array with `stacked` (uses B0.4)
-- [ ] B2.3 Docs, docs specs and changeset for both
+- [x] B2.3 Docs, docs specs and changeset for both
 
 ## 4. Phase 5: config-driven options
 
@@ -152,13 +152,19 @@ shared files named in the task.
       text label stays). Sequential
 - [x] B3.2 `colorByCategory` and `negativePalette` for `bar-chart/*` and
       `chart/components/chart-bar.tsx` (uses B0.5)
-- [ ] B3.3 Docs, docs specs and changeset
+- [x] B3.3 Docs, docs specs and changeset
 
 ## 5. The 70-variant coverage check
 
 - [ ] B4.1 Add `chart/chart.variants-coverage.stories.tsx`: one story per variant of the table in `design.md` (70), each built with Nimbus props
       only. Add each story in the task that makes it possible; stories for
       variants of other changes are added when those changes are done
+      Progress 2026-11-20: 54 of the 70 stories are in
+      `chart/chart.variants-coverage.stories.tsx` and pass. The 16 that still need
+      props of `add-chart-reference-and-tooltip` are: area step, area icons, bar
+      multiple, bar mixed, pie simple, radar multiple, radar legend, radar icons,
+      and the tooltip variants default, formatter, label-custom, label-none,
+      indicator-line, indicator-none, icons, advanced
 - [ ] B4.2 When all three changes are done, check that all 70 stories exist and
       pass, and write the result into `design.md`
 
