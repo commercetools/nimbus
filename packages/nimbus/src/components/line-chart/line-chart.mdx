@@ -2,7 +2,9 @@
 id: Components-LineChart
 title: Line chart
 exportName: LineChart
-description: Shows how values change along an ordered horizontal axis, with one smooth line for each series.
+description:
+  Shows how values change along an ordered horizontal axis, with one smooth line
+  for each series.
 lifecycleState: Experimental
 order: 999
 menu:
@@ -20,18 +22,20 @@ tags:
 
 ## Overview
 
-Use `LineChart` to show how values change over an ordered axis, most often time. A line shows the direction of change and works well with many points.
+Use `LineChart` to show how values change over an ordered axis, most often time.
+A line shows the direction of change and works well with many points.
 
 > [!WARNING]\
 > **Experimental.** `LineChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `LineChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `LineChart` and the chart types come from `@commercetools/nimbus`.
 
 A chart is given the rows of data, the field for the x axis, the series to draw,
 and a label and color for each series. It fills the width of its container and
-has a default aspect ratio. The look is minimal: light grid lines, no axis lines,
-and a tooltip with the values of one data point.
+has a default aspect ratio. The look is minimal: light grid lines, no axis
+lines, and a tooltip with the values of one data point.
 
 To mix bars, lines and areas in one chart, use `Chart`.
 
@@ -98,9 +102,10 @@ const App = () => {
 
 ### Many series
 
-With more than 3 series, each line also has a dash pattern (six patterns in total; with more than 6 series the patterns repeat). Use as few
-series as you can. A chart with many lines is hard to read, even with different
-colors and dashes.
+With more than 3 series, each line also has a dash pattern (six patterns in
+total; with more than 6 series the patterns repeat). Use as few series as you
+can. A chart with many lines is hard to read, even with different colors and
+dashes.
 
 ```jsx live
 const App = () => {
@@ -131,7 +136,8 @@ const App = () => {
 ### Grid
 
 Horizontal grid lines are shown by default. Set `showGrid={false}` to hide them
-when the values are easy to read from the tooltip or from labels around the chart.
+when the values are easy to read from the tooltip or from labels around the
+chart.
 
 ```jsx live
 const App = () => {
@@ -162,14 +168,70 @@ const App = () => {
 
 These options are experimental and may change in a later version.
 
-Set `showYAxis` to show value labels on the left side of the chart. Use it when the reader needs the size of the values, not only the direction of change. The labels use the subtle text color. The axis is as wide as its longest label, so no label is partly hidden at the edge.
+Set `showYAxis` to show value labels on the left side of the chart. Use it when
+the reader needs the size of the values, not only the direction of change. The
+labels use the subtle text color. The axis is as wide as its longest label, so
+no label is partly hidden at the edge.
 
-Number formats change how the values are written. Use a value format when plain numbers are hard to read, for example for money. It applies to the tooltip, the labels of the Y axis and the text that a screen reader announces. A category format changes the labels under the X axis. The first and last label are always shown. A tooltip label format changes the label at the top of the tooltip and the text that a screen reader announces. It does not change the X axis.
+Number formats change how the values are written. Use a value format when plain
+numbers are hard to read, for example for money. It applies to the tooltip, the
+labels of the Y axis and the text that a screen reader announces. A category
+format changes the labels under the X axis. The first and last label are always
+shown. A tooltip label format changes the label at the top of the tooltip and
+the text that a screen reader announces. It does not change the X axis.
+
+### Curve types
+
+These options are experimental and may change in a later version.
+
+Set `curve` to change how the line joins the points. The default, `"monotone"`,
+draws a smooth line that never overshoots the data, so the line never shows a
+value that is not in the data. `"linear"` joins the points with straight
+segments. `"step"` draws only horizontal and vertical segments, which suits
+values that change in sudden jumps.
+
+### Dots
+
+These options are experimental and may change in a later version.
+
+Set `showDots` to draw a dot at each data point. Use dots when the reader needs
+to see where each measured value is. `dotSize` sets the radius of the dots in
+pixels. It has no effect unless dots are shown.
+
+### Custom dots
+
+These options are experimental and may change in a later version.
+
+Set `renderDot` to draw your own mark at each data point, for example a square.
+The mark replaces the default dot. It is decorative: Nimbus hides it from
+assistive technology and gives it no pointer events and no focus. So do not use
+color as the only signal. Show any information of the mark in the tooltip or the
+legend too. Return `null` to draw nothing at a point.
+
+### Missing values
+
+These options are experimental and may change in a later version.
+
+A missing value leaves a gap in the line by default. Set `connectNulls` to join
+the line across the gap. Use it when the gap would break the trend and the
+missing value is not important to the reader. Joining the points hides the gap,
+so do not use it when the reader must see that a value is missing.
+
+### Labels
+
+These options are experimental and may change in a later version.
+
+Set `showValueLabels` to write the value above each point, in the value format
+of the chart. Set `showCategoryLabels` to write the category name above each
+point, for example the month. With both on, the category name is above the
+value. Use labels when the reader needs the exact values on the chart, not only
+in the tooltip. Many labels can be hard to read, so check the chart with your
+real data.
 
 ### States
 
-Set `isLoading` to show a placeholder while the data loads. An empty `data` array
-shows the text "No data to display".
+Set `isLoading` to show a placeholder while the data loads. An empty `data`
+array shows the text "No data to display".
 
 ```jsx live
 const App = () => (
@@ -195,26 +257,27 @@ const App = () => (
 
 ## Interaction
 
-Clicking and the Space key work only when the product sets a click action for the
-chart. Without it, the chart only shows the tooltip.
+Clicking and the Space key work only when the product sets a click action for
+the chart. Without it, the chart only shows the tooltip.
 
 - **Click**: a click on the chart tells the product which data point is active,
   the point whose tooltip is open. The product decides what happens next.
 - **Space**: while a data point is active, Space does the same as a click.
   Keyboard users can reach the same action this way.
-- **Escape**: hides the tooltip, so it does not cover what the reader needs to see.
-  Move the pointer or press an arrow key to show the tooltip again.
-- **Default tooltip**: the product can open the tooltip of one data point when the
-  chart first appears. Screen readers announce that point.
+- **Escape**: hides the tooltip, so it does not cover what the reader needs to
+  see. Move the pointer or press an arrow key to show the tooltip again.
+- **Default tooltip**: the product can open the tooltip of one data point when
+  the chart first appears. Screen readers announce that point.
 
-Do not make a click the only way to reach an action. Keyboard users can reach the
-same action with Space while a tooltip is open.
+Do not make a click the only way to reach an action. Keyboard users can reach
+the same action with Space while a tooltip is open.
 
 ## Colors
 
 Each series has a color. Choose it with the name of a palette in `config`, for
 example `"ctviolet"` or `"orange"`. Only the 23 chart palettes are accepted:
-blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet.
+blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo,
+iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet.
 
 Seven palettes are not available, because their solid color is light and has a
 black contrast color: amber, lime, mint, sky, yellow, ctyellow and ctteal.
@@ -232,12 +295,13 @@ name each one.
 
 ### Best practices
 
-- Write an `aria-label` that says what the chart shows and for which period,
-  or point `aria-labelledby` at a visible heading that does.
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
 - Keep the number of series low. The default order has 11 palettes that are easy
   to tell apart; more series reuse colors.
 - Use short, clear series labels. They appear in the legend and the tooltip.
-- Do not rely on color alone. Keep the legend visible so series are told apart by their labels.
+- Do not rely on color alone. Keep the legend visible so series are told apart
+  by their labels.
 
 ### When to use
 
@@ -245,7 +309,8 @@ name each one.
 > Use `LineChart` for a trend over an ordered axis, such as time.
 
 > [!CAUTION]\
-> Do not use `LineChart` for comparing a few categories that have no order (use a bar chart).
+> Do not use `LineChart` for comparing a few categories that have no order (use
+> a bar chart).
 
 ## Accessibility
 
@@ -255,13 +320,18 @@ name each one.
   the data points and show the tooltip. Enter hides the tooltip and shows it
   again. Escape hides the tooltip. The next arrow key or pointer move shows it
   again.
-- A polite live region announces the values of the active data point to a
-  screen reader.
+- A polite live region announces the values of the active data point to a screen
+  reader.
 - The legend is always shown for two or more series, so color is never the only
   way to tell series apart. `showLegend` only matters for a chart with one
   series.
-- With more than 3 series, each line has a dash pattern (six patterns in total; with more than 6 series the patterns repeat), so the lines
-  differ in more than color. The swatches in the legend and in the tooltip show
-  color only. This is a known gap: the dash pattern is not shown there.
+- With more than 3 series, each line has a dash pattern (six patterns in total;
+  with more than 6 series the patterns repeat), so the lines differ in more than
+  color. The swatches in the legend and in the tooltip show color only. This is
+  a known gap: the dash pattern is not shown there.
+- Custom dots (`renderDot`) are decorative. Nimbus hides them from assistive
+  technology and gives them no focus. Do not use color as the only signal.
+- Dots, labels and curve types do not change the tooltip or the live region. A
+  screen reader still announces the active data point.
 - The draw animation is off by default when the person prefers reduced motion.
   Use `isAnimationActive` to set it yourself.

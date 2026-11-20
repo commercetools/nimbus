@@ -10,19 +10,25 @@ tab-order: 3
 > **Experimental.** `LineChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `LineChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `LineChart` and the chart types come from `@commercetools/nimbus`.
 
 ### Import
 
 ```tsx
-import { LineChart, type LineChartProps, type ChartConfig } from "@commercetools/nimbus";
+import {
+  LineChart,
+  type LineChartProps,
+  type ChartConfig,
+} from "@commercetools/nimbus";
 ```
 
 ### Basic usage
 
-`LineChart` takes the rows as `data`, the field for the x axis as `xAxisKey`, the
-data keys to draw as `series`, and a `config` that maps each data key to a
-`label` and an optional `palette`. `aria-label` or `aria-labelledby` is required.
+`LineChart` takes the rows as `data`, the field for the x axis as `xAxisKey`,
+the data keys to draw as `series`, and a `config` that maps each data key to a
+`label` and an optional `palette`. `aria-label` or `aria-labelledby` is
+required.
 
 Each key in `series` must exist in `config`. A key that is missing in `config`
 is skipped, and a warning is logged in development.
@@ -56,13 +62,15 @@ const App = () => {
 ### Colors
 
 Choose the color of a series with a palette name in `config`. Only the 23 chart
-palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet. The `ChartPalette` type lists them, so
-TypeScript reports any other name. The 7 palettes with a black contrast color
-(amber, lime, mint, sky, yellow, ctyellow and ctteal) are not available.
+palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold,
+grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby,
+slate, teal, tomato, violet. The `ChartPalette` type lists them, so TypeScript
+reports any other name. The 7 palettes with a black contrast color (amber, lime,
+mint, sky, yellow, ctyellow and ctteal) are not available.
 
-Without `palette`, a series gets the next palette of the default order: ctviolet,
-orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate. More than
-11 series use the same order again from the start.
+Without `palette`, a series gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+More than 11 series use the same order again from the start.
 
 A chart uses the solid color of the palette, the same color that Nimbus
 components use as their main color. Nimbus verifies these colors with APCA.
@@ -78,9 +86,10 @@ const config: ChartConfig = {
 
 ### More than 3 series
 
-With more than 3 series, each line also gets a dash pattern (six patterns in total; with more than 6 series the patterns repeat). The swatches
-in the legend and in the tooltip show color only; the dash pattern is not shown
-there. This is a known gap.
+With more than 3 series, each line also gets a dash pattern (six patterns in
+total; with more than 6 series the patterns repeat). The swatches in the legend
+and in the tooltip show color only; the dash pattern is not shown there. This is
+a known gap.
 
 ### Legend
 
@@ -149,10 +158,10 @@ marked below.
   on the left. The labels use the value format of the chart. The axis is as wide
   as its longest label, so no label is partly hidden.
 - `valueFormatter` (experimental): `(value: number) => string`. Formats every
-  number that the chart shows: the tooltip values, the Y axis labels and the text
-  that a screen reader announces. Without it, the tooltip and the screen reader
-  text use the default number format of the user's locale, and the Y axis labels
-  show the plain numbers.
+  number that the chart shows: the tooltip values, the Y axis labels and the
+  text that a screen reader announces. Without it, the tooltip and the screen
+  reader text use the default number format of the user's locale, and the Y axis
+  labels show the plain numbers.
 - `categoryFormatter` (experimental): `(value: string) => string`. Formats the
   labels on the X axis. The first and last label are still drawn. It does not
   change the tooltip label.
@@ -188,34 +197,267 @@ const App = () => {
 };
 ```
 
-For an example of `tooltipLabelFormatter` with a date, see the [Bar chart](/components/charts/barchart) page, which has the same props.
+For an example of `tooltipLabelFormatter` with a date, see the
+[Bar chart](/components/charts/barchart) page, which has the same props.
+
+### Curve types
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `curve` (default `"monotone"`, experimental): how the line joins the points.
+  - `"monotone"`: a smooth line. It never overshoots the data, so it never shows
+    a value that is not in the data.
+  - `"linear"`: straight segments between the points.
+  - `"step"`: horizontal and vertical segments only.
+
+The next example draws the same data with each curve type.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186 },
+    { month: "Feb", desktop: 305 },
+    { month: "Mar", desktop: 237 },
+    { month: "Apr", desktop: 273 },
+    { month: "May", desktop: 209 },
+  ];
+  return (
+    <Stack direction="column" gap="400">
+      <Text fontSize="sm">Smooth (monotone, the default)</Text>
+      <LineChart
+        aria-label="Visitors per month, smooth line"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        curve="monotone"
+        config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      />
+      <Text fontSize="sm">Straight (linear)</Text>
+      <LineChart
+        aria-label="Visitors per month, straight line"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        curve="linear"
+        config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      />
+      <Text fontSize="sm">Steps (step)</Text>
+      <LineChart
+        aria-label="Visitors per month, step line"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        curve="step"
+        config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Dots
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `showDots` (default `false`, experimental): draws a dot at each data point.
+  Each dot has the color of its series.
+- `dotSize` (experimental): the radius of the dots in px. Used with `showDots`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <LineChart
+      aria-label="Visitors per month, with dots"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      showDots
+      dotSize={6}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Custom dots
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `renderDot` (experimental): `(point) => ReactElement | null`. Draws your own
+  mark at each data point. It replaces the default dot, so `showDots` has no
+  effect when `renderDot` is set. Return `null` to draw nothing at a point.
+
+The function receives one object for each point:
+
+- `x` and `y`: the position of the point in the chart, in px.
+- `index`: the position of the row in `data`.
+- `datum`: the row of `data` itself.
+- `color`: the color of the series, as a CSS value.
+- `seriesKey`: the data key of the series.
+
+The mark is decorative. Nimbus hides it from assistive technology and gives it
+no pointer events and no focus. Do not use color as the only signal, and show
+any information of the mark in the tooltip or the legend too.
+
+The next example draws a square at each point. The legend names the series.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <LineChart
+      aria-label="Visitors per month, with square marks"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      renderDot={(point) => (
+        <rect
+          x={point.x - 4}
+          y={point.y - 4}
+          width={8}
+          height={8}
+          fill={point.color}
+        />
+      )}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Missing values
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `connectNulls` (default `false`, experimental): joins the line across missing
+  values (`null` or `undefined`). Without it, a missing value leaves a gap in
+  the line.
+
+The next example shows the same data with and without `connectNulls`. The Feb
+value of the desktop series is missing.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186 },
+    { month: "Feb", desktop: null },
+    { month: "Mar", desktop: 237 },
+    { month: "Apr", desktop: 273 },
+    { month: "May", desktop: 209 },
+  ];
+  return (
+    <Stack direction="column" gap="400">
+      <Text fontSize="sm">Gap at the missing value (the default)</Text>
+      <LineChart
+        aria-label="Visitors per month, with a gap"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      />
+      <Text fontSize="sm">Joined across the missing value (connectNulls)</Text>
+      <LineChart
+        aria-label="Visitors per month, joined across a missing value"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        connectNulls
+        config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Labels
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `showValueLabels` (default `false`, experimental): writes the value above each
+  point, formatted with `valueFormatter`. Without `valueFormatter`, the value
+  uses the default number format of the user's locale.
+- `showCategoryLabels` (default `false`, experimental): writes the category name
+  above each point. The category name is read from `xAxisKey`.
+- With both props set, the category name is drawn above the value.
+
+The next example shows both labels with a currency format for the values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186 },
+    { month: "Feb", desktop: 305 },
+    { month: "Mar", desktop: 237 },
+    { month: "Apr", desktop: 273 },
+    { month: "May", desktop: 209 },
+  ];
+  return (
+    <LineChart
+      aria-label="Revenue per month, with labels"
+      data={data}
+      xAxisKey="month"
+      series={["desktop"]}
+      showValueLabels
+      showCategoryLabels
+      valueFormatter={(value) => `$${value}`}
+      config={{ desktop: { label: "Revenue", palette: "ctviolet" } }}
+    />
+  );
+};
+```
 
 ### Events and default point
 
 These props are experimental and may change in a later version. All of them are
 optional.
 
-- `onActiveDataPointChange` (experimental): `(point: ChartDataPoint | undefined) => void`.
-  It is called when the active data point changes, by pointer or by ArrowLeft and
-  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
-  chart, or when Enter or Escape closes the tooltip.
+- `onActiveDataPointChange` (experimental):
+  `(point: ChartDataPoint | undefined) => void`. It is called when the active
+  data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
+  with `undefined` when the pointer or focus leaves the chart, or when Enter or
+  Escape closes the tooltip.
 - `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
   called when the user clicks the chart, and when the user presses Space while a
   data point is active. Enter still shows and hides the tooltip. Space calls
   `preventDefault` only when this prop is set and a data point is active.
-- `defaultActiveIndex` (experimental): `number`, the position of a row in `data`.
-  The tooltip of that row is open when the chart first appears, and screen readers
-  announce it. Without this prop, the tooltip starts closed.
+- `defaultActiveIndex` (experimental): `number`, the position of a row in
+  `data`. The tooltip of that row is open when the chart first appears, and
+  screen readers announce it. Without this prop, the tooltip starts closed.
 
-A `ChartDataPoint` has two fields that matter here. `index` is the position of the
-row in `data`, and `datum` is the row itself. For `LineChart`, a click reports the
-active data point, the same point that Space reports. The point has no `seriesKey`.
+A `ChartDataPoint` has two fields that matter here. `index` is the position of
+the row in `data`, and `datum` is the row itself. For `LineChart`, a click
+reports the active data point, the same point that Space reports. The point has
+no `seriesKey`.
 
-Do not make a click the only way to reach an action. Space on an active data point
-does the same as a click, so keyboard users can reach the same action.
+Do not make a click the only way to reach an action. Space on an active data
+point does the same as a click, so keyboard users can reach the same action.
 
-The example below opens the tooltip of the second row at the start. Click the chart
-to show the month of the active row.
+The example below opens the tooltip of the second row at the start. Click the
+chart to show the month of the active row.
 
 ```jsx live-dev
 const App = () => {
@@ -240,7 +482,9 @@ const App = () => {
           mobile: { label: "Mobile", palette: "orange" },
         }}
         defaultActiveIndex={1}
-        onDataPointClick={(point) => setClicked(`Clicked: ${data[point.index].month}`)}
+        onDataPointClick={(point) =>
+          setClicked(`Clicked: ${data[point.index].month}`)
+        }
       />
       <Text fontSize="sm">{clicked}</Text>
     </Stack>
@@ -250,8 +494,9 @@ const App = () => {
 
 ### Show and hide series
 
-Use a ToggleButtonGroup to choose which series the chart draws. The example keeps
-at least one series selected, and it keeps the series in their original order.
+Use a ToggleButtonGroup to choose which series the chart draws. The example
+keeps at least one series selected, and it keeps the series in their original
+order.
 
 ```jsx live-dev
 const App = () => {
@@ -277,7 +522,9 @@ const App = () => {
         }}
         aria-label="Series to show"
       >
-        <ToggleButtonGroup.Button id="desktop">Desktop</ToggleButtonGroup.Button>
+        <ToggleButtonGroup.Button id="desktop">
+          Desktop
+        </ToggleButtonGroup.Button>
         <ToggleButtonGroup.Button id="mobile">Mobile</ToggleButtonGroup.Button>
       </ToggleButtonGroup.Root>
       <LineChart
@@ -299,8 +546,8 @@ const App = () => {
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
-the text "No data to display" in a status region. In both states the root element
-has `role="group"` and the `aria-label`.
+the text "No data to display" in a status region. In both states the root
+element has `role="group"` and the `aria-label`.
 
 ```jsx live-dev
 const App = () => (
@@ -331,8 +578,8 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Style props
 
-Chakra style props apply to the root element. Without a size, the chart fills the
-width of its container and uses a default aspect ratio.
+Chakra style props apply to the root element. Without a size, the chart fills
+the width of its container and uses a default aspect ratio.
 
 ```jsx live-dev
 const App = () => {
@@ -363,15 +610,22 @@ const App = () => {
 
 ### Accessibility
 
-Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe what the chart shows, for example "Visitors
-per month".
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors per month".
 
 - **Legend**: the legend is always shown for two or more series, so color is
   never the only signal. `showLegend` only matters for one series.
-- **Marks**: with more than 3 series, each line also has a dash pattern (six patterns in total; with more than 6 series the patterns repeat). The legend and tooltip swatches show color only.
-- **Tooltip**: a polite live region (`role="status"`) in the chart root announces
-  the active data point to a screen reader. The visible tooltip is hidden from
-  assistive technology.
+- **Marks**: with more than 3 series, each line also has a dash pattern (six
+  patterns in total; with more than 6 series the patterns repeat). The legend
+  and tooltip swatches show color only.
+- **Custom dots**: a `renderDot` mark is decorative. Nimbus hides it from
+  assistive technology and gives it no pointer events and no focus. Do not use
+  color as the only signal.
+- **Dots, labels and curves**: these props do not change the tooltip or the live
+  region. A screen reader still announces the active data point.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
 - **Motion**: `isAnimationActive` defaults to off when the person prefers
   reduced motion.
 
@@ -399,9 +653,9 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
-- `Escape`: hides the tooltip. The next arrow key or pointer move shows it again.
-  This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13, Content on
-  Hover or Focus.
+- `Escape`: hides the tooltip. The next arrow key or pointer move shows it
+  again. This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13,
+  Content on Hover or Focus.
 - `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
   works only when `onDataPointClick` is set.
 
