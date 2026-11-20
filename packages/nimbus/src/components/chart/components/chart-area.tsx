@@ -11,7 +11,31 @@ export type ChartAreaProps = {
    * @default false
    */
   stacked?: boolean;
+  /**
+   * How the line connects its points: smooth (`"monotone"`, which never
+   * overshoots the data), straight (`"linear"`) or as steps (`"step"`).
+   * @default "monotone"
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  curve?: "monotone" | "linear" | "step";
+  /**
+   * The fill of the area: a gradient that fades from the series color at the
+   * line to almost transparent at the baseline, or one flat, lighter color.
+   * @default "gradient"
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  areaFill?: "gradient" | "solid";
+  /**
+   * Joins the line across missing values (`null` or `undefined`) instead of
+   * leaving a gap.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  connectNulls?: boolean;
 };
+
+/** Opacity of a flat area fill */
+const SOLID_FILL_OPACITY = 0.4;
 
 /**
  * # Chart.Area
@@ -25,7 +49,13 @@ export type ChartAreaProps = {
  * <Chart.Area dataKey="visitors" />
  * ```
  */
-export const ChartArea = ({ dataKey, stacked = false }: ChartAreaProps) => {
+export const ChartArea = ({
+  dataKey,
+  stacked = false,
+  curve = "monotone",
+  areaFill = "gradient",
+  connectNulls = false,
+}: ChartAreaProps) => {
   const { series, isAnimationActive } = useChartContext();
   // `useId` can contain characters that are not valid in a url(#...) reference
   const gradientId = `${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-fill`;
@@ -33,19 +63,23 @@ export const ChartArea = ({ dataKey, stacked = false }: ChartAreaProps) => {
   if (!item) return null;
   return (
     <>
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="5%" stopColor={item.color} stopOpacity={0.8} />
-          <stop offset="95%" stopColor={item.color} stopOpacity={0.1} />
-        </linearGradient>
-      </defs>
+      {areaFill === "gradient" && (
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor={item.color} stopOpacity={0.8} />
+            <stop offset="95%" stopColor={item.color} stopOpacity={0.1} />
+          </linearGradient>
+        </defs>
+      )}
       <Area
         dataKey={dataKey}
-        // "monotone", not "natural": natural interpolation can overshoot and
-        // draw below the data minimum (even below zero), which shows values
-        // that are not in the data. Monotone never overshoots.
-        type="monotone"
-        fill={`url(#${gradientId})`}
+        // The default is "monotone", not "natural": natural interpolation can
+        // overshoot and draw below the data minimum (even below zero), which
+        // shows values that are not in the data. Monotone never overshoots.
+        type={curve}
+        fill={areaFill === "gradient" ? `url(#${gradientId})` : item.color}
+        fillOpacity={areaFill === "gradient" ? undefined : SOLID_FILL_OPACITY}
+        connectNulls={connectNulls}
         stroke={item.color}
         strokeWidth={2}
         stackId={stacked ? "stack" : undefined}

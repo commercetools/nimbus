@@ -1,5 +1,7 @@
+import { useNumberFormatter } from "react-aria";
 import { YAxis } from "recharts";
 import { useChartContext } from "../chart.context";
+import { useChartStackMode } from "./chart-stack-mode";
 
 /** Props of `Chart.YAxis` */
 export type ChartYAxisProps = {
@@ -27,6 +29,9 @@ export type ChartYAxisProps = {
  */
 export const ChartYAxis = ({ tickCount }: ChartYAxisProps) => {
   const { valueFormatter } = useChartContext();
+  // With percent stacking the axis runs from 0 to 1, so its labels are percents
+  const percent = useChartStackMode() === "percent";
+  const percentFormatter = useNumberFormatter({ style: "percent" });
   return (
     <YAxis
       axisLine={false}
@@ -35,7 +40,11 @@ export const ChartYAxis = ({ tickCount }: ChartYAxisProps) => {
       // The width follows the longest label, so a label is never cut off
       width="auto"
       tickFormatter={
-        valueFormatter ? (value) => valueFormatter(Number(value)) : undefined
+        percent
+          ? (value) => percentFormatter.format(Number(value))
+          : valueFormatter
+            ? (value) => valueFormatter(Number(value))
+            : undefined
       }
     />
   );

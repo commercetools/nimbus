@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import { ComposedChart } from "recharts";
 import { useChartContext } from "../chart.context";
 import { ChartActivePointTracker } from "./chart-active-point-tracker";
+import {
+  ChartStackModeProvider,
+  type ChartStackMode,
+} from "./chart-stack-mode";
 
 /** Props of `Chart.Plot` */
 export type ChartPlotProps = {
@@ -10,6 +14,14 @@ export type ChartPlotProps = {
    * series (`Chart.Bar`, `Chart.Line`, `Chart.Area`), in any mix
    */
   children: ReactNode;
+  /**
+   * How stacked series are laid out. With `"percent"` each category adds up to
+   * the full height, and a `Chart.YAxis` shows percent labels. Stack series
+   * with the `stacked` prop of `Chart.Area` or `Chart.Bar`.
+   * @default "none"
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  stackMode?: ChartStackMode;
 };
 
 /**
@@ -27,12 +39,19 @@ export type ChartPlotProps = {
  * </Chart.Plot>
  * ```
  */
-export const ChartPlot = ({ children }: ChartPlotProps) => {
+export const ChartPlot = ({ children, stackMode = "none" }: ChartPlotProps) => {
   const { data, labelProps } = useChartContext();
   return (
-    <ComposedChart data={data} {...labelProps} margin={{ left: 12, right: 12 }}>
-      <ChartActivePointTracker />
-      {children}
+    <ComposedChart
+      data={data}
+      {...labelProps}
+      margin={{ left: 12, right: 12 }}
+      stackOffset={stackMode === "percent" ? "expand" : undefined}
+    >
+      <ChartStackModeProvider value={stackMode}>
+        <ChartActivePointTracker />
+        {children}
+      </ChartStackModeProvider>
     </ComposedChart>
   );
 };

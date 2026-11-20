@@ -1,4 +1,5 @@
 import { AreaChart as RechartsAreaChart } from "recharts";
+import { ChartStackModeProvider } from "@/components/chart/components/chart-stack-mode";
 import { ChartContainer } from "@/components/chart/chart-container";
 import {
   useChartClick,
@@ -16,7 +17,7 @@ import type { AreaChartProps } from "./area-chart.types";
 
 type AreaChartPlotProps = Pick<
   AreaChartProps,
-  "data" | "xAxisKey" | "stacked"
+  "data" | "xAxisKey" | "stacked" | "curve" | "areaFill" | "connectNulls"
 > & {
   showGrid: boolean;
   showYAxis: boolean;
@@ -32,6 +33,9 @@ const AreaChartPlot = ({
   stacked,
   showGrid,
   showYAxis,
+  curve,
+  areaFill,
+  connectNulls,
 }: AreaChartPlotProps) => {
   const { series, labelProps } = useChartContext();
   const handleClick = useChartClick();
@@ -46,15 +50,27 @@ const AreaChartPlot = ({
       {...labelProps}
       onClick={handleClick}
       margin={{ left: 12, right: 12 }}
+      stackOffset={stacked === "percent" ? "expand" : undefined}
     >
-      {showGrid && <ChartGrid />}
-      <ChartXAxis dataKey={xAxisKey} />
-      {showYAxis && <ChartYAxis />}
-      <ChartTooltipPart />
-      <ChartActivePointTracker />
-      {series.map((item) => (
-        <ChartArea key={item.key} dataKey={item.key} stacked={stacked} />
-      ))}
+      <ChartStackModeProvider
+        value={stacked === "percent" ? "percent" : "none"}
+      >
+        {showGrid && <ChartGrid />}
+        <ChartXAxis dataKey={xAxisKey} />
+        {showYAxis && <ChartYAxis />}
+        <ChartTooltipPart />
+        <ChartActivePointTracker />
+        {series.map((item) => (
+          <ChartArea
+            key={item.key}
+            dataKey={item.key}
+            stacked={Boolean(stacked)}
+            curve={curve}
+            areaFill={areaFill}
+            connectNulls={connectNulls}
+          />
+        ))}
+      </ChartStackModeProvider>
     </RechartsAreaChart>
   );
 };
@@ -97,6 +113,9 @@ export const AreaChart = (props: AreaChartProps) => {
     showGrid = true,
     showYAxis = false,
     stacked = false,
+    curve,
+    areaFill,
+    connectNulls,
     ...rest
   } = props;
 
@@ -108,6 +127,9 @@ export const AreaChart = (props: AreaChartProps) => {
         stacked={stacked}
         showGrid={showGrid}
         showYAxis={showYAxis}
+        curve={curve}
+        areaFill={areaFill}
+        connectNulls={connectNulls}
       />
     </ChartContainer>
   );

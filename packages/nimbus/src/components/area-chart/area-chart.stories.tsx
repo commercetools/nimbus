@@ -551,3 +551,184 @@ export const ClickReportsActivePoint: Story = {
     await expect(point).not.toHaveProperty("seriesKey");
   },
 };
+// ============================================================
+// Shape and fill options
+// ============================================================
+
+const pathData = (root: HTMLElement, kind: "area" | "curve", index = 0) =>
+  areaPaths(root, kind)[index].getAttribute("d") ?? "";
+
+/** `curve="linear"` draws straight segments */
+export const LinearCurve: Story = {
+  render: () => <SampleChart curve="linear" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "curve")).toHaveLength(2)
+    );
+    await expect(pathData(canvasElement, "curve")).not.toContain("C");
+  },
+};
+
+/** By default the curve is smooth */
+export const SmoothByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "curve")).toHaveLength(2)
+    );
+    await expect(pathData(canvasElement, "curve")).toContain("C");
+  },
+};
+
+/** `curve="step"` draws horizontal and vertical segments only */
+export const StepCurve: Story = {
+  render: () => <SampleChart curve="step" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "curve")).toHaveLength(2)
+    );
+    const d = pathData(canvasElement, "curve");
+    await expect(d).not.toContain("C");
+    const points = (d.match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g) ?? []).map((pair) =>
+      pair.split(",").map(Number)
+    );
+    const diagonal = points
+      .slice(1)
+      .filter(([x, y], i) => x !== points[i][0] && y !== points[i][1]);
+    await expect(diagonal).toHaveLength(0);
+  },
+};
+
+/** `areaFill="solid"` uses one flat, lighter color instead of the gradient */
+export const SolidFill: Story = {
+  render: () => <SampleChart areaFill="solid" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "area")).toHaveLength(2)
+    );
+    const area = areaPaths(canvasElement, "area")[0];
+    await expect(area.getAttribute("fill")).toBe(
+      "var(--nimbus-colors-ctviolet-9)"
+    );
+    await expect(area.getAttribute("fill-opacity")).toBe("0.4");
+    await expect(canvasElement.querySelectorAll("linearGradient")).toHaveLength(
+      0
+    );
+  },
+};
+
+/** The default fill is the gradient */
+export const GradientFillByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "area")).toHaveLength(2)
+    );
+    await expect(
+      areaPaths(canvasElement, "area")[0].getAttribute("fill")
+    ).toMatch(/^url\(#/);
+  },
+};
+
+const gapData = [
+  { month: "Jan", desktop: 186, mobile: 80 },
+  { month: "Feb", desktop: null, mobile: 200 },
+  { month: "Mar", desktop: 237, mobile: 120 },
+  { month: "Apr", desktop: 73, mobile: 190 },
+];
+
+/** A missing value leaves a gap by default, `connectNulls` joins the area */
+export const ConnectNulls: Story = {
+  render: () => (
+    <>
+      <SampleChart data={gapData as never} series={["desktop"]} />
+      <SampleChart
+        data={gapData as never}
+        series={["desktop"]}
+        connectNulls
+        aria-label="Connected"
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll("path.recharts-area-curve")
+      ).toHaveLength(2)
+    );
+    const [gap, joined] = Array.from(
+      canvasElement.querySelectorAll("path.recharts-area-curve")
+    ).map((path) => (path.getAttribute("d")?.match(/M/g) ?? []).length);
+    await expect(gap).toBe(2);
+    await expect(joined).toBe(1);
+  },
+};
+
+/** `stacked="percent"`: each category fills the full height */
+export const PercentStacking: Story = {
+  render: () => <SampleChart stacked="percent" showYAxis />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(areaPaths(canvasElement, "curve")).toHaveLength(2)
+    );
+    // The line of the top series runs along the top grid line
+    const gridTop = Math.min(
+      ...Array.from(
+        canvasElement.querySelectorAll(
+          ".recharts-cartesian-grid-horizontal line"
+        )
+      ).map((line) => line.getBoundingClientRect().top)
+    );
+    const topLine = areaPaths(
+      canvasElement,
+      "curve"
+    )[1].getBoundingClientRect();
+    await expect(Math.abs(topLine.top - gridTop)).toBeLessThan(2);
+    // The Y axis shows percents
+    const labels = Array.from(
+      canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")
+    ).map((text) => text.textContent);
+    await expect(labels).toContain("100%");
+    await expect(labels).toContain("0%");
+  },
+};
+
+/** With percent stacking the tooltip still shows the real values */
+export const PercentStackingTooltipShowsValues: Story = {
+  render: () => <SampleChart stacked="percent" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Desktop 186, Mobile 80"
+    );
+  },
+};
+
+/** `stacked={true}` still adds up the real values */
+export const AbsoluteStackingUnchanged: Story = {
+  render: () => <SampleChart stacked showYAxis />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")
+          .length
+      ).toBeGreaterThan(0)
+    );
+    const labels = Array.from(
+      canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")
+    ).map((text) => text.textContent);
+    await expect(labels.join(" ")).not.toContain("%");
+  },
+};
