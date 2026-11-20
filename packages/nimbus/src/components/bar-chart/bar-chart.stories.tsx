@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Box } from "@commercetools/nimbus";
+import { Box, Dialog } from "@commercetools/nimbus";
 import {
   expect,
   fireEvent,
@@ -606,6 +606,36 @@ export const EscapeClosesTooltip: Story = {
     await waitFor(() =>
       expect(spy).toHaveBeenLastCalledWith({ index: 1, datum: data[1] })
     );
+  },
+};
+
+/** In a dialog, the first Escape closes only the tooltip; the second one reaches the dialog */
+export const EscapeInDialogClosesTooltipFirst: Story = {
+  render: () => (
+    <Dialog.Root defaultOpen>
+      <Dialog.Content>
+        <Dialog.Header>
+          <Dialog.Title>Chart</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Body>
+          <SampleChart />
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const root = document.body;
+    const dialog = () => root.querySelector('[role="dialog"]');
+    await waitFor(() =>
+      expect(root.querySelector("svg.recharts-surface")).not.toBeNull()
+    );
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipText(root)).not.toBeNull());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tooltipText(root)).toBeNull());
+    await expect(dialog()).not.toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).toBeNull());
   },
 };
 

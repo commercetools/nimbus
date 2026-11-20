@@ -793,11 +793,9 @@ experimental and may change or be removed in future versions:
 fields: `index` is the position of the row in `data`, `datum` is the row itself,
 and `seriesKey` is set for a click on a bar.
 
-Escape closes the tooltip. This follows
-[WCAG 1.4.13: Content on Hover or Focus](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html),
-which asks that hover or focus content can be dismissed without moving the
-pointer or the focus. The next arrow key or pointer move shows the tooltip
-again.
+Escape closes the tooltip while the chart has focus. The event stops there, so a
+dialog around the chart does not close with the same key press. A second Escape
+reaches the dialog. The next arrow key or pointer move shows the tooltip again.
 
 The example opens the tooltip on the third month when the chart loads. It shows
 the last clicked month above the chart.

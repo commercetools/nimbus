@@ -151,8 +151,9 @@ export const ChartContainer = (props: ChartContainerProps) => {
     ]
   );
 
-  // Escape is handled on the document by `ChartActivePointTracker`, so it also
-  // works when the focus is not in the chart (WCAG 1.4.13, dismissible).
+  // Escape closes the tooltip only while the focus is on the chart and a
+  // tooltip is shown. The event stops there, so a parent such as a dialog does
+  // not close with the same key press. With no tooltip shown, Escape bubbles on.
   const handleKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownCapture?.(event);
     // After Escape, Recharts still has its keyboard state on. Without this, the
@@ -172,7 +173,10 @@ export const ChartContainer = (props: ChartContainerProps) => {
     onKeyDown?.(event);
     // Only keys pressed on the chart itself, not on the legend
     if (!(event.target as Element).closest(".recharts-wrapper")) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    if (event.key === "Escape" && activePointRef.current) {
+      event.stopPropagation();
+      hideTooltip();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       setIsTooltipHidden(false);
     } else if (
       event.key === " " &&

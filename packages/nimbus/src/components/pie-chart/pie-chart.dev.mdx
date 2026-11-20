@@ -596,10 +596,9 @@ click. On a pie chart it is the category name, for example `"chrome"`.
 Do not make a click the only way to reach an action. Keep a second way to the
 same action, for example a button or a Select.
 
-Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13
-(Content on Hover or Focus), which requires that content shown on hover or focus
-can be dismissed without moving the pointer or the focus. The next arrow key or
-pointer move shows the tooltip again.
+Escape closes the tooltip while the chart has focus. The event stops there, so a
+dialog around the chart does not close with the same key press. A second Escape
+reaches the dialog. The next arrow key or pointer move shows the tooltip again.
 
 In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when
 the chart loads. A click on a slice sets the text under the chart.

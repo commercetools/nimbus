@@ -12,13 +12,8 @@ import type { ChartDataPoint } from "../chart.types";
  * left the chart, or Enter or Escape closed the tooltip.
  */
 export const ChartActivePointTracker = () => {
-  const {
-    data,
-    onActiveDataPointChange,
-    isTooltipHidden,
-    hideTooltip,
-    activePointRef,
-  } = useChartContext();
+  const { data, onActiveDataPointChange, isTooltipHidden, activePointRef } =
+    useChartContext();
   const isActive = useIsTooltipActive();
   const datum = useActiveTooltipDataPoints()?.[0];
 
@@ -45,19 +40,6 @@ export const ChartActivePointTracker = () => {
     reportedDatum.current = point?.datum;
     callbackRef.current?.(point);
   }, [index, data, activePointRef]);
-
-  // Escape hides the tooltip, also when the focus is not in the chart (WCAG
-  // 1.4.13: content shown on hover or focus can be dismissed without moving
-  // the pointer or the focus)
-  const isShown = isActive && !isTooltipHidden;
-  useEffect(() => {
-    if (!isShown) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") hideTooltip();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isShown, hideTooltip]);
 
   return null;
 };

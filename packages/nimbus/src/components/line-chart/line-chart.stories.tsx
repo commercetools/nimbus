@@ -519,8 +519,8 @@ export const ClickReportsActivePoint: Story = {
   },
 };
 
-/** Escape hides a tooltip that the pointer opened, also when the focus is not in the chart */
-export const EscapeHidesTooltipWithoutFocus: Story = {
+/** Escape does nothing to a tooltip that only the pointer opened: the chart is not focused */
+export const EscapeIgnoredWithoutFocus: Story = {
   render: () => <SampleChart />,
   play: async ({ canvasElement }) => {
     await findSvg(canvasElement);
@@ -534,7 +534,7 @@ export const EscapeHidesTooltipWithoutFocus: Story = {
     await waitFor(() => expect(tooltipText(canvasElement)).not.toBeNull());
     // The focus is still on the page, not in the chart
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+    await expect(tooltipText(canvasElement)).not.toBeNull();
   },
 };
 // ============================================================

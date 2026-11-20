@@ -11,6 +11,7 @@ users) and `defaultActiveIndex` (a tooltip that is open at the start). The new
 data point with a second signal besides color. These props are optional, and
 without them the charts look and behave as before.
 
-Behavior change for all charts: pressing Escape now hides the tooltip, also when
-the focus is not in the chart. The tooltip shows again on the next arrow key or
-pointer move.
+Behavior change for all charts: pressing Escape while the chart has focus now
+hides the tooltip. The key event stops there, so a parent such as a dialog does
+not close with the same key press. The tooltip shows again on the next arrow key
+or pointer move.

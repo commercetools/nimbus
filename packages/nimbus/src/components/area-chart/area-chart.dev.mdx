@@ -657,9 +657,9 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
-- `Escape`: hides the tooltip. The next arrow key or pointer move shows it
-  again. This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13,
-  Content on Hover or Focus.
+- `Escape`: hides the tooltip while the chart has focus. The event stops there, so a parent such as a
+  dialog does not close with the same key press. The next arrow key or pointer
+  move shows the tooltip again.
 - `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
   works only when `onDataPointClick` is set.
 

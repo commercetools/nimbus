@@ -214,6 +214,14 @@ payload SHALL be a Nimbus `ChartDataPoint` with `index` and `datum`.
 - **AND** `onActiveDataPointChange` SHALL be called with `undefined`
 - **AND** the tooltip SHALL show again on the next ArrowLeft, ArrowRight or
   pointer move
+- **AND** the key event SHALL NOT reach parent elements, so a dialog around the
+  chart stays open
+
+#### Scenario: Escape without a shown tooltip
+
+- **WHEN** no tooltip is shown, or the focus is not on the chart, and the user
+  presses Escape
+- **THEN** the chart SHALL NOT handle the key, and parent elements receive it
 
 #### Scenario: Click
 
