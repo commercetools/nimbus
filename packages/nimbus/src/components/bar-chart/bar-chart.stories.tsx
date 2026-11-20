@@ -808,3 +808,271 @@ export const CallbacksWorkWithoutTooltip: Story = {
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
   },
 };
+// ============================================================
+// Shape and label options
+// ============================================================
+
+const box = (el: Element) => el.getBoundingClientRect();
+const barPaths = (root: HTMLElement, seriesIndex: number) =>
+  barsOf(root, seriesIndex).map((bar) => bar.querySelector("path") ?? bar);
+const labelTexts = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll(".recharts-label-list text")).map(
+    (text) => text.textContent
+  );
+const arcCount = (path: Element) =>
+  (path.getAttribute("d") ?? "").match(/A/g)?.length ?? 0;
+
+/** `orientation="horizontal"`: bars grow to the right, category names on the left */
+export const HorizontalOrientation: Story = {
+  render: () => <SampleChart orientation="horizontal" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    const first = box(barPaths(canvasElement, 0)[0]);
+    await expect(first.width).toBeGreaterThan(first.height);
+    // Category names are on the vertical axis
+    const names = Array.from(
+      canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")
+    ).map((text) => text.textContent);
+    await expect(names).toEqual(["Jan", "Feb", "Mar", "Apr"]);
+    // The value axis is hidden by default
+    await expect(
+      canvasElement.querySelectorAll(".recharts-xAxis-tick-labels text")
+    ).toHaveLength(0);
+    // The grid has vertical lines only
+    await expect(
+      canvasElement.querySelectorAll(".recharts-cartesian-grid-horizontal line")
+    ).toHaveLength(0);
+    await expect(
+      canvasElement.querySelectorAll(".recharts-cartesian-grid-vertical line")
+        .length
+    ).toBeGreaterThan(0);
+  },
+};
+
+/** With `showYAxis`, a horizontal chart shows its value axis, formatted */
+export const HorizontalShowsValueAxis: Story = {
+  render: () => (
+    <SampleChart
+      orientation="horizontal"
+      showYAxis
+      valueFormatter={(value) => `$${value}`}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-xAxis-tick-labels text")
+          .length
+      ).toBeGreaterThan(0)
+    );
+    const labels = Array.from(
+      canvasElement.querySelectorAll(".recharts-xAxis-tick-labels text")
+    ).map((text) => text.textContent);
+    for (const label of labels) await expect(label).toMatch(/^\$\d+/);
+  },
+};
+
+/** In a horizontal chart, ArrowDown and ArrowUp move between categories */
+export const HorizontalKeyboard: Story = {
+  render: () => <SampleChart orientation="horizontal" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Mar")
+    );
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+    // Left and right do not move in this layout
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Feb");
+  },
+};
+
+/** Vertical bars keep ArrowLeft and ArrowRight */
+export const VerticalKeyboardUnchanged: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+  },
+};
+
+/** `barSize` sets the thickness of each bar in px */
+export const BarSize: Story = {
+  render: () => <SampleChart barSize={10} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    await expect(Math.round(box(barPaths(canvasElement, 0)[0]).width)).toBe(10);
+  },
+};
+
+/** `barGap` sets the space between the bars of one group */
+export const BarGap: Story = {
+  render: () => <SampleChart barGap={24} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    const gap =
+      box(barPaths(canvasElement, 1)[0]).left -
+      box(barPaths(canvasElement, 0)[0]).right;
+    await expect(Math.round(gap)).toBeGreaterThanOrEqual(22);
+  },
+};
+
+/** Without `barGap` the gap is the default of the chart */
+export const DefaultBarGap: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    const gap =
+      box(barPaths(canvasElement, 1)[0]).left -
+      box(barPaths(canvasElement, 0)[0]).right;
+    await expect(Math.round(gap)).toBeLessThan(10);
+  },
+};
+
+/** `barRadius` rounds all four corners of a bar */
+export const BarRadius: Story = {
+  render: () => <SampleChart barRadius={6} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    await expect(arcCount(barPaths(canvasElement, 0)[0])).toBe(4);
+  },
+};
+
+/** Without `barRadius` the corners are square */
+export const SquareCornersByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    await expect(arcCount(barPaths(canvasElement, 0)[0])).toBe(0);
+  },
+};
+
+/** In a stack only the outer ends of the stack are rounded */
+export const StackedBarRadius: Story = {
+  render: () => <SampleChart stacked barRadius={6} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    // Two corners each: the bottom series at the bottom, the top series on top
+    await expect(arcCount(barPaths(canvasElement, 0)[0])).toBe(2);
+    await expect(arcCount(barPaths(canvasElement, 1)[0])).toBe(2);
+  },
+};
+
+/** `showValueLabels` writes the formatted value on each bar */
+export const ValueLabels: Story = {
+  render: () => (
+    <SampleChart showValueLabels valueFormatter={(value) => `$${value}`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(8));
+    await expect(labelTexts(canvasElement)).toContain("$186");
+    await expect(labelTexts(canvasElement)).toContain("$80");
+  },
+};
+
+/** Without `showValueLabels` no label is drawn */
+export const NoValueLabelsByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    await expect(labelTexts(canvasElement)).toHaveLength(0);
+  },
+};
+
+/** Value labels also work on a stack and on horizontal bars */
+export const ValueLabelsStackedAndHorizontal: Story = {
+  render: () => (
+    <SampleChart stacked orientation="horizontal" showValueLabels />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(8));
+  },
+};
+
+/** `showCategoryLabels` writes the category name inside a horizontal bar */
+export const CategoryLabelsHorizontal: Story = {
+  render: () => (
+    <SampleChart
+      orientation="horizontal"
+      series={["desktop"]}
+      showCategoryLabels
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(4));
+    await expect(labelTexts(canvasElement)).toEqual([
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+    ]);
+    // The label starts inside the bar, at its left end
+    const bar = box(barPaths(canvasElement, 0)[0]);
+    const label = box(
+      canvasElement.querySelector(".recharts-label-list text")!
+    );
+    await expect(label.left).toBeGreaterThanOrEqual(bar.left);
+    await expect(label.right).toBeLessThanOrEqual(bar.right);
+  },
+};
+
+/** Category labels on vertical bars sit above the bar */
+export const CategoryLabelsVertical: Story = {
+  render: () => <SampleChart series={["desktop"]} showCategoryLabels />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(4));
+    await expect(labelTexts(canvasElement)[0]).toBe("Jan");
+  },
+};
+
+/** The new props leave the tooltip and the live region as they are */
+export const ShapeOptionsKeepTooltip: Story = {
+  render: () => (
+    <SampleChart
+      orientation="horizontal"
+      barRadius={4}
+      barSize={14}
+      showValueLabels
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Desktop 186, Mobile 80"
+    );
+  },
+};

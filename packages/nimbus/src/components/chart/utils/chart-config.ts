@@ -35,6 +35,16 @@ export const getChartPaletteColor = (palette: ChartPalette): string =>
   `var(--nimbus-colors-${palette}-9)`;
 
 /**
+ * Returns the text color for text that sits on a series color. Nimbus palettes
+ * have a `contrast` step for text on the solid (steps 9 and 10).
+ *
+ * @param color - A series color from `getChartPaletteColor`
+ * @returns `var(--nimbus-colors-<palette>-contrast)`
+ */
+export const getChartContrastColor = (color: string): string =>
+  color.replace(/-9\)$/, "-contrast)");
+
+/**
  * Resolves label and color of each series from the chart config.
  *
  * - A key that is not in `config` is skipped (warns in development).

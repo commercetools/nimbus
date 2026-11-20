@@ -1,6 +1,12 @@
-import { BarChart as RechartsBarChart } from "recharts";
+import {
+  BarChart as RechartsBarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import { useChartContext } from "@/components/chart/chart.context";
+import { remapVerticalArrowKeys } from "@/components/chart/utils/chart-keys";
 import {
   ChartActivePointTracker,
   ChartBar,
@@ -13,7 +19,16 @@ import type { BarChartProps } from "./bar-chart.types";
 
 type BarChartPlotProps = Pick<
   BarChartProps,
-  "data" | "xAxisKey" | "stacked" | "highlightedIndex"
+  | "data"
+  | "xAxisKey"
+  | "stacked"
+  | "highlightedIndex"
+  | "orientation"
+  | "barSize"
+  | "barGap"
+  | "barRadius"
+  | "showValueLabels"
+  | "showCategoryLabels"
 > & {
   showGrid: boolean;
   showYAxis: boolean;
@@ -30,14 +45,61 @@ const BarChartPlot = ({
   showGrid,
   showYAxis,
   highlightedIndex,
+  orientation = "vertical",
+  barSize,
+  barGap,
+  barRadius,
+  showValueLabels,
+  showCategoryLabels,
 }: BarChartPlotProps) => {
-  const { series, labelProps } = useChartContext();
+  const { series, labelProps, valueFormatter, categoryFormatter } =
+    useChartContext();
+  const horizontal = orientation === "horizontal";
 
   return (
-    <RechartsBarChart data={data} {...labelProps}>
-      {showGrid && <ChartGrid />}
-      <ChartXAxis dataKey={xAxisKey} />
-      {showYAxis && <ChartYAxis />}
+    <RechartsBarChart
+      data={data}
+      layout={horizontal ? "vertical" : "horizontal"}
+      barGap={barGap}
+      {...labelProps}
+    >
+      {horizontal ? (
+        <>
+          {showGrid && <CartesianGrid horizontal={false} />}
+          {/* The value axis is hidden unless `showYAxis` is set */}
+          <XAxis
+            type="number"
+            hide={!showYAxis}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={
+              valueFormatter
+                ? (value) => valueFormatter(Number(value))
+                : undefined
+            }
+          />
+          <YAxis
+            type="category"
+            dataKey={xAxisKey}
+            axisLine={false}
+            tickLine={false}
+            interval="preserveStartEnd"
+            // The width follows the longest name, so no name is cut off
+            width="auto"
+            tickFormatter={
+              categoryFormatter
+                ? (value) => categoryFormatter(String(value))
+                : undefined
+            }
+          />
+        </>
+      ) : (
+        <>
+          {showGrid && <ChartGrid />}
+          <ChartXAxis dataKey={xAxisKey} />
+          {showYAxis && <ChartYAxis />}
+        </>
+      )}
       <ChartTooltipPart />
       <ChartActivePointTracker />
       {series.map((item) => (
@@ -46,6 +108,11 @@ const BarChartPlot = ({
           dataKey={item.key}
           stacked={stacked}
           highlightedIndex={highlightedIndex}
+          barSize={barSize}
+          barRadius={barRadius}
+          showValueLabels={showValueLabels}
+          showCategoryLabels={showCategoryLabels}
+          categoryKey={xAxisKey}
         />
       ))}
     </RechartsBarChart>
@@ -90,11 +157,27 @@ export const BarChart = (props: BarChartProps) => {
     showYAxis = false,
     stacked = false,
     highlightedIndex,
+    orientation,
+    barSize,
+    barGap,
+    barRadius,
+    showValueLabels,
+    showCategoryLabels,
     ...rest
   } = props;
 
+  const { onKeyDownCapture } = rest;
+
   return (
-    <ChartContainer {...rest} seriesKeys={series}>
+    <ChartContainer
+      {...rest}
+      seriesKeys={series}
+      // Horizontal bars move through the categories with ArrowDown and ArrowUp
+      onKeyDownCapture={(event) => {
+        onKeyDownCapture?.(event);
+        if (orientation === "horizontal") remapVerticalArrowKeys(event);
+      }}
+    >
       <BarChartPlot
         data={rest.data}
         xAxisKey={xAxisKey}
@@ -102,6 +185,12 @@ export const BarChart = (props: BarChartProps) => {
         showGrid={showGrid}
         showYAxis={showYAxis}
         highlightedIndex={highlightedIndex}
+        orientation={orientation}
+        barSize={barSize}
+        barGap={barGap}
+        barRadius={barRadius}
+        showValueLabels={showValueLabels}
+        showCategoryLabels={showCategoryLabels}
       />
     </ChartContainer>
   );

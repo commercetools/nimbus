@@ -48,4 +48,44 @@ export type BarChartProps = ChartBaseProps &
      * @experimental This prop is experimental and may change or be removed in future versions.
      */
     highlightedIndex?: number;
+    /**
+     * Direction of the bars. With `"horizontal"` the bars grow from left to
+     * right, the category names are on the left, and the value axis is
+     * hidden unless `showYAxis` is set. The arrow keys that move through the
+     * categories are then ArrowDown and ArrowUp.
+     * @default "vertical"
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    orientation?: "vertical" | "horizontal";
+    /**
+     * Thickness of each bar in px. Recharts chooses the size when it is not set.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    barSize?: number;
+    /**
+     * Space between the bars of one group in px. Recharts uses 4 when it is not
+     * set.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    barGap?: number;
+    /**
+     * Corner radius of the bars in px. In a stack only the outer ends of the
+     * stack are rounded.
+     * @default 0
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    barRadius?: number;
+    /**
+     * Writes the value on each bar, formatted with `valueFormatter`.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    showValueLabels?: boolean;
+    /**
+     * Writes the category name on each bar: inside the bar at its start for
+     * horizontal bars, above the bar for vertical bars.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    showCategoryLabels?: boolean;
   };

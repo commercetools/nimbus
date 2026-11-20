@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chartPaletteNames, defaultChartPaletteOrder } from "../chart.palettes";
 import type { ChartConfig } from "../chart.types";
-import { getChartPaletteColor, resolveChartConfig } from "./chart-config";
+import {
+  getChartContrastColor,
+  getChartPaletteColor,
+  resolveChartConfig,
+} from "./chart-config";
 
 const colorOf = (palette: string) => `var(--nimbus-colors-${palette}-9)`;
 
@@ -15,6 +19,14 @@ describe("chart config utilities", () => {
   afterEach(() => {
     warn.mockRestore();
     vi.unstubAllEnvs();
+  });
+
+  describe("getChartContrastColor", () => {
+    it("returns the contrast step of the palette of a series color", () => {
+      expect(getChartContrastColor(getChartPaletteColor("orange"))).toBe(
+        "var(--nimbus-colors-orange-contrast)"
+      );
+    });
   });
 
   describe("getChartPaletteColor", () => {

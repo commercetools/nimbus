@@ -1,5 +1,7 @@
-import { Bar, Rectangle } from "recharts";
+import { useNumberFormatter } from "react-aria";
+import { Bar, LabelList, Rectangle, useChartLayout } from "recharts";
 import { useChartContext, useChartItemClick } from "../chart.context";
+import { getChartContrastColor } from "../utils/chart-config";
 
 /** Props of `Chart.Bar` */
 export type ChartBarProps = {
@@ -17,6 +19,70 @@ export type ChartBarProps = {
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   highlightedIndex?: number;
+  /**
+   * Thickness of each bar in px. Recharts chooses the size when it is not set.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  barSize?: number;
+  /**
+   * Corner radius of the bars in px. In a stack only the outer ends of the
+   * stack are rounded (this assumes that the stacked bars are the first and
+   * the last of `series`).
+   * @default 0
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  barRadius?: number;
+  /**
+   * Writes the value on each bar, formatted with `valueFormatter` of
+   * `Chart.Root` when it is set.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showValueLabels?: boolean;
+  /**
+   * Writes the category name on each bar. Set `categoryKey` too.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showCategoryLabels?: boolean;
+  /**
+   * Key of the data field that holds the category name, for example `"month"`.
+   * Used by `showCategoryLabels`.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  categoryKey?: string;
+};
+
+/**
+ * Corner radius of one bar. A stacked bar rounds only the ends of the whole
+ * stack: Recharts takes the corners as top left, top right, bottom right and
+ * bottom left. The first series is at the bottom (or at the left in a
+ * horizontal chart), the last series is at the top (or at the right).
+ */
+const cornerRadius = (
+  radius: number,
+  stacked: boolean,
+  position: number,
+  count: number,
+  horizontalBars: boolean
+): number | [number, number, number, number] => {
+  if (!stacked || count < 2) return radius;
+  const first = position === 0;
+  const last = position === count - 1;
+  if (horizontalBars) {
+    return [
+      first ? radius : 0,
+      last ? radius : 0,
+      last ? radius : 0,
+      first ? radius : 0,
+    ];
+  }
+  return [
+    last ? radius : 0,
+    last ? radius : 0,
+    first ? radius : 0,
+    first ? radius : 0,
+  ];
 };
 
 /**
@@ -34,11 +100,27 @@ export const ChartBar = ({
   dataKey,
   stacked = false,
   highlightedIndex,
+  barSize,
+  barRadius,
+  showValueLabels = false,
+  showCategoryLabels = false,
+  categoryKey,
 }: ChartBarProps) => {
-  const { data, series, isAnimationActive } = useChartContext();
+  const { data, series, isAnimationActive, valueFormatter } = useChartContext();
   const handleClick = useChartItemClick(dataKey);
-  const item = series.find((s) => s.key === dataKey);
+  const numberFormatter = useNumberFormatter();
+  // Recharts calls the layout of horizontal bars "vertical"
+  const horizontalBars = useChartLayout() === "vertical";
+  const position = series.findIndex((s) => s.key === dataKey);
+  const item = series[position];
   if (!item) return null;
+  const contrastColor = getChartContrastColor(item.color);
+  const formatValue = (value: unknown) =>
+    typeof value === "number"
+      ? valueFormatter
+        ? valueFormatter(value)
+        : numberFormatter.format(value)
+      : String(value);
   return (
     <Bar
       dataKey={dataKey}
@@ -46,6 +128,18 @@ export const ChartBar = ({
       stroke="var(--nimbus-colors-bg)"
       strokeWidth={2}
       stackId={stacked ? "stack" : undefined}
+      barSize={barSize}
+      radius={
+        barRadius === undefined
+          ? undefined
+          : cornerRadius(
+              barRadius,
+              stacked,
+              position,
+              series.length,
+              horizontalBars
+            )
+      }
       isAnimationActive={isAnimationActive}
       onClick={handleClick}
       // The shape must not set a string `fill`: it would change the tooltip color
@@ -66,7 +160,29 @@ export const ChartBar = ({
               />
             )
       }
-    />
+    >
+      {showCategoryLabels && categoryKey !== undefined && (
+        <LabelList
+          dataKey={categoryKey}
+          // Inside a horizontal bar, at its start, in the text color of the
+          // bar color. On vertical bars the name sits above the bar, and above
+          // the value when there is one.
+          position={
+            horizontalBars ? "insideLeft" : stacked ? "insideTop" : "top"
+          }
+          offset={horizontalBars || stacked ? 8 : showValueLabels ? 22 : 6}
+          fill={horizontalBars || stacked ? contrastColor : undefined}
+        />
+      )}
+      {showValueLabels && (
+        <LabelList
+          dataKey={dataKey}
+          position={stacked ? "center" : horizontalBars ? "right" : "top"}
+          formatter={formatValue}
+          fill={stacked ? contrastColor : undefined}
+        />
+      )}
+    </Bar>
   );
 };
 
