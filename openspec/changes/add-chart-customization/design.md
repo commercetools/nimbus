@@ -443,3 +443,16 @@ wrapper `div role="group"` with `onKeyDown`. The story was run with `pnpm test:d
   the hidden state must be part of the "active point" that Nimbus reports.
 - Not checked: pointer hover while `hidden` is true. The pointer must also reset `hidden`; add this to the story.
 
+**A0.2, how MCP data is produced: generated, nothing to edit by hand.**
+
+- `packages/nimbus-mcp/scripts/copy-docs-data.ts:6` copies `apps/docs/src/data` into `packages/nimbus-mcp/data/docs`.
+  `apps/docs/src/data` is produced by the docs build: `pnpm build:docs-data` runs `pnpm --filter docs build:docs`
+  (`package.json:12`). `scripts/prebuild.ts` then builds the search index and the other data from it.
+- The folder `packages/nimbus-mcp/data/` is git-ignored (`packages/nimbus-mcp/.gitignore:3`).
+- Checked on 2026-11-20: `pnpm build:docs-data` generated 191 routes, including one route per chart
+  (`components-charts-area-chart.json` and the five others, `components-charts-chart.json`), and
+  `pnpm --filter @commercetools/nimbus-mcp build` then succeeded. So the new chart docs reach the MCP data
+  without a manual change.
+- Without a docs build, `nimbus-mcp` cannot be built (`search-index.json` is missing), and `pnpm check:package-shape`
+  then reports publint errors for `nimbus-mcp` and `design-token-ts-plugin` (no `dist`). These are not caused by the charts.
+

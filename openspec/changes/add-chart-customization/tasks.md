@@ -77,8 +77,9 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       Result (2026-11-20, `pnpm test:dev`, all seven chart folders): 23 files,
       220 tests, all passed. Needs `pnpm build:tokens` first in a fresh worktree
       (without it the Storybook tests fail on `@commercetools/nimbus-tokens`)
-- [ ] A0.2 Confirm how MCP data is produced (`packages/nimbus-mcp`): is chart data
-      generated from the docs build? Write the answer into `design.md`
+- [x] A0.2 Confirm how MCP data is produced (`packages/nimbus-mcp`): is chart data
+      generated from the docs build? Write the answer into `design.md`.
+      Answer: generated from the docs build, nothing to edit (see `design.md`, "Spike results")
 - [ ] A0.3 Screen reader test (needs a human with VoiceOver and one more reader):
       is the chart name announced twice (group with `aria-label` plus the Recharts
       `role="application"`)? Write the result into `design.md`; "not tested" is
@@ -187,4 +188,4 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
 - [ ] A4.3 Check the Chromatic snapshots of existing chart stories are unchanged
       (`docs/chromatic-visual-testing.md`)
-- [ ] A4.4 Run `pnpm openspec validate add-chart-customization --strict`
+- [x] A4.4 Run `pnpm openspec validate add-chart-customization --strict`
