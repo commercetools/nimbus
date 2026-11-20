@@ -134,7 +134,7 @@ shared files named in the task.
 - [ ] B1.6 Radar: `radar-chart/*` for the Radar props in the table
 - [ ] B1.7 Radial: `radial-chart/*` for `innerRadius`, angles, `cornerRadius`,
       `showGrid`, labels, `centerContent`, `centerLabel`, `separator`
-- [ ] B1.8 Decorative wrapper helper for render functions in
+- [x] B1.8 Decorative wrapper helper for render functions in
       `chart/components/chart-decorative.tsx` (`g aria-hidden pointer-events=none
       focusable=false`; no `tabIndex` or `role`); used by `renderDot` and
       `renderCategoryLabel`. Do this before B1.3 and B1.6
