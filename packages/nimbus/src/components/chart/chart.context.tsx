@@ -1,4 +1,5 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type RefObject } from "react";
+import type { ChartDataPoint } from "./chart.types";
 import type { ResolvedChartSeries } from "./utils/chart-config";
 
 /**
@@ -22,6 +23,16 @@ export type ChartContextValue = {
   categoryFormatter?: (value: string) => string;
   /** Formats the tooltip label (`tooltipLabelFormatter` of the chart) */
   tooltipLabelFormatter?: (label: string) => string;
+  /** Called when the active data point changes (`onActiveDataPointChange` of the chart) */
+  onActiveDataPointChange?: (point: ChartDataPoint | undefined) => void;
+  /** Called when a data point is clicked or activated with Space (`onDataPointClick` of the chart) */
+  onDataPointClick?: (point: ChartDataPoint) => void;
+  /** Index of the data point whose tooltip is open at the start (`defaultActiveIndex` of the chart) */
+  defaultActiveIndex?: number;
+  /** True after Escape, until the next pointer move or arrow key: the tooltip is hidden */
+  isTooltipHidden: boolean;
+  /** The active data point, kept for the Space key. Written by `ChartActivePointTracker`. */
+  activePointRef: RefObject<ChartDataPoint | undefined>;
   /** Sets the text of the live region that announces the active data point */
   announce: (text: string) => void;
 };
@@ -43,4 +54,33 @@ export const useChartContext = (): ChartContextValue => {
     );
   }
   return context;
+};
+
+/**
+ * Props for every Recharts `Tooltip` of a Nimbus chart: Escape hides it, and
+ * `defaultActiveIndex` opens it at the start.
+ * @returns `active` (false while hidden, otherwise left to Recharts) and `defaultIndex`
+ */
+export const useChartTooltipProps = () => {
+  const { isTooltipHidden, defaultActiveIndex } = useChartContext();
+  return {
+    active: isTooltipHidden ? false : undefined,
+    defaultIndex: defaultActiveIndex,
+  };
+};
+
+/**
+ * Click handler for one drawn item (a bar, a slice or a ring) of a chart.
+ * It reports the row of the item as a `ChartDataPoint`.
+ * @param seriesKey The series (or category) that the item belongs to
+ * @returns The handler, or `undefined` when the chart has no `onDataPointClick`
+ */
+export const useChartItemClick = (seriesKey?: string) => {
+  const { data, onDataPointClick } = useChartContext();
+  if (!onDataPointClick) return undefined;
+  return (entry: { payload?: unknown }) => {
+    const index = data.indexOf(entry.payload as object);
+    if (index === -1) return;
+    onDataPointClick({ index, datum: data[index], seriesKey });
+  };
 };

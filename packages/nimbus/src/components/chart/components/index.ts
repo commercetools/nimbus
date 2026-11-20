@@ -1,5 +1,6 @@
 export * from "./chart-legend";
 export * from "./chart-tooltip";
+export * from "./chart-active-point-tracker";
 export * from "./chart-root";
 export * from "./chart-plot";
 export * from "./chart-grid";

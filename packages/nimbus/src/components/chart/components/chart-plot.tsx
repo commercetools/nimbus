@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ComposedChart } from "recharts";
 import { useChartContext } from "../chart.context";
+import { ChartActivePointTracker } from "./chart-active-point-tracker";
 
 /** Props of `Chart.Plot` */
 export type ChartPlotProps = {
@@ -30,6 +31,7 @@ export const ChartPlot = ({ children }: ChartPlotProps) => {
   const { data, labelProps } = useChartContext();
   return (
     <ComposedChart data={data} {...labelProps} margin={{ left: 12, right: 12 }}>
+      <ChartActivePointTracker />
       {children}
     </ComposedChart>
   );

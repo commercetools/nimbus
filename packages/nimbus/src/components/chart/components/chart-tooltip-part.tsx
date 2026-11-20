@@ -1,5 +1,5 @@
 import { Tooltip } from "recharts";
-import { useChartContext } from "../chart.context";
+import { useChartContext, useChartTooltipProps } from "../chart.context";
 import { ChartTooltip } from "./chart-tooltip";
 
 /**
@@ -16,8 +16,9 @@ import { ChartTooltip } from "./chart-tooltip";
  */
 export const ChartTooltipPart = () => {
   const { showTooltip } = useChartContext();
+  const tooltipProps = useChartTooltipProps();
   if (!showTooltip) return null;
-  return <Tooltip content={<ChartTooltip />} />;
+  return <Tooltip content={<ChartTooltip />} {...tooltipProps} />;
 };
 
 ChartTooltipPart.displayName = "Chart.Tooltip";

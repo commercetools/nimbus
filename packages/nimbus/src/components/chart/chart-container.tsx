@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/skeleton/skeleton";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
@@ -6,7 +6,7 @@ import { useLocalizedStringFormatter } from "@/hooks";
 import { ChartContext } from "./chart.context";
 import { chartMessagesStrings } from "./chart.messages";
 import { ChartEmptySlot, ChartPlotSlot, ChartRootSlot } from "./chart.slots";
-import type { ChartContainerProps } from "./chart.types";
+import type { ChartContainerProps, ChartDataPoint } from "./chart.types";
 import { ChartLegend } from "./components/chart-legend";
 import { usePrefersReducedMotion } from "./hooks";
 import { resolveChartConfig, resolveIsAnimationActive } from "./utils";
@@ -36,12 +36,21 @@ export const ChartContainer = (props: ChartContainerProps) => {
     valueFormatter,
     categoryFormatter,
     tooltipLabelFormatter,
+    onActiveDataPointChange,
+    onDataPointClick,
+    defaultActiveIndex,
+    onKeyDown,
+    onMouseMove,
     seriesKeys,
     children,
     ...rest
   } = props;
   const msg = useLocalizedStringFormatter(chartMessagesStrings);
   const prefersReducedMotion = usePrefersReducedMotion();
+  // Escape hides the tooltip until the next pointer move or arrow key
+  const [isTooltipHidden, setIsTooltipHidden] = useState(false);
+  // The active data point, for the Space key
+  const activePointRef = useRef<ChartDataPoint | undefined>(undefined);
   // Text of the live region. The region stays mounted, so a screen reader
   // announces each change of the active data point.
   const [announcement, setAnnouncement] = useState("");
@@ -78,6 +87,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
       valueFormatter,
       categoryFormatter,
       tooltipLabelFormatter,
+      onActiveDataPointChange,
+      onDataPointClick,
+      defaultActiveIndex,
+      isTooltipHidden,
+      activePointRef,
       announce: setAnnouncement,
     }),
     [
@@ -90,8 +104,36 @@ export const ChartContainer = (props: ChartContainerProps) => {
       valueFormatter,
       categoryFormatter,
       tooltipLabelFormatter,
+      onActiveDataPointChange,
+      onDataPointClick,
+      defaultActiveIndex,
+      isTooltipHidden,
     ]
   );
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    // Only keys pressed on the chart itself, not on the legend
+    if (!(event.target as Element).closest(".recharts-wrapper")) return;
+    if (event.key === "Escape") {
+      setIsTooltipHidden(true);
+    } else if (
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowRight" ||
+      event.key === "Enter"
+    ) {
+      setIsTooltipHidden(false);
+    } else if (
+      event.key === " " &&
+      onDataPointClick &&
+      activePointRef.current
+    ) {
+      // Space activates the active point. Without the callback, Space keeps
+      // its default behavior.
+      event.preventDefault();
+      onDataPointClick(activePointRef.current);
+    }
+  };
 
   const isEmpty = data.length === 0;
   const isLegendShown =
@@ -104,6 +146,8 @@ export const ChartContainer = (props: ChartContainerProps) => {
         role="group"
         {...labelProps}
         {...rest}
+        onKeyDown={onKeyDown}
+        onMouseMove={onMouseMove}
         aria-busy="true"
       >
         <ChartPlotSlot>
@@ -115,7 +159,14 @@ export const ChartContainer = (props: ChartContainerProps) => {
 
   if (isEmpty) {
     return (
-      <ChartRootSlot ref={ref} role="group" {...labelProps} {...rest}>
+      <ChartRootSlot
+        ref={ref}
+        role="group"
+        {...labelProps}
+        {...rest}
+        onKeyDown={onKeyDown}
+        onMouseMove={onMouseMove}
+      >
         <ChartPlotSlot>
           <ChartEmptySlot role="status">{msg.format("empty")}</ChartEmptySlot>
         </ChartPlotSlot>
@@ -125,7 +176,17 @@ export const ChartContainer = (props: ChartContainerProps) => {
 
   return (
     <ChartContext.Provider value={contextValue}>
-      <ChartRootSlot ref={ref} role="group" {...labelProps} {...rest}>
+      <ChartRootSlot
+        ref={ref}
+        role="group"
+        {...labelProps}
+        {...rest}
+        onKeyDown={handleKeyDown}
+        onMouseMove={(event) => {
+          onMouseMove?.(event);
+          setIsTooltipHidden(false);
+        }}
+      >
         <ChartPlotSlot>
           <ResponsiveContainer width="100%" height="100%">
             {children}

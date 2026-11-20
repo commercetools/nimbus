@@ -3,6 +3,7 @@ export type {
   ChartBaseProps,
   ChartConfig,
   ChartConfigEntry,
+  ChartDataPoint,
   ChartPalette,
   ChartRootProps,
 } from "./chart.types";

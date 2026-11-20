@@ -32,6 +32,24 @@ export type ChartEmptySlotProps = HTMLChakraProps<"div">;
 export type { ChartPalette };
 
 /**
+ * A data point of a chart, as passed to `onActiveDataPointChange` and
+ * `onDataPointClick`.
+ *
+ * @experimental This type is experimental and may change or be removed in future versions.
+ */
+export type ChartDataPoint<TDatum extends object = object> = {
+  /** Position of the row in the `data` array of the chart */
+  index: number;
+  /** The row of `data` itself */
+  datum: TDatum;
+  /**
+   * The series that was clicked, for `BarChart`, `PieChart` and `RadialChart`
+   * (for pie and radial charts, the category name). Only set for clicks.
+   */
+  seriesKey?: string;
+};
+
+/**
  * Label and color of one series (or category) of a chart.
  */
 export type ChartConfigEntry = {
@@ -149,6 +167,27 @@ export type ChartBaseProps = Omit<
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   tooltipLabelFormatter?: (label: string) => string;
+  /**
+   * Called when the active data point changes, by pointer or keyboard
+   * (ArrowLeft and ArrowRight). It is called with `undefined` when the pointer
+   * or focus leaves the chart, or the tooltip is closed with Enter or Escape.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  onActiveDataPointChange?: (point: ChartDataPoint | undefined) => void;
+  /**
+   * Called when the user clicks a data point, or presses Space while a data
+   * point is active. Enter keeps showing and hiding the tooltip. Space only
+   * calls `preventDefault` when this prop is set.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  onDataPointClick?: (point: ChartDataPoint) => void;
+  /**
+   * Index (in `data`) of the data point whose tooltip is open before any
+   * interaction. It is announced to screen readers. Without it, the tooltip
+   * starts closed.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  defaultActiveIndex?: number;
 } & ChartLabelProps;
 
 /**

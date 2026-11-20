@@ -1,5 +1,5 @@
 import { Bar } from "recharts";
-import { useChartContext } from "../chart.context";
+import { useChartContext, useChartItemClick } from "../chart.context";
 
 /** Props of `Chart.Bar` */
 export type ChartBarProps = {
@@ -25,6 +25,7 @@ export type ChartBarProps = {
  */
 export const ChartBar = ({ dataKey, stacked = false }: ChartBarProps) => {
   const { series, isAnimationActive } = useChartContext();
+  const handleClick = useChartItemClick(dataKey);
   const item = series.find((s) => s.key === dataKey);
   if (!item) return null;
   return (
@@ -35,6 +36,7 @@ export const ChartBar = ({ dataKey, stacked = false }: ChartBarProps) => {
       strokeWidth={2}
       stackId={stacked ? "stack" : undefined}
       isAnimationActive={isAnimationActive}
+      onClick={handleClick}
     />
   );
 };
