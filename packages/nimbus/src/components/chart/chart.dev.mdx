@@ -83,6 +83,63 @@ them a dash pattern with `strokeDasharray`, so color is not the only signal:
 Leave out `Chart.Grid` to hide the grid lines. Set `showTooltip={false}` on
 `Chart.Root` to hide the tooltip.
 
+### Y axis and number formats
+
+`Chart.YAxis` draws the value labels of the y axis. It is not drawn unless you
+add it inside `Chart.Plot`. These props are experimental:
+
+- `tickCount` on `Chart.YAxis` sets the number of labels the axis aims for. The
+  axis may draw a slightly different number so that the labels are round
+  numbers. The width of the axis follows the longest label.
+- `valueFormatter` on `Chart.Root` formats every number of the chart: the
+  tooltip, the y axis labels and the text that a screen reader announces.
+  Without it, numbers use the default number format of the user's locale.
+- `categoryFormatter` on `Chart.Root` formats the labels of `Chart.XAxis`. The
+  first and last label are still drawn. It does not change the tooltip label.
+- `tooltipLabelFormatter` on `Chart.Root` formats the label at the top of the
+  tooltip and in the text that a screen reader announces. It does not change the
+  x axis labels.
+
+The example uses `tickCount={4}` and a currency `valueFormatter`. Its y axis
+labels start with the currency sign.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", revenue: 18600, target: 15000 },
+    { month: "Feb", revenue: 30500, target: 22000 },
+    { month: "Mar", revenue: 23700, target: 26000 },
+    { month: "Apr", revenue: 27300, target: 24000 },
+    { month: "May", revenue: 20900, target: 23000 },
+  ];
+  const usd = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+  return (
+    <Chart.Root
+      aria-label="Revenue and target per month, in US dollars"
+      data={data}
+      config={{
+        revenue: { label: "Revenue", palette: "ctviolet" },
+        target: { label: "Target", palette: "orange" },
+      }}
+      valueFormatter={(value) => usd.format(value)}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis tickCount={4} />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="revenue" />
+        <Chart.Line dataKey="target" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` on `Chart.Root` shows a skeleton and sets `aria-busy`. An empty

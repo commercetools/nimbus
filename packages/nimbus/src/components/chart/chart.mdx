@@ -40,6 +40,7 @@ Nimbus installs `recharts` and `react-is` with it. You never import from `rechar
 - `Chart.Plot`: the drawing area inside the root.
 - `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and the
   tooltip.
+- `Chart.YAxis` (experimental): the value labels of the y axis.
 - `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix.
 
 ### Resources
@@ -116,6 +117,30 @@ const App = () => {
   );
 };
 ```
+
+### Y axis and number formats
+
+`Chart.YAxis` shows the value labels of the y axis. The axis is not drawn unless
+the developer adds it inside the plot. The part and the formats in this section
+are experimental and may change in a later version.
+
+The developer can set how many labels the axis aims for. The axis may draw a
+slightly different number, so that the labels are round numbers. The width of
+the axis follows the longest label, so no label is cut off.
+
+The developer can also set number formats for the whole chart. These formats are
+experimental:
+
+- **Value format**: the numbers in the tooltip, the y axis labels, and the text
+  that a screen reader announces. For example, a currency sign and no decimals.
+- **Category format**: the labels on the x axis. The first and last label are
+  always drawn.
+- **Tooltip label format**: the label at the top of the tooltip, for example a
+  readable date. It also changes the text that a screen reader announces. It
+  does not change the x axis labels.
+
+Without a value format, numbers use the default number format of the user's
+locale.
 
 ## Guidelines
 
