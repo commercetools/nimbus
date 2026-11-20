@@ -594,3 +594,47 @@ describe("RadialChart - Several values", () => {
     expect(within(legend).getByText("Mobile")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section tooltip-and-legend
+ * @docs-title Tooltip and Legend Options Tests
+ * @docs-description Check that the chart renders with the legend, tooltip and custom content options, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 14
+ */
+describe("RadialChart - Tooltip and legend options", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+  } as const;
+
+  it("renders with legendPosition, tooltipIndicator, showTooltipLabel and renderTooltipContent", () => {
+    render(
+      <NimbusProvider>
+        <RadialChart
+          aria-label="Visitors by browser, with options"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          config={config}
+          legendPosition="top"
+          tooltipIndicator="dashed"
+          showTooltipLabel={false}
+          renderTooltipContent={({ items }) => (
+            <span>{items.length} values</span>
+          )}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, with options" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+  });
+});

@@ -112,6 +112,80 @@ const App = () => {
 };
 ```
 
+### Tooltip and legend options
+
+These props are experimental and may change in a later version.
+
+- `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
+  above or below the plot. It has an effect only when the legend is shown.
+- `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
+  `"none"`. The mark in front of each tooltip row. The series label always
+  stays. An `icon` in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` (default `true`): shows the label at the top of the
+  tooltip. With `false`, the label is hidden, but a screen reader still
+  announces it.
+- `renderTooltipContent` (`(props: ChartTooltipContentProps) => ReactElement`):
+  draws your own content in the tooltip box, instead of the label and the rows.
+  `props.label` is the label, or an empty string when there is none or it is
+  hidden. `props.items` has one entry for each series of the active data point,
+  with `key`, `label`, `color` and `value`. The custom content is hidden from
+  assistive technology, and a screen reader still hears the default text. Do
+  not put information in it that is not also in the data. Because it replaces
+  the rows, `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` (default `true`): shows the cursor (the highlight of the
+  active category) while the tooltip is active. Check the result in your chart.
+
+The first chart puts the legend on top, marks each row with a dashed line, and
+hides the tooltip label. The second chart draws its own tooltip, with the label
+and the value of each series.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  };
+  return (
+    <Stack direction="column" gap="400">
+      <RadarChart
+        aria-label="Skills by player, with options"
+        data={data}
+        xAxisKey="skill"
+        series={["alpha", "beta"]}
+        config={config}
+        legendPosition="top"
+        tooltipIndicator="dashed"
+        showTooltipLabel={false}
+      />
+      <RadarChart
+        aria-label="Skills by player, custom tooltip"
+        data={data}
+        xAxisKey="skill"
+        series={["alpha", "beta"]}
+        config={config}
+        renderTooltipContent={({ label, items }) => (
+          <Stack direction="column" gap="200">
+            <Text fontSize="sm">{label}</Text>
+            {items.map((item) => (
+              <Text key={item.key} fontSize="sm">
+                {item.label}: {item.value}
+              </Text>
+            ))}
+          </Stack>
+        )}
+      />
+    </Stack>
+  );
+};
+```
+
 ### Grid
 
 `showGrid` (default `true`) shows the polar grid, the rings and spokes behind

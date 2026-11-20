@@ -443,3 +443,47 @@ describe("LineChart - Labels", () => {
     expect(within(legend).getByText("Mobile")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section tooltip-and-legend
+ * @docs-title Tooltip and Legend Options Tests
+ * @docs-description Check that the chart renders with the legend, tooltip and custom content options, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 11
+ */
+describe("LineChart - Tooltip and legend options", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with legendPosition, tooltipIndicator, showTooltipLabel and renderTooltipContent", () => {
+    render(
+      <NimbusProvider>
+        <LineChart
+          aria-label="Visitors per month, with options"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          legendPosition="top"
+          tooltipIndicator="dashed"
+          showTooltipLabel={false}
+          renderTooltipContent={({ items }) => (
+            <span>{items.length} values</span>
+          )}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, with options" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+  });
+});

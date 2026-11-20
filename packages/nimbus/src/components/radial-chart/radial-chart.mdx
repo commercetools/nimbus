@@ -134,6 +134,28 @@ region.
 
 `valueFormatter` is experimental and may change in a later version.
 
+### Tooltip and legend options
+
+These options are experimental and may change in a later version. Every chart
+accepts them.
+
+- `legendPosition` puts the legend above the plot (`"top"`) or below it
+  (`"bottom"`, the default). It has an effect only when the legend is shown.
+- `tooltipIndicator` sets the mark in front of each row of the tooltip: a color
+  swatch (`"swatch"`, the default), a line, a dashed line, or no mark
+  (`"none"`). The label of each category always stays, so color is not the only
+  signal. An icon in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` shows the label at the top of the tooltip (default `true`).
+  The tooltips of a pie chart and a radial chart have no label, so this option
+  has no visible effect on them.
+- `renderTooltipContent` draws your own content in the tooltip box, instead of
+  the label and the rows. A screen reader still hears the default text. The
+  custom content is hidden from assistive technology, so do not put anything in
+  it that is not also in the data. Because it replaces the rows,
+  `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` shows the cursor (the highlight of the active category)
+  while the tooltip is active (default `true`). Check the result in your chart.
+
 ### States
 
 Set `isLoading` to show a placeholder while the data loads. An empty `data`
