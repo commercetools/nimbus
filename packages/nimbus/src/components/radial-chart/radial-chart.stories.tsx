@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@commercetools/nimbus";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
   DarkMode,
   findSvg,
@@ -621,5 +621,33 @@ export const Dark: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findAllByRole("listitem")).toHaveLength(3);
     await waitFor(() => expect(legendRed(canvasElement)).toBeGreaterThan(128));
+  },
+};
+
+/** A click on a ring reports its row, its index and its category */
+export const ClickOnRingReportsCategory: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-radial-bar-sector").length
+      ).toBeGreaterThan(1)
+    );
+    await userEvent.click(
+      canvasElement.querySelectorAll(
+        ".recharts-radial-bar-sector"
+      )[1] as Element
+    );
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    const point = spy.mock.calls[0][0] as {
+      index: number;
+      datum: (typeof data)[number];
+      seriesKey: string;
+    };
+    await expect(data[point.index]).toBe(point.datum);
+    await expect(point.seriesKey).toBe(point.datum.browser);
   },
 };

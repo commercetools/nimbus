@@ -8,6 +8,7 @@ import {
 import { ChartContainer } from "@/components/chart/chart-container";
 import {
   useChartContext,
+  useChartItemClick,
   useChartTooltipProps,
 } from "@/components/chart/chart.context";
 import {
@@ -42,6 +43,9 @@ const RadialChartPlot = ({
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
   const tooltipProps = useChartTooltipProps();
+  const handleClick = useChartItemClick((row) =>
+    String((row as Record<string, unknown>)[nameKey])
+  );
 
   // Rows whose category is not in `config` are not drawn
   const rings = data.flatMap((row) => {
@@ -97,6 +101,11 @@ const RadialChartPlot = ({
         dataKey={plottedValue}
         background={{ fill: "var(--nimbus-colors-neutral-4)" }}
         isAnimationActive={isAnimationActive}
+        onClick={
+          handleClick
+            ? (_entry, index) => handleClick({ payload: rings[index]?.row })
+            : undefined
+        }
       >
         {rings.map(({ item }, index) => (
           <Cell

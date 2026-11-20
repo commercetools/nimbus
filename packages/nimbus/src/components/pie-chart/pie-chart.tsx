@@ -2,6 +2,7 @@ import { Cell, Pie, PieChart as RechartsPieChart, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import {
   useChartContext,
+  useChartItemClick,
   useChartTooltipProps,
 } from "@/components/chart/chart.context";
 import {
@@ -43,6 +44,9 @@ const PieChartPlot = ({
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
   const tooltipProps = useChartTooltipProps();
+  const handleClick = useChartItemClick((row) =>
+    String((row as Record<string, unknown>)[nameKey])
+  );
 
   const clampedInnerRadius = Math.min(
     MAX_INNER_RADIUS,
@@ -72,6 +76,11 @@ const PieChartPlot = ({
         innerRadius={`${innerRadiusPercent}%`}
         outerRadius="80%"
         isAnimationActive={isAnimationActive}
+        onClick={
+          handleClick
+            ? (_entry, index) => handleClick({ payload: slices[index]?.row })
+            : undefined
+        }
       >
         {slices.map(({ item }, index) => (
           <Cell
