@@ -1,6 +1,7 @@
 import {
   PolarAngleAxis,
   PolarGrid,
+  PolarRadiusAxis,
   Radar,
   RadarChart as RechartsRadarChart,
   Tooltip,
@@ -12,34 +13,76 @@ import {
   useChartTooltipProps,
 } from "@/components/chart/chart.context";
 import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
+import { ChartDecorative } from "@/components/chart/components/chart-decorative";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import type { RadarChartProps } from "./radar-chart.types";
 
 /** Opacity of the polygon fill. The outline uses the full series color. */
 const RADAR_FILL_OPACITY = 0.3;
 
-type RadarChartPlotProps = Pick<RadarChartProps, "data" | "xAxisKey"> & {
+type RadarChartPlotProps = Pick<
+  RadarChartProps,
+  | "data"
+  | "xAxisKey"
+  | "showDots"
+  | "dotSize"
+  | "polygonFillOpacity"
+  | "gridShape"
+  | "showRadialLines"
+  | "gridFill"
+  | "gridRadii"
+  | "showRadiusAxis"
+  | "radiusAxisAngle"
+  | "renderCategoryLabel"
+> & {
   showGrid: boolean;
 };
+
+/** Opacity of the grid fill */
+const GRID_FILL_OPACITY = 0.2;
 
 /**
  * The Recharts chart. It reads the resolved series, the animation setting and
  * the accessible name from the surrounding `ChartContainer`.
  */
-const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
+const RadarChartPlot = ({
+  data,
+  xAxisKey,
+  showGrid,
+  showDots = false,
+  dotSize,
+  polygonFillOpacity = RADAR_FILL_OPACITY,
+  gridShape = "polygon",
+  showRadialLines = true,
+  gridFill = false,
+  gridRadii,
+  showRadiusAxis = false,
+  radiusAxisAngle = 60,
+  renderCategoryLabel,
+}: RadarChartPlotProps) => {
   const {
     series,
     isAnimationActive,
     showTooltip,
     labelProps,
     categoryFormatter,
+    valueFormatter,
   } = useChartContext();
   const tooltipProps = useChartTooltipProps();
   const handleClick = useChartClick();
 
   return (
     <RechartsRadarChart data={data} {...labelProps} onClick={handleClick}>
-      {showGrid && <PolarGrid />}
+      {showGrid && (
+        <PolarGrid
+          gridType={gridShape}
+          radialLines={showRadialLines}
+          polarRadius={gridRadii ? [...gridRadii] : undefined}
+          {...(gridFill && series[0]
+            ? { fill: series[0].color, fillOpacity: GRID_FILL_OPACITY }
+            : {})}
+        />
+      )}
       <PolarAngleAxis
         dataKey={xAxisKey}
         tickFormatter={
@@ -47,7 +90,44 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
             ? (value) => categoryFormatter(String(value))
             : undefined
         }
+        // A render function draws the label. The wrapper makes it decorative.
+        tick={
+          renderCategoryLabel
+            ? (((props: {
+                x: number;
+                y: number;
+                index: number;
+                textAnchor: "start" | "middle" | "end";
+                payload: { value: string };
+              }) => (
+                <ChartDecorative key={props.index}>
+                  {renderCategoryLabel({
+                    x: props.x,
+                    y: props.y,
+                    index: props.index,
+                    value: categoryFormatter
+                      ? categoryFormatter(String(props.payload.value))
+                      : String(props.payload.value),
+                    datum: data[props.index] ?? {},
+                    textAnchor: props.textAnchor,
+                  })}
+                </ChartDecorative>
+              )) as never)
+            : undefined
+        }
       />
+      {showRadiusAxis && (
+        <PolarRadiusAxis
+          angle={radiusAxisAngle}
+          axisLine={false}
+          tickLine={false}
+          tickFormatter={
+            valueFormatter
+              ? (value) => valueFormatter(Number(value))
+              : undefined
+          }
+        />
+      )}
       {showTooltip && <Tooltip content={<ChartTooltip />} {...tooltipProps} />}
       <ChartActivePointTracker />
       {series.map((item) => (
@@ -57,8 +137,16 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
           stroke={item.color}
           strokeWidth={2}
           fill={item.color}
-          fillOpacity={RADAR_FILL_OPACITY}
-          dot={false}
+          fillOpacity={Math.min(1, Math.max(0, polygonFillOpacity))}
+          dot={
+            showDots
+              ? {
+                  fill: item.color,
+                  fillOpacity: 1,
+                  ...(dotSize === undefined ? {} : { r: dotSize }),
+                }
+              : false
+          }
           isAnimationActive={isAnimationActive}
         />
       ))}
@@ -98,7 +186,22 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const RadarChart = (props: RadarChartProps) => {
-  const { xAxisKey, series, showGrid = true, ...rest } = props;
+  const {
+    xAxisKey,
+    series,
+    showGrid = true,
+    showDots,
+    dotSize,
+    polygonFillOpacity,
+    gridShape,
+    showRadialLines,
+    gridFill,
+    gridRadii,
+    showRadiusAxis,
+    radiusAxisAngle,
+    renderCategoryLabel,
+    ...rest
+  } = props;
 
   return (
     <ChartContainer {...rest} seriesKeys={series}>
@@ -106,6 +209,16 @@ export const RadarChart = (props: RadarChartProps) => {
         data={rest.data}
         xAxisKey={xAxisKey}
         showGrid={showGrid}
+        showDots={showDots}
+        dotSize={dotSize}
+        polygonFillOpacity={polygonFillOpacity}
+        gridShape={gridShape}
+        showRadialLines={showRadialLines}
+        gridFill={gridFill}
+        gridRadii={gridRadii}
+        showRadiusAxis={showRadiusAxis}
+        radiusAxisAngle={radiusAxisAngle}
+        renderCategoryLabel={renderCategoryLabel}
       />
     </ChartContainer>
   );

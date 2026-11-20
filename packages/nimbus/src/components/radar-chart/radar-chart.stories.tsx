@@ -401,3 +401,248 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+// ============================================================
+// Grid, dots, fill, radius axis and custom labels
+// ============================================================
+
+const radarDots = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<SVGCircleElement>(".recharts-radar-dot"));
+const gridRings = (root: HTMLElement) =>
+  Array.from(
+    root.querySelectorAll(
+      ".recharts-polar-grid-concentric-polygon, .recharts-polar-grid-concentric-circle"
+    )
+  );
+
+/** Without the new props: polygon grid, spokes, no dots, 0.3 fill, no radius axis */
+export const OptionDefaults: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-grid-concentric-polygon")
+        .length
+    ).toBeGreaterThan(0);
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-grid-angle line").length
+    ).toBeGreaterThan(0);
+    await expect(radarDots(canvasElement)).toHaveLength(0);
+    await expect(polygons(canvasElement)[0].getAttribute("fill-opacity")).toBe(
+      "0.3"
+    );
+    await expect(
+      canvasElement.querySelector(".recharts-polar-radius-axis")
+    ).toBeNull();
+  },
+};
+
+/** `showDots` and `dotSize` draw a dot at each corner */
+export const Dots: Story = {
+  render: () => <SampleChart showDots dotSize={5} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(radarDots(canvasElement)).toHaveLength(12));
+    await expect(radarDots(canvasElement)[0].getAttribute("r")).toBe("5");
+  },
+};
+
+/** `polygonFillOpacity` sets the fill, and 0 leaves an outline */
+export const PolygonFillOpacity: Story = {
+  render: () => <SampleChart polygonFillOpacity={0} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    await expect(polygons(canvasElement)[0].getAttribute("fill-opacity")).toBe(
+      "0"
+    );
+  },
+};
+
+/** A fill opacity outside 0 to 1 is set to the nearest limit */
+export const PolygonFillOpacityIsClamped: Story = {
+  render: () => <SampleChart polygonFillOpacity={4} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    await expect(polygons(canvasElement)[0].getAttribute("fill-opacity")).toBe(
+      "1"
+    );
+  },
+};
+
+/** `gridShape="circle"` draws circle rings instead of polygons */
+export const CircleGrid: Story = {
+  render: () => <SampleChart gridShape="circle" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-polar-grid-concentric-circle")
+          .length
+      ).toBeGreaterThan(0)
+    );
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-grid-concentric-polygon")
+    ).toHaveLength(0);
+  },
+};
+
+/** `showRadialLines={false}` removes the spokes of the grid */
+export const NoRadialLines: Story = {
+  render: () => <SampleChart showRadialLines={false} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-grid-angle line")
+    ).toHaveLength(0);
+    await expect(gridRings(canvasElement).length).toBeGreaterThan(0);
+  },
+};
+
+/** `gridFill` fills the grid with the color of the first series */
+export const GridFill: Story = {
+  render: () => <SampleChart gridFill />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    const ring = gridRings(canvasElement)[0];
+    await expect(ring.getAttribute("fill")).toBe(
+      "var(--nimbus-colors-ctviolet-9)"
+    );
+    await expect(ring.getAttribute("fill-opacity")).toBe("0.2");
+  },
+};
+
+/** Without `gridFill` the grid is not filled */
+export const NoGridFillByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(polygons(canvasElement)).toHaveLength(2));
+    await expect(gridRings(canvasElement)[0].getAttribute("fill")).toBe("none");
+  },
+};
+
+/** `gridRadii` draws rings at the given pixel radii */
+export const GridRadii: Story = {
+  render: () => <SampleChart gridRadii={[40, 90]} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(gridRings(canvasElement)).toHaveLength(2));
+  },
+};
+
+/** `showRadiusAxis` draws value labels along a spoke, formatted */
+export const RadiusAxis: Story = {
+  render: () => (
+    <SampleChart showRadiusAxis valueFormatter={(value) => `${value} pts`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-polar-radius-axis-tick-value")
+          .length
+      ).toBeGreaterThan(0)
+    );
+    for (const label of Array.from(
+      canvasElement.querySelectorAll(".recharts-polar-radius-axis-tick-value")
+    ))
+      await expect(label.textContent).toMatch(/ pts$/);
+  },
+};
+
+/** `radiusAxisAngle` moves the radius axis */
+export const RadiusAxisAngle: Story = {
+  render: () => (
+    <>
+      <SampleChart aria-label="Default angle" showRadiusAxis />
+      <SampleChart
+        aria-label="Other angle"
+        showRadiusAxis
+        radiusAxisAngle={0}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-polar-radius-axis").length
+      ).toBe(2)
+    );
+    const [first, second] = Array.from(
+      canvasElement.querySelectorAll(".recharts-polar-radius-axis")
+    ).map((axis) => axis.getBoundingClientRect());
+    // At 0 degrees the axis runs flat to the right; at 60 it also rises
+    await expect(second.height).toBeLessThan(first.height);
+  },
+};
+
+/** `renderCategoryLabel` draws your label, wrapped as decorative */
+export const CustomCategoryLabel: Story = {
+  render: () => {
+    const calls: Record<string, unknown>[] = [];
+    (window as unknown as { __labelCalls: unknown[] }).__labelCalls = calls;
+    return (
+      <SampleChart
+        renderCategoryLabel={(point) => {
+          calls.push(point);
+          return (
+            <text
+              data-testid="custom-label"
+              x={point.x}
+              y={point.y}
+              textAnchor={point.textAnchor}
+            >
+              {point.value.toUpperCase()}
+            </text>
+          );
+        }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll("[data-testid='custom-label']")
+      ).toHaveLength(6)
+    );
+    const label = canvasElement.querySelector("[data-testid='custom-label']")!;
+    await expect(label.textContent).toBe("SPEED");
+    const group = label.parentElement!;
+    await expect(group.getAttribute("aria-hidden")).toBe("true");
+    await expect(group.getAttribute("pointer-events")).toBe("none");
+    // The default labels are gone
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-angle-axis-tick-value")
+    ).toHaveLength(0);
+    const calls = (
+      window as unknown as { __labelCalls: Record<string, unknown>[] }
+    ).__labelCalls;
+    const last = calls[calls.length - 1];
+    await expect(Object.keys(last).sort()).toEqual(
+      ["datum", "index", "textAnchor", "value", "x", "y"].sort()
+    );
+  },
+};
+
+/** The new props leave the tooltip and the live region as they are */
+export const ShapeOptionsKeepTooltip: Story = {
+  render: () => (
+    <SampleChart showDots gridShape="circle" showRadiusAxis gridFill />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Speed")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Speed, Alpha 120, Beta 80"
+    );
+  },
+};
