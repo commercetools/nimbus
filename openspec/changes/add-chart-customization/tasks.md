@@ -183,7 +183,25 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 5. Final checks (once per phase that ships)
 
-- [ ] A4.1 Run the `nimbus-reviewer` on the changed files and fix findings
+- [x] A4.1 Run the `nimbus-reviewer` on the changed files and fix findings
+      Done 2026-11-20 (one review, Sonnet). 13 findings, each checked against the code:
+      - Fixed after a failing story: 1 (Enter after Escape needed two presses), 5 (a
+        held Space clicked on every key repeat), 7 (Escape did nothing when the focus
+        was outside the chart; it is now handled on the document, WCAG 1.4.13), 2
+        (`tooltipLabelFormatter` was accepted on Pie and Radial where it cannot work;
+        now only Bar, Line, Area, Radar and `Chart.Root`), 4 (changeset text), 9 (ref
+        written during render, stale `datum` when `data` changed), 11 (`seriesKey`
+        JSDoc), 13 (leaked story listeners).
+      - Not reproduced: 3 (callbacks with `showTooltip={false}` work; story
+        `CallbacksWorkWithoutTooltip` added as a test).
+      - Accepted, no change: 12 (`highlightedIndex` also on `Chart.Bar`; needed so
+        `BarChart` can pass it down and useful for composed charts), 10 (rows that
+        share one object reference get the first index; unlikely), 6 (the docs already
+        say a click must not be the only way to an action).
+      - Open, not verified: 8 (Escape is not stopped, so inside a dialog the same key
+        may also close the dialog; I did not test how the Nimbus dialog reacts) and
+        the pie `HighlightedIndex` story compares radii while Recharts may still animate
+        (animation is off in the stories; no flake seen in repeated runs)
 - [x] A4.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
       Result (2026-11-20): `pnpm test` 311 files, 3956 tests, all passed (against the
