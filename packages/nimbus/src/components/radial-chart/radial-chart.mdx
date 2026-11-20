@@ -167,6 +167,37 @@ not a share of a total: the ring with the largest value is a full circle, and
 every other ring is drawn relative to it. A light gray track behind each ring
 shows the full circle. Read the exact values in the tooltip.
 
+### Progress ring
+
+Set `maxValue` when the full circle should mean a fixed number, for example 100
+for a progress ring. With `maxValue={100}`, a value of 25 draws a quarter of the
+circle.
+
+A value above `maxValue` is drawn as a full circle. The other rings keep the
+scale of `maxValue`. The tooltip and the screen reader still show the real
+value, for example 150, not the maximum.
+
+Without `maxValue`, the largest value is the full circle.
+
+`maxValue` is experimental and may change in a later version.
+
+```jsx live
+const App = () => {
+  const data = [{ step: "uploaded", progress: 25 }];
+  return (
+    <RadialChart
+      aria-label="Upload progress"
+      data={data}
+      nameKey="step"
+      valueKey="progress"
+      maxValue={100}
+      showLegend
+      config={{ uploaded: { label: "Uploaded", palette: "teal" } }}
+    />
+  );
+};
+```
+
 ## Colors
 
 Each category has a color. Choose it with the name of a palette in `config`, for

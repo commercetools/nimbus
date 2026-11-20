@@ -185,3 +185,40 @@ describe("RadialChart - Config", () => {
     expect(within(legend).queryByText("Firefox")).not.toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section progress-ring
+ * @docs-title Progress Ring Tests
+ * @docs-description Check that the legend and the accessible name stay the same when maxValue is set. The arc needs a browser, because JSDOM has no layout
+ * @docs-order 5
+ */
+describe("RadialChart - Progress ring", () => {
+  const data = [{ step: "uploaded", progress: 25 }];
+
+  const config = {
+    uploaded: { label: "Uploaded", palette: "teal" },
+  } as const;
+
+  it("keeps the legend and the accessible name when maxValue is set", () => {
+    render(
+      <NimbusProvider>
+        <RadialChart
+          aria-label="Upload progress"
+          data={data}
+          nameKey="step"
+          valueKey="progress"
+          maxValue={100}
+          showLegend
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(legend).getByText("Uploaded")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Upload progress" })
+    ).toBeInTheDocument();
+  });
+});
