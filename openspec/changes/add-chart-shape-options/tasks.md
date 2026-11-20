@@ -105,8 +105,9 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
       what changes in `Chart.XAxis`, `Chart.Grid`, margin; cursor is a line.
       Done 2026-11-20: see "Spike results". Use `BarChart` (band cursor); the
       arrow keys need a remap (B1.2)
-- [ ] B0.4 Spike stacked radial: `PolarAngleAxis domain [0, total]`, one `stackId`,
-      half circle, config keys from value keys
+- [x] B0.4 Spike stacked radial: `PolarAngleAxis domain [0, total]`, one `stackId`,
+      half circle, config keys from value keys. Done 2026-11-20: see "Spike
+      results". Works; the tooltip label needs the category name (B2.2)
 - [ ] B0.5 Spike `colorByCategory`: config keys, legend entries, tooltip rows
 - [x] B0.6 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see
       the `design.md` section "Decisions made after the reviewer round")

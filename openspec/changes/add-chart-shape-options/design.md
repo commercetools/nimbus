@@ -483,6 +483,34 @@ deleted after the run.
 - Not tested here: the highlight shape, `barRadius`, labels and
   `colorByCategory` in horizontal layout. B1.2 tests them.
 
+### B0.4 Stacked radial (2026-11-20)
+
+Test: a throwaway story with `RadialBarChart` (`startAngle={180}`,
+`endAngle={0}`), two rows, two `RadialBar` with one `stackId` and the data keys
+`desktop` and `mobile`, an explicit `PolarAngleAxis type="number"
+domain={[0, 1830]}` (the largest row total), `config` keys from the value keys,
+inside `ChartContainer` with `ChartTooltip`. Hover and keyboard in Chromium. The
+story was deleted after the run.
+
+| Check | Result |
+| --- | --- |
+| Drawing | 4 sectors (2 rows x 2 keys). In the largest row the second segment starts where the first ends and ends at the right end of the half circle, so the stack fills the arc exactly when the total equals the domain end |
+| Legend | 2 items, one per value key (`Desktop`, `Mobile`) |
+| Tooltip | one tooltip per row with one line per value key (`Desktop 1,260`, `Mobile 570`), by hover on any segment of the row. **The label is the row index** (`0`, `1`), not the category name |
+| Keyboard | 2 stops (one per row), then stays on the last one; no empty stops |
+| Live region | `1, Desktop 500, Mobile 300`: the same label problem |
+
+**Decisions for the tasks:**
+
+- The domain is `[0, largest row total]`, computed by Nimbus. Colors come from the
+  value keys in `config`; a row (category) has no color of its own in this mode.
+- `ChartTooltip` needs the row's category name as the label in this mode, read
+  from the data row with `nameKey`. Today `nameKey` leaves the label out and takes
+  the category from the row (single value mode). B2.2 adds a way to show the
+  category name as the label while the lines come from the value keys.
+- The `startAngle` and `endAngle` of the test are Recharts angles. Nimbus
+  converts its own angles as in the prop table.
+
 ## Risks / Trade-offs
 
 - [Concentric pies: tooltip shows one row] -> `data` on `PieChart` keeps the keyboard at N stops (B0.2); one row per ring is built from the data row (B2.1).
