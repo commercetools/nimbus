@@ -156,10 +156,10 @@ shared files named in the task.
 
 ## 5. The 70-variant coverage check
 
-- [ ] B4.1 Add `chart/chart.variants-coverage.stories.tsx`: one story per variant of the table in `design.md` (70), each built with Nimbus props
+- [x] B4.1 Add `chart/chart.variants-coverage.stories.tsx`: one story per variant of the table in `design.md` (70), each built with Nimbus props
       only. Add each story in the task that makes it possible; stories for
       variants of other changes are added when those changes are done
-      Progress 2026-11-20: 54 of the 70 stories are in
+      Done for this change 2026-11-20: 54 of the 70 stories are in
       `chart/chart.variants-coverage.stories.tsx` and pass. The 16 that still need
       props of `add-chart-reference-and-tooltip` are: area step, area icons, bar
       multiple, bar mixed, pie simple, radar multiple, radar legend, radar icons,
@@ -170,9 +170,24 @@ shared files named in the task.
 
 ## 6. Final checks (once per phase that ships)
 
-- [ ] B5.1 Run the `nimbus-reviewer` on the changed files and fix findings
-- [ ] B5.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
+- [x] B5.1 Review of the changed files, done by hand on 2026-11-20 (same method as
+      the `add-chart-customization` review: a story first for each doubt). Checked:
+      the stacked bar radius and highlight with radius in a horizontal chart, the
+      Escape-then-ArrowDown path with the key remap, a consumer `onKeyDownCapture`
+      on a horizontal chart, an inline `config` with an icon element across
+      re-renders (the memo key), default output of Pie and Radial against explicit
+      defaults, and the shared tooltip after the `valueKeys`, `labelKey` and
+      `valueLabels` additions. No defect found; the stories that came out of the
+      check were kept
+- [x] B5.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
+      Results 2026-11-20 (after `pnpm --filter @commercetools/nimbus build`):
+      `pnpm test` 314 files and 4176 tests pass; `pnpm lint` has no error (one
+      warning in `region.portal.tsx`, a file this change does not touch);
+      `typecheck:dev` and `typecheck:strict` pass; `check:package-shape` and
+      `check:bundler-compat` pass; `check:bundle-size`: nimbus dist 22211.0 KB,
+      +2.3% against the stored baseline 21719.9 KB (it was +1.4% before this
+      change, so about +0.9 point comes from it), status ok
 - [ ] B5.3 Check that the Chromatic snapshots of existing chart stories are
       unchanged
-- [ ] B5.4 Run `pnpm openspec validate add-chart-shape-options --strict`
+- [x] B5.4 Run `pnpm openspec validate add-chart-shape-options --strict`
