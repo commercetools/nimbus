@@ -29,4 +29,11 @@ export type BarChartProps = ChartBaseProps & {
    * @default false
    */
   stacked?: boolean;
+  /**
+   * Shows an axis with value labels on the left. The labels use the value
+   * formatting of the chart.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showYAxis?: boolean;
 };

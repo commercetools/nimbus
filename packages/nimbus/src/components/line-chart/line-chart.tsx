@@ -6,6 +6,7 @@ import {
   ChartLine,
   ChartTooltipPart,
   ChartXAxis,
+  ChartYAxis,
 } from "@/components/chart/components";
 import {
   LINE_DASH_PATTERNS,
@@ -15,13 +16,19 @@ import type { LineChartProps } from "./line-chart.types";
 
 type LineChartPlotProps = Pick<LineChartProps, "data" | "xAxisKey"> & {
   showGrid: boolean;
+  showYAxis: boolean;
 };
 
 /**
  * The Recharts chart. It reads the resolved series, the animation setting and
  * the accessible name from the surrounding `ChartContainer`.
  */
-const LineChartPlot = ({ data, xAxisKey, showGrid }: LineChartPlotProps) => {
+const LineChartPlot = ({
+  data,
+  xAxisKey,
+  showGrid,
+  showYAxis,
+}: LineChartPlotProps) => {
   const { series, labelProps } = useChartContext();
 
   // The margin gives the first and last x axis label room at the chart edge.
@@ -36,6 +43,7 @@ const LineChartPlot = ({ data, xAxisKey, showGrid }: LineChartPlotProps) => {
     >
       {showGrid && <ChartGrid />}
       <ChartXAxis dataKey={xAxisKey} />
+      {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
       {series.map((item, index) => (
         <ChartLine
@@ -83,11 +91,22 @@ const LineChartPlot = ({ data, xAxisKey, showGrid }: LineChartPlotProps) => {
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const LineChart = (props: LineChartProps) => {
-  const { xAxisKey, series, showGrid = true, ...rest } = props;
+  const {
+    xAxisKey,
+    series,
+    showGrid = true,
+    showYAxis = false,
+    ...rest
+  } = props;
 
   return (
     <ChartContainer {...rest} seriesKeys={series}>
-      <LineChartPlot data={rest.data} xAxisKey={xAxisKey} showGrid={showGrid} />
+      <LineChartPlot
+        data={rest.data}
+        xAxisKey={xAxisKey}
+        showGrid={showGrid}
+        showYAxis={showYAxis}
+      />
     </ChartContainer>
   );
 };

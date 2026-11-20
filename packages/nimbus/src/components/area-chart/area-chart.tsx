@@ -6,6 +6,7 @@ import {
   ChartGrid,
   ChartTooltipPart,
   ChartXAxis,
+  ChartYAxis,
 } from "@/components/chart/components";
 import type { AreaChartProps } from "./area-chart.types";
 
@@ -14,6 +15,7 @@ type AreaChartPlotProps = Pick<
   "data" | "xAxisKey" | "stacked"
 > & {
   showGrid: boolean;
+  showYAxis: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ const AreaChartPlot = ({
   xAxisKey,
   stacked,
   showGrid,
+  showYAxis,
 }: AreaChartPlotProps) => {
   const { series, labelProps } = useChartContext();
 
@@ -40,6 +43,7 @@ const AreaChartPlot = ({
     >
       {showGrid && <ChartGrid />}
       <ChartXAxis dataKey={xAxisKey} />
+      {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
       {series.map((item) => (
         <ChartArea key={item.key} dataKey={item.key} stacked={stacked} />
@@ -80,7 +84,14 @@ const AreaChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const AreaChart = (props: AreaChartProps) => {
-  const { xAxisKey, series, showGrid = true, stacked = false, ...rest } = props;
+  const {
+    xAxisKey,
+    series,
+    showGrid = true,
+    showYAxis = false,
+    stacked = false,
+    ...rest
+  } = props;
 
   return (
     <ChartContainer {...rest} seriesKeys={series}>
@@ -89,6 +100,7 @@ export const AreaChart = (props: AreaChartProps) => {
         xAxisKey={xAxisKey}
         stacked={stacked}
         showGrid={showGrid}
+        showYAxis={showYAxis}
       />
     </ChartContainer>
   );

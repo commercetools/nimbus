@@ -6,6 +6,7 @@ import {
   ChartGrid,
   ChartTooltipPart,
   ChartXAxis,
+  ChartYAxis,
 } from "@/components/chart/components";
 import type { BarChartProps } from "./bar-chart.types";
 
@@ -14,6 +15,7 @@ type BarChartPlotProps = Pick<
   "data" | "xAxisKey" | "stacked"
 > & {
   showGrid: boolean;
+  showYAxis: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ const BarChartPlot = ({
   xAxisKey,
   stacked,
   showGrid,
+  showYAxis,
 }: BarChartPlotProps) => {
   const { series, labelProps } = useChartContext();
 
@@ -32,6 +35,7 @@ const BarChartPlot = ({
     <RechartsBarChart data={data} {...labelProps}>
       {showGrid && <ChartGrid />}
       <ChartXAxis dataKey={xAxisKey} />
+      {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
       {series.map((item) => (
         <ChartBar key={item.key} dataKey={item.key} stacked={stacked} />
@@ -71,7 +75,14 @@ const BarChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const BarChart = (props: BarChartProps) => {
-  const { xAxisKey, series, showGrid = true, stacked = false, ...rest } = props;
+  const {
+    xAxisKey,
+    series,
+    showGrid = true,
+    showYAxis = false,
+    stacked = false,
+    ...rest
+  } = props;
 
   return (
     <ChartContainer {...rest} seriesKeys={series}>
@@ -80,6 +91,7 @@ export const BarChart = (props: BarChartProps) => {
         xAxisKey={xAxisKey}
         stacked={stacked}
         showGrid={showGrid}
+        showYAxis={showYAxis}
       />
     </ChartContainer>
   );

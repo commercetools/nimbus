@@ -8,6 +8,8 @@ import {
   tooltipText,
   xAxisLabels,
   liveRegion,
+  yAxisLabels,
+  xAxisFill,
 } from "../chart/chart.test-utils";
 import { BarChart } from "./bar-chart";
 import type { BarChartProps } from "./bar-chart.types";
@@ -450,5 +452,30 @@ export const ManyXLabels: Story = {
     for (let i = 1; i < labels.length; i++) {
       await expect(labels[i].left).toBeGreaterThanOrEqual(labels[i - 1].right);
     }
+  },
+};
+
+/** The Y axis is off by default: no Y axis is drawn */
+export const YAxisOffByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(canvasElement.querySelector(".recharts-yAxis")).toBeNull();
+  },
+};
+
+/** `showYAxis` draws value labels in the tick text color, none cut off at the left edge */
+export const WithYAxis: Story = {
+  render: () => <SampleChart showYAxis />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(yAxisLabels(canvasElement).texts.length).toBeGreaterThan(1)
+    );
+    const { svgLeft, lefts, fills } = yAxisLabels(canvasElement);
+    for (const left of lefts)
+      await expect(left).toBeGreaterThanOrEqual(svgLeft);
+    // Same token as the X axis labels (fg.subtle, 4.5:1 in both modes)
+    for (const fill of fills) await expect(fill).toBe(xAxisFill(canvasElement));
   },
 };
