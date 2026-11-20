@@ -72,15 +72,36 @@ export const useChartTooltipProps = () => {
 /**
  * Click handler for one drawn item (a bar, a slice or a ring) of a chart.
  * It reports the row of the item as a `ChartDataPoint`.
- * @param seriesKey The series (or category) that the item belongs to
+ * @param seriesKey The series (or category) that the item belongs to, or a
+ * function that reads it from the row
  * @returns The handler, or `undefined` when the chart has no `onDataPointClick`
  */
-export const useChartItemClick = (seriesKey?: string) => {
+export const useChartItemClick = (
+  seriesKey?: string | ((row: object) => string)
+) => {
   const { data, onDataPointClick } = useChartContext();
   if (!onDataPointClick) return undefined;
   return (entry: { payload?: unknown }) => {
     const index = data.indexOf(entry.payload as object);
     if (index === -1) return;
-    onDataPointClick({ index, datum: data[index], seriesKey });
+    const datum = data[index];
+    onDataPointClick({
+      index,
+      datum,
+      seriesKey: typeof seriesKey === "function" ? seriesKey(datum) : seriesKey,
+    });
+  };
+};
+
+/**
+ * Click handler for charts without clickable items (line, area and radar):
+ * it reports the active data point.
+ * @returns The handler, or `undefined` when the chart has no `onDataPointClick`
+ */
+export const useChartClick = () => {
+  const { onDataPointClick, activePointRef } = useChartContext();
+  if (!onDataPointClick) return undefined;
+  return () => {
+    if (activePointRef.current) onDataPointClick(activePointRef.current);
   };
 };
