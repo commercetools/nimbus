@@ -140,8 +140,12 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       `chart/chart-container.tsx`, `chart/components/chart-tooltip.tsx` (one
       function builds the visible text and the live region text, lines 66-73),
       and the X axis and angle axis parts. Sequential, same files
-- [ ] A2.7 Docs and docs specs (a currency example; a date example for
+- [x] A2.7 Docs and docs specs (a currency example; a date example for
       `tooltipLabelFormatter`), changeset, checks
+      Result (2026-11-20): all chart folders pass (23 files, 248 tests), lint and
+      `typecheck:dev` clean. Bundle size nimbus dist 21983.8 KB (+15.7 KB against
+      the end of Phase 1: 21968.1 KB; +1.2% against the stored baseline). The docs
+      specs do not check drawn Y labels (JSDOM has no layout); the stories do
 
 ## 4. Phase 3: events, highlight and default active point
 
