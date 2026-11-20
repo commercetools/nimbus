@@ -478,3 +478,183 @@ export const YAxisPart: Story = {
     await waitFor(() => expect(yTicks(many)).toBeGreaterThan(yTicks(few)));
   },
 };
+// ============================================================
+// Options of the series parts
+// ============================================================
+
+const partData = [
+  { month: "Jan", orders: 186, trend: 150 },
+  { month: "Feb", orders: 305, trend: 220 },
+  { month: "Mar", orders: 237, trend: 260 },
+];
+
+/** `Chart.Bar` takes the size, corner and label options */
+export const BarPartOptions: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders with bar options"
+        data={partData}
+        config={config}
+        series={["orders"]}
+        valueFormatter={(value) => `$${value}`}
+        isAnimationActive={false}
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.Tooltip />
+          <Chart.Bar
+            dataKey="orders"
+            barSize={20}
+            barRadius={6}
+            showValueLabels
+            showCategoryLabels
+            categoryKey="month"
+          />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(bars(canvasElement)).toHaveLength(3));
+    const path = bars(canvasElement)[0].querySelector("path")!;
+    await expect(Math.round(path.getBoundingClientRect().width)).toBe(20);
+    await expect((path.getAttribute("d") ?? "").match(/A/g)?.length).toBe(4);
+    const labels = Array.from(
+      canvasElement.querySelectorAll(".recharts-label-list text")
+    ).map((text) => text.textContent);
+    await expect(labels).toContain("$186");
+    await expect(labels).toContain("Jan");
+  },
+};
+
+/** `Chart.Bar` colors bars by category and by sign */
+export const BarPartColors: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Result per month"
+        data={[
+          { month: "Jan", result: 186 },
+          { month: "Feb", result: -80 },
+          { month: "Mar", result: 237 },
+        ]}
+        config={{
+          Jan: { label: "January", palette: "ctviolet" },
+          Feb: { label: "February", palette: "orange" },
+          Mar: { label: "March", palette: "teal" },
+        }}
+        series={["Jan", "Feb", "Mar"]}
+        isAnimationActive={false}
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.Bar
+            dataKey="result"
+            categoryKey="month"
+            colorByCategory
+            negativePalette="red"
+          />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(bars(canvasElement)).toHaveLength(3));
+    const fills = Array.from(bars(canvasElement)).map((bar) =>
+      bar.querySelector("path")!.getAttribute("fill")
+    );
+    await expect(fills).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-red-9)",
+      "var(--nimbus-colors-teal-9)",
+    ]);
+    // The legend lists the categories
+    await expect(canvasElement.querySelectorAll("li")).toHaveLength(3);
+  },
+};
+
+/** `Chart.Line` takes the curve, dot and missing value options */
+export const LinePartOptions: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Trend with line options"
+        data={[
+          { month: "Jan", trend: 150 },
+          { month: "Feb", trend: null },
+          { month: "Mar", trend: 260 },
+        ]}
+        config={config}
+        series={["trend"]}
+        isAnimationActive={false}
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.Line
+            dataKey="trend"
+            curve="linear"
+            showDots
+            dotSize={6}
+            connectNulls
+          />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(lines(canvasElement)).toHaveLength(1));
+    const d = lines(canvasElement)[0].getAttribute("d") ?? "";
+    await expect(d).not.toContain("C");
+    // connectNulls joins the line across the missing value
+    await expect((d.match(/M/g) ?? []).length).toBe(1);
+    const dots = canvasElement.querySelectorAll(".recharts-line-dot");
+    await expect(dots).toHaveLength(2);
+    await expect(dots[0].getAttribute("r")).toBe("6");
+  },
+};
+
+/** `Chart.Area` takes the fill option, and `Chart.Plot` the stack mode */
+export const AreaPartPercentStack: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Shares per month"
+        data={partData}
+        config={config}
+        series={["orders", "trend"]}
+        isAnimationActive={false}
+      >
+        <Chart.Plot stackMode="percent">
+          <Chart.XAxis dataKey="month" />
+          <Chart.YAxis />
+          <Chart.Tooltip />
+          <Chart.Area dataKey="orders" stacked areaFill="solid" />
+          <Chart.Area dataKey="trend" stacked areaFill="solid" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll("path.recharts-area-area")
+      ).toHaveLength(2)
+    );
+    const area = canvasElement.querySelector("path.recharts-area-area")!;
+    await expect(area.getAttribute("fill-opacity")).toBe("0.4");
+    // The Y axis shows percents, and the tooltip shows the real values
+    const labels = Array.from(
+      canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")
+    ).map((text) => text.textContent);
+    await expect(labels).toContain("100%");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Orders186")
+    );
+  },
+};
