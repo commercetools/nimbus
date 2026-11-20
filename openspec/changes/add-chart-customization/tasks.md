@@ -83,11 +83,11 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       is the chart name announced twice (group with `aria-label` plus the Recharts
       `role="application"`)? Write the result into `design.md`; "not tested" is
       an allowed result
-- [ ] A0.4 Spike Space handler: can a Nimbus child component read the active data
+- [x] A0.4 Spike Space handler: can a Nimbus child component read the active data
       point index with the read-only Recharts hooks (`useActiveTooltipDataPoints`,
       `useIsTooltipActive`, `recharts/es6/index.js:70`) and handle `keydown` for
       Space on the chart root? Write the result into `design.md`
-- [ ] A0.5 Spike Escape: can the tooltip be hidden from Nimbus code (for example
+- [x] A0.5 Spike Escape: can the tooltip be hidden from Nimbus code (for example
       with the `active` prop)? Write the result. If not feasible, record that
       Escape is not shipped
 - [x] A0.6 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see

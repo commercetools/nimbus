@@ -419,3 +419,27 @@ Rejected: it makes the whole Recharts API the Nimbus API (archived
 
 No migration. Every addition is optional. Roll back a phase by reverting its pull
 request.
+
+## Spike results (apply run, 2026-11-20)
+
+Both spikes used a throwaway story with Recharts 3.10.1 `BarChart`, `accessibilityLayer`, one `Tooltip`, and a
+wrapper `div role="group"` with `onKeyDown`. The story was run with `pnpm test:dev` and removed afterwards.
+
+**A0.4, Space handler: feasible.**
+
+- `useIsTooltipActive()`, `useActiveTooltipLabel()` and `useActiveTooltipDataPoints()`, called in a child of the
+  chart, report the active point. After Tab: `active: true`, label `"Jan"`, points `[{ month: "Jan", a: 10 }]`.
+  After ArrowRight: label `"Feb"`. At the start, before any interaction: `active: false`.
+- The wrapper `onKeyDown` receives `" "` (Space) and the arrow keys. So the root can handle Space.
+- The data point is an object from `data`, so its index is `data.indexOf(point)`.
+
+**A0.5, Escape: feasible.**
+
+- `<Tooltip active={hidden ? false : undefined} />`, with `hidden` set to true by Escape in the wrapper
+  `onKeyDown`, hides the tooltip. ArrowLeft or ArrowRight (set `hidden` back to false) shows it again.
+- Enter still toggles the tooltip as before (it hid it in the same run).
+- The hooks keep reporting the old point after Escape (`active: true`, label `"Feb"`): they show the Recharts
+  state, not the visibility. So `onActiveDataPointChange(undefined)` on Escape must be sent by Nimbus code, and
+  the hidden state must be part of the "active point" that Nimbus reports.
+- Not checked: pointer hover while `hidden` is true. The pointer must also reset `hidden`; add this to the story.
+
