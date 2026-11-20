@@ -1,3 +1,4 @@
+import type { ChartPalette } from "@/components/chart/chart.palettes";
 import type {
   ChartBaseProps,
   ChartCategoryFormatterProps,
@@ -88,4 +89,21 @@ export type BarChartProps = ChartBaseProps &
      * @experimental This prop is experimental and may change or be removed in future versions.
      */
     showCategoryLabels?: boolean;
+    /**
+     * Colors each bar with the `config` color of its category, the value of
+     * `xAxisKey`, instead of one color for the series. Each category needs an
+     * entry in `config`, and the legend lists the categories. Use it with one
+     * series: with more than one, the option is ignored and a warning is logged
+     * in development.
+     * @default false
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    colorByCategory?: boolean;
+    /**
+     * Color of the bars whose value is below 0. The bar position below the zero
+     * line shows the sign too, so color is not the only signal. The legend does
+     * not list this color. It wins over `colorByCategory` for negative values.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    negativePalette?: ChartPalette;
   };

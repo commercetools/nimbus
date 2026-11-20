@@ -1,11 +1,17 @@
 import {
   BarChart as RechartsBarChart,
   CartesianGrid,
+  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
-import { useChartContext } from "@/components/chart/chart.context";
+import {
+  useChartContext,
+  useChartTooltipProps,
+} from "@/components/chart/chart.context";
+import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
+import { getCategories } from "@/components/chart/utils/chart-categories";
 import { remapVerticalArrowKeys } from "@/components/chart/utils/chart-keys";
 import {
   ChartActivePointTracker,
@@ -29,7 +35,11 @@ type BarChartPlotProps = Pick<
   | "barRadius"
   | "showValueLabels"
   | "showCategoryLabels"
+  | "colorByCategory"
+  | "negativePalette"
 > & {
+  /** The data keys to draw (with `colorByCategory`, the context holds categories) */
+  barKeys: readonly string[];
   showGrid: boolean;
   showYAxis: boolean;
 };
@@ -51,9 +61,13 @@ const BarChartPlot = ({
   barRadius,
   showValueLabels,
   showCategoryLabels,
+  colorByCategory,
+  negativePalette,
+  barKeys,
 }: BarChartPlotProps) => {
-  const { series, labelProps, valueFormatter, categoryFormatter } =
+  const { labelProps, valueFormatter, categoryFormatter, showTooltip } =
     useChartContext();
+  const tooltipProps = useChartTooltipProps();
   const horizontal = orientation === "horizontal";
 
   return (
@@ -100,12 +114,22 @@ const BarChartPlot = ({
           {showYAxis && <ChartYAxis />}
         </>
       )}
-      <ChartTooltipPart />
+      {colorByCategory ? (
+        // The categories are the series, so the tooltip finds the row by `nameKey`
+        showTooltip && (
+          <Tooltip
+            content={<ChartTooltip nameKey={xAxisKey} />}
+            {...tooltipProps}
+          />
+        )
+      ) : (
+        <ChartTooltipPart />
+      )}
       <ChartActivePointTracker />
-      {series.map((item) => (
+      {barKeys.map((key) => (
         <ChartBar
-          key={item.key}
-          dataKey={item.key}
+          key={key}
+          dataKey={key}
           stacked={stacked}
           highlightedIndex={highlightedIndex}
           barSize={barSize}
@@ -113,9 +137,21 @@ const BarChartPlot = ({
           showValueLabels={showValueLabels}
           showCategoryLabels={showCategoryLabels}
           categoryKey={xAxisKey}
+          colorByCategory={colorByCategory}
+          negativePalette={negativePalette}
         />
       ))}
     </RechartsBarChart>
+  );
+};
+
+/** Warns once that `colorByCategory` needs exactly one series */
+let warnedColorByCategory = false;
+const warnColorByCategory = () => {
+  if (process.env.NODE_ENV === "production" || warnedColorByCategory) return;
+  warnedColorByCategory = true;
+  console.warn(
+    "[Nimbus] BarChart: `colorByCategory` needs exactly one series and is ignored."
   );
 };
 
@@ -163,15 +199,23 @@ export const BarChart = (props: BarChartProps) => {
     barRadius,
     showValueLabels,
     showCategoryLabels,
+    colorByCategory,
+    negativePalette,
     ...rest
   } = props;
 
   const { onKeyDownCapture } = rest;
+  // With one series per category, the categories are the series of the chart
+  const useCategories = colorByCategory === true && series.length === 1;
+  if (colorByCategory && series.length !== 1) warnColorByCategory();
+  const seriesKeys = useCategories
+    ? getCategories(rest.data, xAxisKey)
+    : series;
 
   return (
     <ChartContainer
       {...rest}
-      seriesKeys={series}
+      seriesKeys={seriesKeys}
       // Horizontal bars move through the categories with ArrowDown and ArrowUp
       onKeyDownCapture={(event) => {
         onKeyDownCapture?.(event);
@@ -191,6 +235,9 @@ export const BarChart = (props: BarChartProps) => {
         barRadius={barRadius}
         showValueLabels={showValueLabels}
         showCategoryLabels={showCategoryLabels}
+        colorByCategory={useCategories}
+        negativePalette={negativePalette}
+        barKeys={series}
       />
     </ChartContainer>
   );

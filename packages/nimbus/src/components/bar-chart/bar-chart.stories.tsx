@@ -1178,3 +1178,166 @@ export const ConfigIconSurvivesRerender: Story = {
     ).toBeInTheDocument();
   },
 };
+// ============================================================
+// Category and sign colors
+// ============================================================
+
+const signData = [
+  { month: "Jan", desktop: 186 },
+  { month: "Feb", desktop: -80 },
+  { month: "Mar", desktop: 237 },
+];
+const categoryConfig = {
+  Jan: { label: "January", palette: "ctviolet" },
+  Feb: { label: "February", palette: "orange" },
+  Mar: { label: "March", palette: "teal" },
+} as const;
+const fillsOf = (root: HTMLElement) =>
+  barPaths(root, 0).map((path) => path.getAttribute("fill"));
+
+/** `colorByCategory` colors each bar by its category, and the legend lists the categories */
+export const ColorByCategory: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={categoryConfig}
+      colorByCategory
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(3));
+    await expect(fillsOf(canvasElement)).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-orange-9)",
+      "var(--nimbus-colors-teal-9)",
+    ]);
+    const items = Array.from(canvasElement.querySelectorAll("li")).map(
+      (item) => item.textContent
+    );
+    await expect(items).toEqual(["January", "February", "March"]);
+  },
+};
+
+/** With `colorByCategory` the tooltip shows the category and the value */
+export const ColorByCategoryTooltip: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={categoryConfig}
+      colorByCategory
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("January186")
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("February-80")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent("February -80");
+  },
+};
+
+/** `colorByCategory` is ignored with more than one series, with a warning */
+export const ColorByCategoryNeedsOneSeries: Story = {
+  render: () => <SampleChart colorByCategory />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    await expect(fillsOf(canvasElement)[0]).toBe(
+      "var(--nimbus-colors-ctviolet-9)"
+    );
+    await expect(canvasElement.querySelectorAll("li")).toHaveLength(2);
+  },
+};
+
+/** `negativePalette` colors the bars below zero */
+export const NegativePalette: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+      negativePalette="red"
+      showLegend
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(3));
+    await expect(fillsOf(canvasElement)).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-red-9)",
+      "var(--nimbus-colors-ctviolet-9)",
+    ]);
+    // The legend lists the series only
+    await expect(canvasElement.querySelectorAll("li")).toHaveLength(1);
+  },
+};
+
+/** For a negative value, `negativePalette` wins over `colorByCategory` */
+export const NegativePaletteWinsOverCategory: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={categoryConfig}
+      colorByCategory
+      negativePalette="red"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(3));
+    await expect(fillsOf(canvasElement)).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-red-9)",
+      "var(--nimbus-colors-teal-9)",
+    ]);
+  },
+};
+
+/** Without the two props every bar of a series has the series color */
+export const SeriesColorByDefault: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(3));
+    await expect(new Set(fillsOf(canvasElement)).size).toBe(1);
+  },
+};
+
+/** Category labels in horizontal bars use the text color of each bar color */
+export const CategoryLabelColorFollowsBar: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={categoryConfig}
+      colorByCategory
+      orientation="horizontal"
+      showCategoryLabels
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(3));
+    const fills = Array.from(
+      canvasElement.querySelectorAll(".recharts-label-list text")
+    ).map((text) => text.getAttribute("style"));
+    await expect(fills[0]).toContain("ctviolet-contrast");
+    await expect(fills[1]).toContain("orange-contrast");
+  },
+};

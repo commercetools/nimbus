@@ -1,7 +1,11 @@
 import { useNumberFormatter } from "react-aria";
-import { Bar, LabelList, Rectangle, useChartLayout } from "recharts";
+import { Bar, Cell, LabelList, Rectangle, useChartLayout } from "recharts";
 import { useChartContext, useChartItemClick } from "../chart.context";
-import { getChartContrastColor } from "../utils/chart-config";
+import type { ChartPalette } from "../chart.palettes";
+import {
+  getChartContrastColor,
+  getChartPaletteColor,
+} from "../utils/chart-config";
 
 /** Props of `Chart.Bar` */
 export type ChartBarProps = {
@@ -51,6 +55,22 @@ export type ChartBarProps = {
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   categoryKey?: string;
+  /**
+   * Colors each bar with the `config` color of its category, the value of
+   * `categoryKey`, instead of one color for the series. The `series` of
+   * `Chart.Root` must then list the categories (not the data key), so the
+   * legend shows them. Use it with a single series. Set `categoryKey` too.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  colorByCategory?: boolean;
+  /**
+   * Color of the bars whose value is below 0. The bar position below the zero
+   * line shows the sign too, so color is not the only signal. The legend does
+   * not list this color. It wins over `colorByCategory` for negative values.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  negativePalette?: ChartPalette;
 };
 
 /**
@@ -105,6 +125,8 @@ export const ChartBar = ({
   showValueLabels = false,
   showCategoryLabels = false,
   categoryKey,
+  colorByCategory = false,
+  negativePalette,
 }: ChartBarProps) => {
   const { data, series, isAnimationActive, valueFormatter } = useChartContext();
   const handleClick = useChartItemClick(dataKey);
@@ -113,8 +135,25 @@ export const ChartBar = ({
   const horizontalBars = useChartLayout() === "vertical";
   const position = series.findIndex((s) => s.key === dataKey);
   const item = series[position];
-  if (!item) return null;
-  const contrastColor = getChartContrastColor(item.color);
+  // With `colorByCategory` the series are categories, not the data key
+  if (!item && !colorByCategory) return null;
+  const baseColor = item?.color ?? "var(--nimbus-colors-neutral-9)";
+  const contrastColor = getChartContrastColor(baseColor);
+  const perRow = colorByCategory || negativePalette !== undefined;
+  // The color of one bar: below zero, then its category, then the series
+  const rowColor = (row: object): string => {
+    const record = row as Record<string, unknown>;
+    if (negativePalette !== undefined && Number(record[dataKey]) < 0) {
+      return getChartPaletteColor(negativePalette);
+    }
+    if (colorByCategory && categoryKey !== undefined) {
+      const category = series.find(
+        (s) => s.key === String(record[categoryKey])
+      );
+      if (category) return category.color;
+    }
+    return baseColor;
+  };
   const formatValue = (value: unknown) =>
     typeof value === "number"
       ? valueFormatter
@@ -124,7 +163,7 @@ export const ChartBar = ({
   return (
     <Bar
       dataKey={dataKey}
-      fill={item.color}
+      fill={baseColor}
       stroke="var(--nimbus-colors-bg)"
       strokeWidth={2}
       stackId={stacked ? "stack" : undefined}
@@ -161,17 +200,45 @@ export const ChartBar = ({
             )
       }
     >
-      {showCategoryLabels && categoryKey !== undefined && (
+      {perRow &&
+        data.map((row, index) => <Cell key={index} fill={rowColor(row)} />)}
+      {showCategoryLabels && categoryKey !== undefined && horizontalBars && (
+        <LabelList
+          // Inside a horizontal bar, at its start, in the text color of that
+          // bar's color
+          content={
+            ((props: {
+              x?: number;
+              y?: number;
+              height?: number;
+              index?: number;
+            }) => {
+              const row = data[props.index ?? -1] as
+                Record<string, unknown> | undefined;
+              if (!row) return <g />;
+              return (
+                <text
+                  x={(props.x ?? 0) + 8}
+                  y={(props.y ?? 0) + (props.height ?? 0) / 2}
+                  dominantBaseline="central"
+                  className="recharts-label"
+                  style={{ fill: getChartContrastColor(rowColor(row)) }}
+                >
+                  {String(row[categoryKey])}
+                </text>
+              );
+            }) as never
+          }
+        />
+      )}
+      {showCategoryLabels && categoryKey !== undefined && !horizontalBars && (
         <LabelList
           dataKey={categoryKey}
-          // Inside a horizontal bar, at its start, in the text color of the
-          // bar color. On vertical bars the name sits above the bar, and above
-          // the value when there is one.
-          position={
-            horizontalBars ? "insideLeft" : stacked ? "insideTop" : "top"
-          }
-          offset={horizontalBars || stacked ? 8 : showValueLabels ? 22 : 6}
-          fill={horizontalBars || stacked ? contrastColor : undefined}
+          // On vertical bars the name sits above the bar, and above the value
+          // when there is one. In a stack it sits inside the segment.
+          position={stacked ? "insideTop" : "top"}
+          offset={stacked ? 8 : showValueLabels ? 22 : 6}
+          fill={stacked ? contrastColor : undefined}
         />
       )}
       {showValueLabels && (
