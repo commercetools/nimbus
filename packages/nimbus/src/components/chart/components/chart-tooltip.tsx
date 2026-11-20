@@ -21,6 +21,12 @@ export type ChartTooltipProps = Partial<
    * then read from the data row, and the label is left out.
    */
   nameKey?: string;
+  /**
+   * Key of the data field that holds the value. Set it for charts that plot a
+   * changed value, for example a value clamped to a maximum. The tooltip and
+   * the live region then show the value of the data row, not the plotted one.
+   */
+  valueKey?: string;
 };
 
 /**
@@ -38,7 +44,7 @@ export type ChartTooltipProps = Partial<
  * ```
  */
 export const ChartTooltip = (props: ChartTooltipProps) => {
-  const { active, payload, nameKey } = props;
+  const { active, payload, nameKey, valueKey } = props;
   // With `nameKey`, the label would be the row index, not a name
   const label = nameKey === undefined ? props.label : undefined;
   const { series, announce } = useChartContext();
@@ -60,7 +66,15 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
               : series.find((s) => s.key === String(category))) ??
             series.find((s) => s.key === String(entry.dataKey)) ??
             series.find((s) => s.key === String(entry.name));
-          return item ? [{ item, value: entry.value }] : [];
+          const rowValue =
+            valueKey === undefined
+              ? undefined
+              : (entry.payload as Record<string, unknown> | undefined)?.[
+                  valueKey
+                ];
+          return item
+            ? [{ item, value: rowValue === undefined ? entry.value : rowValue }]
+            : [];
         });
 
   const formatValue = (value: unknown) =>
