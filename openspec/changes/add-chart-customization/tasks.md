@@ -109,7 +109,11 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 - [x] A1.5 Docs for both charts: `.mdx`, `.dev.mdx`, `.docs.spec.tsx` (a donut
       example and a progress ring example)
 - [x] A1.6 Changeset `.changeset/chart-donut-and-radial-max.md`
-- [ ] A1.7 Run the checks of the checklist (item 10) including `pnpm check:bundle-size`
+- [x] A1.7 Run the checks of the checklist (item 10) including `pnpm check:bundle-size`.
+      Result (2026-11-20, after a full build): nimbus dist 21968.1 KB, +1.1% against
+      the stored baseline 21719.9 KB, status ok. The baseline comes from a comment
+      chain, not from this branch's start, so I don't know how much of the +248 KB
+      is from this phase
 
 ## 3. Phase 2: Y axis and value formatting
 
