@@ -132,10 +132,10 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       stories `WithYAxis` check that Y labels have the same fill as X labels
       and that none is cut off at the left edge. Long labels and dark mode were
       not checked by eye
-- [ ] A2.5 Failing tests for `valueFormatter` (unit test for the shared function;
-      story that checks tooltip text, Y axis labels and live region text are
+- [x] A2.5 Failing tests for `valueFormatter` (done as stories only: the shared
+      function is inside `ChartTooltip`, so no separate unit test; stories that check tooltip text, Y axis labels and live region text are
       equal)
-- [ ] A2.6 Implement `valueFormatter`, `categoryFormatter`, `tooltipLabelFormatter`
+- [x] A2.6 Implement `valueFormatter`, `categoryFormatter`, `tooltipLabelFormatter`
       in `chart/chart.types.ts` (`ChartBaseProps`), `chart/chart.context.tsx`,
       `chart/chart-container.tsx`, `chart/components/chart-tooltip.tsx` (one
       function builds the visible text and the live region text, lines 66-73),
