@@ -1341,3 +1341,65 @@ export const CategoryLabelColorFollowsBar: Story = {
     await expect(fills[1]).toContain("orange-contrast");
   },
 };
+
+/** A highlighted bar keeps its rounded corners, also in a horizontal chart */
+export const HighlightKeepsRadius: Story = {
+  render: () => (
+    <SampleChart
+      orientation="horizontal"
+      barRadius={6}
+      highlightedIndex={1}
+      series={["desktop"]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    const paths = barPaths(canvasElement, 0);
+    // Every bar is rounded, and only bar 1 has the dashed outline
+    for (const path of paths) await expect(arcCount(path)).toBe(4);
+    await expect(
+      paths.map((path) => Boolean(path.getAttribute("stroke-dasharray")))
+    ).toEqual([false, true, false, false]);
+  },
+};
+
+/** In a horizontal chart, ArrowDown shows the tooltip again after Escape */
+export const HorizontalEscapeThenArrowDown: Story = {
+  render: () => <SampleChart orientation="horizontal" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+  },
+};
+
+/** A consumer `onKeyDownCapture` still runs on a horizontal chart */
+export const HorizontalKeepsConsumerKeyHandler: Story = {
+  render: () => {
+    const onKeyDownCapture = fn();
+    (window as unknown as { __capture: unknown }).__capture = onKeyDownCapture;
+    return (
+      <SampleChart
+        orientation="horizontal"
+        onKeyDownCapture={onKeyDownCapture}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    const spy = (window as unknown as { __capture: ReturnType<typeof fn> })
+      .__capture;
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+  },
+};
