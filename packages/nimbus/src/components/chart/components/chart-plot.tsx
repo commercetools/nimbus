@@ -22,6 +22,19 @@ export type ChartPlotProps = {
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   stackMode?: ChartStackMode;
+  /**
+   * Space around the plot, in pixels. Set only the sides you want to change:
+   * they are merged over the default `{ left: 12, right: 12 }`. Make room for
+   * labels at the top, or for a wide axis label.
+   * @default { left: 12, right: 12 }
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  margin?: Partial<{
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+  }>;
 };
 
 /**
@@ -39,13 +52,17 @@ export type ChartPlotProps = {
  * </Chart.Plot>
  * ```
  */
-export const ChartPlot = ({ children, stackMode = "none" }: ChartPlotProps) => {
+export const ChartPlot = ({
+  children,
+  stackMode = "none",
+  margin,
+}: ChartPlotProps) => {
   const { data, labelProps } = useChartContext();
   return (
     <ComposedChart
       data={data}
       {...labelProps}
-      margin={{ left: 12, right: 12 }}
+      margin={{ left: 12, right: 12, ...margin }}
       stackOffset={stackMode === "percent" ? "expand" : undefined}
     >
       <ChartStackModeProvider value={stackMode}>

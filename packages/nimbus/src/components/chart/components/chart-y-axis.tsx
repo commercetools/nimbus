@@ -12,12 +12,25 @@ export type ChartYAxisProps = {
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   tickCount?: number;
+  /**
+   * Shows the axis line.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showAxisLine?: boolean;
+  /**
+   * Shows the tick marks.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showTickLine?: boolean;
 };
 
 /**
  * # Chart.YAxis
  *
- * The y axis with value labels, without axis line and tick marks. Its width
+ * The y axis with value labels. The axis line and the tick marks are hidden unless
+ * you set `showAxisLine` or `showTickLine`. Its width
  * follows the longest label, so no label is cut off at the edge of the chart.
  *
  * @example
@@ -27,15 +40,19 @@ export type ChartYAxisProps = {
  *
  * @experimental This component is experimental and may change or be removed in future versions.
  */
-export const ChartYAxis = ({ tickCount }: ChartYAxisProps) => {
+export const ChartYAxis = ({
+  tickCount,
+  showAxisLine = false,
+  showTickLine = false,
+}: ChartYAxisProps) => {
   const { valueFormatter } = useChartContext();
   // With percent stacking the axis runs from 0 to 1, so its labels are percents
   const percent = useChartStackMode() === "percent";
   const percentFormatter = useNumberFormatter({ style: "percent" });
   return (
     <YAxis
-      axisLine={false}
-      tickLine={false}
+      axisLine={showAxisLine}
+      tickLine={showTickLine}
       tickCount={tickCount}
       // The width follows the longest label, so a label is never cut off
       width="auto"

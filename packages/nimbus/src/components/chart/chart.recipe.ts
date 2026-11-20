@@ -55,8 +55,10 @@ export const chartSlotRecipe = defineSlotRecipe({
           stroke: "{colors.neutral.4}",
           strokeWidth: "1px",
         },
+      // Drawn only when `showAxisLine` or `showTickLine` is set
       "& .recharts-cartesian-axis-line, & .recharts-cartesian-axis-tick-line": {
-        stroke: "transparent",
+        stroke: "{colors.neutral.7}",
+        strokeWidth: "1px",
       },
       "& .recharts-cartesian-axis-tick-value, & .recharts-polar-angle-axis-tick-value, & .recharts-polar-radius-axis-tick-value, & .recharts-label":
         {

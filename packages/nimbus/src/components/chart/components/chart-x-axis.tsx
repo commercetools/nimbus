@@ -5,12 +5,25 @@ import { useChartContext } from "../chart.context";
 export type ChartXAxisProps = {
   /** Key of the data field that is shown on the x axis, for example `"month"` */
   dataKey: string;
+  /**
+   * Shows the axis line.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showAxisLine?: boolean;
+  /**
+   * Shows the tick marks.
+   * @default false
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showTickLine?: boolean;
 };
 
 /**
  * # Chart.XAxis
  *
- * The x axis, without axis line and tick marks. The first and last label are
+ * The x axis. The axis line and the tick marks are hidden unless you set
+ * `showAxisLine` or `showTickLine`. The first and last label are
  * always drawn; middle labels that would overlap are dropped.
  *
  * @example
@@ -18,15 +31,19 @@ export type ChartXAxisProps = {
  * <Chart.XAxis dataKey="month" />
  * ```
  */
-export const ChartXAxis = ({ dataKey }: ChartXAxisProps) => {
+export const ChartXAxis = ({
+  dataKey,
+  showAxisLine = false,
+  showTickLine = false,
+}: ChartXAxisProps) => {
   const { categoryFormatter } = useChartContext();
   return (
     // `preserveStartEnd` always draws the first and last x axis label; middle
     // labels that would overlap are dropped.
     <XAxis
       dataKey={dataKey}
-      axisLine={false}
-      tickLine={false}
+      axisLine={showAxisLine}
+      tickLine={showTickLine}
       interval="preserveStartEnd"
       tickFormatter={
         categoryFormatter
