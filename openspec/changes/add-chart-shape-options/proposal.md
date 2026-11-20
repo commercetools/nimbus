@@ -27,9 +27,9 @@ All additions are optional, non-breaking and `@experimental`.
 - **Phase 5:** `icon` in the config entry; `colorByCategory` and
   `negativePalette` on Bar.
 - Safeguards: render functions are wrapped as decorative (`aria-hidden`, no
-  pointer events, no focus); `separator="none"` (user decision) logs a
-  development warning below 3:1 contrast between neighbours; `centerLabel` puts
-  the headline number into the accessible description.
+  pointer events, no focus); `separator="none"` is a user decision, and the
+  docs say that neighbouring colors then touch; `centerLabel` puts the headline
+  number into the accessible description.
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 
 - `packages/nimbus/src/components/{bar,line,area,pie,radial,radar}-chart/*` and
   `packages/nimbus/src/components/chart/*` (parts, legend, tooltip, config types,
-  a decorative wrapper, a contrast warning utility).
+  a decorative wrapper).
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
   gets a new prop, and one changeset per phase (minor, experimental).
 - No new dependency. Recharts stays at `^3.10.1`. All props were checked against

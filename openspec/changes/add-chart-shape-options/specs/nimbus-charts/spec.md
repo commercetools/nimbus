@@ -31,8 +31,6 @@ the center of a donut or a radial ring.
   slices, and `showLabelLines` SHALL show or hide the leader lines of outside
   labels
 - **AND** without them a pie SHALL show the value outside with leader lines
-- **AND** a label drawn on a colored shape SHALL have at least 4.5:1 contrast
-  against that color in light and dark mode
 
 #### Scenario: Center content
 
@@ -174,8 +172,7 @@ cannot describe.
 #### Scenario: Documented duty
 
 - **WHEN** a consumer reads the documentation of a render function prop
-- **THEN** it SHALL say that the consumer keeps the text contrast and does not
-  use color as the only signal
+- **THEN** it SHALL say that the consumer does not use color as the only signal
 
 ### Requirement: Chart Multi-Value Pie and Radial
 
@@ -218,13 +215,6 @@ cannot describe.
 - **THEN** no stroke SHALL be drawn between slices or rings
 - **AND** the documentation SHALL say that neighbouring colors then touch and
   must be checked by the consumer
-
-#### Scenario: Development warning
-
-- **WHEN** `separator` is `"none"` in development and two adjacent slice or ring
-  colors have less than 3:1 contrast
-- **THEN** the chart SHALL log one warning that names the two categories
-- **AND** production output SHALL NOT change
 
 ### Requirement: Chart Config Icons
 

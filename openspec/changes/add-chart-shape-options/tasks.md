@@ -79,7 +79,7 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 | `showLabelLines` | Pie | `boolean` | `true` | `labelLine` | Labels and Center Content |
 | `centerContent` | Pie (with `innerRadius`), Radial | `ReactNode` | not set | HTML in the hole | Labels and Center Content |
 | `centerLabel` | Pie, Radial | `string` | not set | added to the group's accessible description | Labels and Center Content |
-| `separator` | Pie, Radial | `"stroke" \| "none"` | `"stroke"` | `Cell stroke`; dev warning below 3:1 | Separators |
+| `separator` | Pie, Radial | `"stroke" \| "none"` | `"stroke"` | `Cell stroke` | Separators |
 | `valueKey` | Pie, Radial | `string \| readonly string[]` | string | array: concentric rings / stacked segments | Multi-Value Pie and Radial |
 | `valueLabels` | Pie, Radial (array `valueKey`) | `Record<string, string>` | not set | ring or segment names | Multi-Value Pie and Radial |
 | `stacked` | Radial (array `valueKey`) | `boolean` | `false` | `RadialBar stackId`, domain `[0, total]` | Multi-Value Pie and Radial |
@@ -97,12 +97,6 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 
 ## 1. Phase 0: checks before building
 
-- [x] B0.1 Compute contrast: each chart palette solid against `bg` (3:1, WCAG
-      1.4.11), white text on the solid (4.5:1, for labels inside slices), and each
-      adjacent pair of the default palette order against each other (3:1, for
-      `separator="none"`). Write the numbers into `design.md`. Done 2026-11-20:
-      see "Spike results". Two plan changes need a user decision (label text color,
-      B1.9 warning)
 - [ ] B0.2 Spike concentric pie rings: data on `PieChart` with a different
       `dataKey` per `Pie`; check keyboard (2N steps), tooltip payload and
       highlight. Write the result and the chosen approach into `design.md`
@@ -131,7 +125,7 @@ shared files named in the task.
       `stacked="percent"` (and `Chart.Plot` stacking mode prop `stackMode`:
       `"none" | "percent"`)
 - [ ] B1.5 Pie: `pie-chart/*` for `startAngle`, `endAngle`, labels, `centerContent`,
-      `centerLabel`, `separator` (uses B0.1)
+      `centerLabel`, `separator`
 - [ ] B1.6 Radar: `radar-chart/*` for the Radar props in the table
 - [ ] B1.7 Radial: `radial-chart/*` for `innerRadius`, angles, `cornerRadius`,
       `showGrid`, labels, `centerContent`, `centerLabel`, `separator`
@@ -139,8 +133,6 @@ shared files named in the task.
       `chart/components/chart-decorative.tsx` (`g aria-hidden pointer-events=none
       focusable=false`; no `tabIndex` or `role`); used by `renderDot` and
       `renderCategoryLabel`. Do this before B1.3 and B1.6
-- [ ] B1.9 Dev-only contrast warning for `separator="none"` in
-      `chart/utils/` (one warning, names the two categories); unit test
 
 ## 3. Phase 4b: several values per category
 
