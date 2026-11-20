@@ -102,7 +102,7 @@ means read in source. Spikes in `tasks.md` re-check what matters.
 - **Several `Pie` children:** tooltip data is the concatenation of each item's
   data (`axisSelectors.js:280`), so keyboard can step to indexes beyond one ring
   (2N); keyboard tooltip shows only the first `Pie`; both rings highlight the
-  same index; hover is per ring. Verified (inference for the 2N step).
+  same index; hover is per ring. Verified; the 2N step is confirmed in B0.2 for `data` on each `Pie`.
 - **Stacked `RadialBar`:** polar axes ignore stack totals; values are truncated
   to the axis domain (`RadialBar.js:~366`). An explicit
   `PolarAngleAxis type="number" domain=[0,total]` is needed, plus one `stackId`.
@@ -425,10 +425,38 @@ reference marks and tooltip appearance (change
 | `valueKey` as an array (Pie, Radial)                 | a single string                   | one ring, as today                                                                                              |
 | `valueLabels` (Pie, Radial with an array `valueKey`) | not set                           | the value keys                                                                                                  |
 
+## Spike results
+
+### B0.2 Concentric pie rings (2026-11-20)
+
+Test: a throwaway story with two `Pie` children inside one `ChartContainer` and
+`PieChart`, 5 rows, one `dataKey` per `Pie` (`desktop`, `mobile`), real hover
+and keyboard in Chromium, Recharts 3.10.1. The story was deleted after the run.
+
+| Check | `data` on each `Pie` | `data` on `PieChart` (no `data` on the `Pie`s) |
+| --- | --- | --- |
+| Keyboard, ArrowRight from the first stop | 5 stops with a tooltip, then 5 more stops (index 5 to 9, 2N in total) with no tooltip and an empty live region; the index stops at 9 and does not wrap | 5 stops (N), then stays on the last one |
+| ArrowLeft after many ArrowRight | needed 4 extra presses before the tooltip came back (the index was 9) | goes straight back, no extra presses |
+| Hover on a slice | tooltip with that category and the value of the hovered ring (inner ring 305, outer ring 200) | same |
+| Tooltip rows | one row, the hovered ring only; by keyboard always the first `Pie` (186) | same |
+| Highlight with a `shape` per `Pie` that grows index 1 | index 1 grew by 8 px in both rings | same |
+
+**Chosen approach:** put `data` on the `PieChart` and give each `Pie` only its
+`dataKey`. The keyboard then has N stops, not 2N. Each ring gets the same
+`highlightedIndex` through its own `shape`.
+
+**Limits that remain:**
+
+- Recharts shows one tooltip row, for the hovered ring (by keyboard: the first
+  ring). The tooltip row per ring that decision 12 asks for is not what
+  Recharts does. The tooltip receives the full data row, so Nimbus can build one
+  row per value key from that row. This is not tested yet; B2.1 tests it.
+- Hover is per ring. An exact radius for the inner solid ring and the outer ring
+  is not decided; it is set in B2.1.
+
 ## Risks / Trade-offs
 
-- [Concentric pies: keyboard steps to 2N indexes, tooltip shows the first ring]
-  -> spike first; Nimbus bounds ArrowRight or documents the limit.
+- [Concentric pies: tooltip shows one row] -> `data` on `PieChart` keeps the keyboard at N stops (B0.2); one row per ring is built from the data row (B2.1).
 - [Stacked radial needs an explicit domain `[0,total]`] -> computed by Nimbus.
 - [Colors touch with `separator="none"`] -> docs.
 - [Render functions cannot be checked] -> decorative wrapper and docs duty.

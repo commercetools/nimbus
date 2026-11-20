@@ -97,9 +97,10 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
 
 ## 1. Phase 0: checks before building
 
-- [ ] B0.2 Spike concentric pie rings: data on `PieChart` with a different
+- [x] B0.2 Spike concentric pie rings: data on `PieChart` with a different
       `dataKey` per `Pie`; check keyboard (2N steps), tooltip payload and
-      highlight. Write the result and the chosen approach into `design.md`
+      highlight. Done 2026-11-20: see "Spike results". Use `data` on `PieChart`
+      (N keyboard steps); the tooltip row per ring is built by Nimbus (B2.1)
 - [ ] B0.3 Spike horizontal bars in `ComposedChart` with the Nimbus axis parts:
       what changes in `Chart.XAxis`, `Chart.Grid`, margin; cursor is a line
 - [ ] B0.4 Spike stacked radial: `PolarAngleAxis domain [0, total]`, one `stackId`,
