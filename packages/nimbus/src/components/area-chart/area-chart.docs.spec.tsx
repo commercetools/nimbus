@@ -139,3 +139,44 @@ describe("AreaChart - Loading state", () => {
     expect(screen.queryByText("No data to display")).not.toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section y-axis
+ * @docs-title Y Axis and Number Format Tests
+ * @docs-description Check that a AreaChart with a Y axis and a value format renders with its name and legend. The drawn labels need a browser, because JSDOM has no layout
+ * @docs-order 4
+ */
+describe("AreaChart - Y axis", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with showYAxis and valueFormatter", () => {
+    render(
+      <NimbusProvider>
+        <AreaChart
+          aria-label="Visitors per month, with a Y axis"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          showYAxis
+          valueFormatter={(value) => `$${value}`}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, with a Y axis" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});

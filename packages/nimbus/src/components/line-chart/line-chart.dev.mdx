@@ -140,6 +140,56 @@ const App = () => {
 };
 ```
 
+### Y axis and number formats
+
+These props are experimental and may change in a later version. Each prop is
+marked below.
+
+- `showYAxis` (default `false`, experimental): shows an axis with value labels
+  on the left. The labels use the value format of the chart. The axis is as wide
+  as its longest label, so no label is partly hidden.
+- `valueFormatter` (experimental): `(value: number) => string`. Formats every
+  number that the chart shows: the tooltip values, the Y axis labels and the text
+  that a screen reader announces. Without it, the tooltip and the screen reader
+  text use the default number format of the user's locale, and the Y axis labels
+  show the plain numbers.
+- `categoryFormatter` (experimental): `(value: string) => string`. Formats the
+  labels on the X axis. The first and last label are still drawn. It does not
+  change the tooltip label.
+- `tooltipLabelFormatter` (experimental): `(label: string) => string`. Formats
+  the label at the top of the tooltip and the text that a screen reader
+  announces. It does not change the X axis labels.
+
+The next example shows a Y axis and a currency format for the values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", online: 186, stores: 80 },
+    { month: "Feb", online: 305, stores: 200 },
+    { month: "Mar", online: 237, stores: 120 },
+    { month: "Apr", online: 273, stores: 190 },
+    { month: "May", online: 209, stores: 130 },
+  ];
+  return (
+    <LineChart
+      aria-label="Revenue per month"
+      data={data}
+      xAxisKey="month"
+      series={["online", "stores"]}
+      showYAxis
+      valueFormatter={(value) => `$${value}`}
+      config={{
+        online: { label: "Online", palette: "ctviolet" },
+        stores: { label: "Stores", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+For an example of `tooltipLabelFormatter` with a date, see the [Bar chart](/components/charts/barchart) page, which has the same props.
+
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows

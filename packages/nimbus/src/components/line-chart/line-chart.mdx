@@ -158,6 +158,14 @@ const App = () => {
 };
 ```
 
+### Y axis and number formats
+
+These options are experimental and may change in a later version.
+
+Set `showYAxis` to show value labels on the left side of the chart. Use it when the reader needs the size of the values, not only the direction of change. The labels use the subtle text color. The axis is as wide as its longest label, so no label is partly hidden at the edge.
+
+Number formats change how the values are written. Use a value format when plain numbers are hard to read, for example for money. It applies to the tooltip, the labels of the Y axis and the text that a screen reader announces. A category format changes the labels under the X axis. The first and last label are always shown. A tooltip label format changes the label at the top of the tooltip and the text that a screen reader announces. It does not change the X axis.
+
 ### States
 
 Set `isLoading` to show a placeholder while the data loads. An empty `data` array
