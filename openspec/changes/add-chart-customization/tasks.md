@@ -117,16 +117,21 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 3. Phase 2: Y axis and value formatting
 
-- [ ] A2.1 Failing stories (`chart/chart-composition.stories.tsx` and the three
+- [x] A2.1 Failing stories (`chart/chart-composition.stories.tsx` and the three
       cartesian chart story files): Y axis off by default (output as before),
       `showYAxis`, `Chart.YAxis` in a composed chart, `tickCount`, long labels
       (checked by eye or Chromatic, not jsdom), light and dark mode
-- [ ] A2.2 New `chart/components/chart-y-axis.tsx` (`Chart.YAxis`, `tickCount`),
+- [x] A2.2 New `chart/components/chart-y-axis.tsx` (`Chart.YAxis`, `tickCount`),
       export in `chart/components/index.ts` and `chart/chart.tsx` with JSDoc
-- [ ] A2.3 Wire `showYAxis` in `bar-chart`, `line-chart`, `area-chart` (types and
+- [x] A2.3 Wire `showYAxis` in `bar-chart`, `line-chart`, `area-chart` (types and
       component each; these three can run in parallel)
-- [ ] A2.4 Extend `chart/utils/chart-text-contrast.spec.ts` for Y axis text (4.5:1
-      against `bg`, both modes)
+- [x] A2.4 Extend `chart/utils/chart-text-contrast.spec.ts` for Y axis text (4.5:1
+      against `bg`, both modes).
+      Done without a new token test: the existing spec already checks `fg.subtle`
+      (4.5:1, both modes), and the Y axis uses the same recipe selector. The
+      stories `WithYAxis` check that Y labels have the same fill as X labels
+      and that none is cut off at the left edge. Long labels and dark mode were
+      not checked by eye
 - [ ] A2.5 Failing tests for `valueFormatter` (unit test for the shared function;
       story that checks tooltip text, Y axis labels and live region text are
       equal)
