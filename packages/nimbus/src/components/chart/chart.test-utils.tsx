@@ -74,3 +74,28 @@ export const xAxisLabels = (root: HTMLElement) => {
     }),
   };
 };
+
+/**
+ * The Y axis tick labels and the chart edge. Used to check that the labels are
+ * drawn, none is cut off at the left edge, and they have the tick text color.
+ */
+export const yAxisLabels = (root: HTMLElement) => {
+  const svg = root
+    .querySelector("svg.recharts-surface")!
+    .getBoundingClientRect();
+  const texts = Array.from(
+    root.querySelectorAll<SVGTextElement>(".recharts-yAxis-tick-labels text")
+  );
+  return {
+    svgLeft: svg.left,
+    texts,
+    lefts: texts.map((text) => text.getBoundingClientRect().left),
+    fills: texts.map((text) => getComputedStyle(text).fill),
+  };
+};
+
+/** Fill color of the first X axis tick label */
+export const xAxisFill = (root: HTMLElement) =>
+  getComputedStyle(
+    root.querySelector<SVGTextElement>(".recharts-xAxis-tick-labels text")!
+  ).fill;

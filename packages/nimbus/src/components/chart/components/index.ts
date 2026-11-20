@@ -4,6 +4,7 @@ export * from "./chart-root";
 export * from "./chart-plot";
 export * from "./chart-grid";
 export * from "./chart-x-axis";
+export * from "./chart-y-axis";
 export * from "./chart-tooltip-part";
 export * from "./chart-bar";
 export * from "./chart-line";

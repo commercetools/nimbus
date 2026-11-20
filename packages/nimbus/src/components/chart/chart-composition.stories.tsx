@@ -2,7 +2,7 @@ import { Component, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Chart } from "@commercetools/nimbus";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { findSvg, tooltipText } from "./chart.test-utils";
+import { findSvg, tooltipText, yAxisLabels } from "./chart.test-utils";
 import type { ChartConfig } from "./chart.types";
 
 const data = [
@@ -430,5 +430,51 @@ export const PartOutsideRootThrows: Story = {
   play: async ({ canvasElement }) => {
     const error = await within(canvasElement).findByTestId("error");
     await expect(error).toHaveTextContent("Chart.Root");
+  },
+};
+
+const yTicks = (root: HTMLElement) => yAxisLabels(root).texts.length;
+
+/** `Chart.YAxis` draws value labels, and `tickCount` changes how many */
+export const YAxisPart: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders per month, few ticks"
+        data={data}
+        config={config}
+        isAnimationActive={false}
+        data-testid="few"
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.YAxis tickCount={3} />
+          <Chart.Bar dataKey="orders" />
+        </Chart.Plot>
+      </Chart.Root>
+      <Chart.Root
+        aria-label="Orders per month, many ticks"
+        data={data}
+        config={config}
+        isAnimationActive={false}
+        data-testid="many"
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.YAxis tickCount={8} />
+          <Chart.Bar dataKey="orders" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const few = canvasElement.querySelector<HTMLElement>(
+      '[data-testid="few"]'
+    )!;
+    const many = canvasElement.querySelector<HTMLElement>(
+      '[data-testid="many"]'
+    )!;
+    await waitFor(() => expect(yTicks(few)).toBeGreaterThan(1));
+    await waitFor(() => expect(yTicks(many)).toBeGreaterThan(yTicks(few)));
   },
 };

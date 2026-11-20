@@ -7,6 +7,7 @@ import {
   ChartRoot,
   ChartTooltipPart,
   ChartXAxis,
+  ChartYAxis,
 } from "./components";
 
 /**
@@ -75,6 +76,21 @@ export const Chart = {
    * ```
    */
   XAxis: ChartXAxis,
+
+  /**
+   * # Chart.YAxis
+   *
+   * The y axis with value labels. It is not drawn unless you add it. Set
+   * `tickCount` to aim for a number of labels.
+   *
+   * @experimental This part is experimental and may change or be removed in future versions.
+   *
+   * @example
+   * ```tsx
+   * <Chart.YAxis tickCount={4} />
+   * ```
+   */
+  YAxis: ChartYAxis,
 
   /**
    * # Chart.Tooltip
