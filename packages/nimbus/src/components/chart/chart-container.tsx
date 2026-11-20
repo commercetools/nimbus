@@ -1,4 +1,10 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/skeleton/skeleton";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
@@ -40,6 +46,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
     onDataPointClick,
     defaultActiveIndex,
     onKeyDown,
+    onKeyDownCapture,
     onMouseMove,
     seriesKeys,
     children,
@@ -49,6 +56,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   // Escape hides the tooltip until the next pointer move or arrow key
   const [isTooltipHidden, setIsTooltipHidden] = useState(false);
+  const hideTooltip = useCallback(() => setIsTooltipHidden(true), []);
   // The active data point, for the Space key
   const activePointRef = useRef<ChartDataPoint | undefined>(undefined);
   // Text of the live region. The region stays mounted, so a screen reader
@@ -91,6 +99,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
       onDataPointClick,
       defaultActiveIndex,
       isTooltipHidden,
+      hideTooltip,
       activePointRef,
       announce: setAnnouncement,
     }),
@@ -108,28 +117,41 @@ export const ChartContainer = (props: ChartContainerProps) => {
       onDataPointClick,
       defaultActiveIndex,
       isTooltipHidden,
+      hideTooltip,
     ]
   );
+
+  // Escape is handled on the document by `ChartActivePointTracker`, so it also
+  // works when the focus is not in the chart (WCAG 1.4.13, dismissible).
+  const handleKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownCapture?.(event);
+    // After Escape, Recharts still has its keyboard state on. Without this, the
+    // Enter key would toggle that state off and the tooltip would need a second
+    // Enter to show again. Stop the event here, before Recharts sees it.
+    if (
+      event.key === "Enter" &&
+      isTooltipHidden &&
+      (event.target as Element).closest(".recharts-wrapper")
+    ) {
+      event.stopPropagation();
+      setIsTooltipHidden(false);
+    }
+  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     // Only keys pressed on the chart itself, not on the legend
     if (!(event.target as Element).closest(".recharts-wrapper")) return;
-    if (event.key === "Escape") {
-      setIsTooltipHidden(true);
-    } else if (
-      event.key === "ArrowLeft" ||
-      event.key === "ArrowRight" ||
-      event.key === "Enter"
-    ) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       setIsTooltipHidden(false);
     } else if (
       event.key === " " &&
+      !event.repeat &&
       onDataPointClick &&
       activePointRef.current
     ) {
-      // Space activates the active point. Without the callback, Space keeps
-      // its default behavior.
+      // Space activates the active point, once per key press. Without the
+      // callback, Space keeps its default behavior.
       event.preventDefault();
       onDataPointClick(activePointRef.current);
     }
@@ -182,6 +204,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
         {...labelProps}
         {...rest}
         onKeyDown={handleKeyDown}
+        onKeyDownCapture={handleKeyDownCapture}
         onMouseMove={(event) => {
           onMouseMove?.(event);
           setIsTooltipHidden(false);

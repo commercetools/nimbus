@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@commercetools/nimbus";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import {
   DarkMode,
   findSvg,
@@ -608,9 +615,15 @@ export const SpaceClicksActivePoint: Story = {
   play: async ({ canvasElement, args }) => {
     const spy = args.onDataPointClick as ReturnType<typeof fn>;
     let defaultPrevented: boolean | undefined;
-    canvasElement.addEventListener("keydown", (event) => {
-      if (event.key === " ") defaultPrevented = event.defaultPrevented;
-    });
+    // Removed at the end of the play, so a replay does not stack listeners
+    const listener = new AbortController();
+    canvasElement.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === " ") defaultPrevented = event.defaultPrevented;
+      },
+      { signal: listener.signal }
+    );
     await findSvg(canvasElement);
     await userEvent.tab();
     await userEvent.keyboard("{ArrowRight}");
@@ -626,6 +639,7 @@ export const SpaceClicksActivePoint: Story = {
     await userEvent.keyboard(" ");
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
     await expect(spy).toHaveBeenCalledWith({ index: 1, datum: data[1] });
+    listener.abort();
     await expect(defaultPrevented).toBe(true);
   },
 };
@@ -635,12 +649,19 @@ export const SpaceIsNotPreventedWithoutCallback: Story = {
   render: () => <SampleChart />,
   play: async ({ canvasElement }) => {
     let defaultPrevented: boolean | undefined;
-    canvasElement.addEventListener("keydown", (event) => {
-      if (event.key === " ") defaultPrevented = event.defaultPrevented;
-    });
+    // Removed at the end of the play, so a replay does not stack listeners
+    const listener = new AbortController();
+    canvasElement.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === " ") defaultPrevented = event.defaultPrevented;
+      },
+      { signal: listener.signal }
+    );
     await findSvg(canvasElement);
     await userEvent.tab();
     await userEvent.keyboard(" ");
+    listener.abort();
     await expect(defaultPrevented).toBe(false);
   },
 };
@@ -723,5 +744,67 @@ export const NoHighlightByDefault: Story = {
         ).toBeNull();
       }
     }
+  },
+};
+
+/** Escape, then Enter: one Enter shows the tooltip again, a second Enter hides it */
+export const EscapeThenEnterShowsTooltip: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+  },
+};
+
+/** A held Space key clicks once, not on every key repeat */
+export const HeldSpaceClicksOnce: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    // A held key: one first keydown, then key repeats (`repeat: true`)
+    const target = document.activeElement as Element;
+    fireEvent.keyDown(target, { key: " ", repeat: false });
+    fireEvent.keyDown(target, { key: " ", repeat: true });
+    fireEvent.keyDown(target, { key: " ", repeat: true });
+    fireEvent.keyUp(target, { key: " " });
+    await expect(spy).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** The callbacks work when the chart has no tooltip */
+export const CallbacksWorkWithoutTooltip: Story = {
+  args: {
+    showTooltip: false,
+    onActiveDataPointChange: fn(),
+    onDataPointClick: fn(),
+  },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const active = args.onActiveDataPointChange as ReturnType<typeof fn>;
+    const click = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(active).toHaveBeenLastCalledWith({ index: 0, datum: data[0] })
+    );
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
   },
 };

@@ -31,6 +31,8 @@ export type ChartContextValue = {
   defaultActiveIndex?: number;
   /** True after Escape, until the next pointer move or arrow key: the tooltip is hidden */
   isTooltipHidden: boolean;
+  /** Hides the tooltip until the next pointer move, arrow key or Enter (Escape) */
+  hideTooltip: () => void;
   /** The active data point, kept for the Space key. Written by `ChartActivePointTracker`. */
   activePointRef: RefObject<ChartDataPoint | undefined>;
   /** Sets the text of the live region that announces the active data point */

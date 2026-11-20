@@ -518,3 +518,22 @@ export const ClickReportsActivePoint: Story = {
     await expect(point).not.toHaveProperty("seriesKey");
   },
 };
+
+/** Escape hides a tooltip that the pointer opened, also when the focus is not in the chart */
+export const EscapeHidesTooltipWithoutFocus: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const wrapper = canvasElement.querySelector(".recharts-wrapper") as Element;
+    const box = wrapper.getBoundingClientRect();
+    const coords = {
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    };
+    await userEvent.pointer({ target: wrapper, coords });
+    await waitFor(() => expect(tooltipText(canvasElement)).not.toBeNull());
+    // The focus is still on the page, not in the chart
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+  },
+};
