@@ -115,6 +115,76 @@ export type ChartLabelProps =
       "aria-label"?: never;
     };
 
+/** Mark in front of each tooltip row */
+export type ChartTooltipIndicator = "swatch" | "line" | "dashed" | "none";
+
+/** Position of the legend relative to the plot */
+export type ChartLegendPosition = "top" | "bottom";
+
+/** One series entry that `renderTooltipContent` receives */
+export type ChartTooltipContentItem = {
+  /** Data key of the series (or category name for pie and radial charts) */
+  key: string;
+  /** Label of the series, from `config` */
+  label: string;
+  /** Color of the series, a CSS value */
+  color: string;
+  /** The value of the active data point for this series */
+  value: number;
+};
+
+/** What `renderTooltipContent` receives */
+export type ChartTooltipContentProps = {
+  /** The label of the active data point, an empty string when there is none or it is hidden */
+  label: string;
+  /** One entry for each series of the active data point */
+  items: readonly ChartTooltipContentItem[];
+};
+
+/**
+ * Props for the legend and the tooltip. Every chart and `Chart.Root` accepts
+ * them.
+ */
+export type ChartTooltipOptionProps = {
+  /**
+   * Draws your own content in the tooltip box, instead of the label and the
+   * rows. Screen readers still hear the default text for the active data
+   * point, and your content is hidden from assistive technology. So do not put
+   * anything in it that is not also in the data.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  renderTooltipContent?: (props: ChartTooltipContentProps) => ReactElement;
+  /**
+   * The mark in front of each tooltip row: a color `"swatch"`, a `"line"`, a
+   * `"dashed"` line, or `"none"`. The series label always stays, so color is
+   * not the only signal. An `icon` in `config` replaces the mark, unless it is
+   * `"none"`. The text that a screen reader announces does not change.
+   * @default "swatch"
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  tooltipIndicator?: ChartTooltipIndicator;
+  /**
+   * Shows the label (the category) at the top of the tooltip. With `false` the
+   * label is hidden, but a screen reader still announces it.
+   * @default true
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showTooltipLabel?: boolean;
+  /**
+   * Shows the cursor (the highlight of the active category) while the tooltip
+   * is active.
+   * @default true
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  showTooltipCursor?: boolean;
+  /**
+   * Puts the legend above or below the plot.
+   * @default "bottom"
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  legendPosition?: ChartLegendPosition;
+};
+
 /**
  * Props that every chart shares. Chakra style props apply to the root element.
  */
@@ -190,7 +260,8 @@ export type ChartBaseProps = Omit<
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   defaultActiveIndex?: number;
-} & ChartLabelProps;
+} & ChartTooltipOptionProps &
+  ChartLabelProps;
 
 /**
  * Formatting of category labels. Only charts with an X axis or a category axis

@@ -1,45 +1,58 @@
 import { createContext, useContext, type RefObject } from "react";
-import type { ChartConfig, ChartDataPoint } from "./chart.types";
+import type {
+  ChartConfig,
+  ChartDataPoint,
+  ChartTooltipOptionProps,
+} from "./chart.types";
 import type { ResolvedChartSeries } from "./utils/chart-config";
 
 /**
  * Values that `ChartContainer` resolves once and shares with the chart,
  * tooltip and legend, so labels and colors always match the drawing.
  */
-export type ChartContextValue = {
-  /** The rows of the chart, for `Chart.Plot` */
-  data: readonly object[];
-  /** Series with resolved label and CSS color, unknown keys already removed */
-  series: ResolvedChartSeries[];
-  /** Whether Recharts animates the drawing (prop, else off under reduced motion) */
-  isAnimationActive: boolean;
-  /** Whether the chart renders its tooltip */
-  showTooltip: boolean;
-  /** Accessible name of the chart (`aria-label` or `aria-labelledby`), for the Recharts chart element */
-  labelProps: { "aria-label"?: string; "aria-labelledby"?: string };
-  /** The `config` of the chart, for the icons of the legend and the tooltip */
-  config: ChartConfig;
-  /** Formats every number the chart shows (`valueFormatter` of the chart) */
-  valueFormatter?: (value: number) => string;
-  /** Formats the category labels of the axes (`categoryFormatter` of the chart) */
-  categoryFormatter?: (value: string) => string;
-  /** Formats the tooltip label (`tooltipLabelFormatter` of the chart) */
-  tooltipLabelFormatter?: (label: string) => string;
-  /** Called when the active data point changes (`onActiveDataPointChange` of the chart) */
-  onActiveDataPointChange?: (point: ChartDataPoint | undefined) => void;
-  /** Called when a data point is clicked or activated with Space (`onDataPointClick` of the chart) */
-  onDataPointClick?: (point: ChartDataPoint) => void;
-  /** Index of the data point whose tooltip is open at the start (`defaultActiveIndex` of the chart) */
-  defaultActiveIndex?: number;
-  /** True after Escape, until the next pointer move or arrow key: the tooltip is hidden */
-  isTooltipHidden: boolean;
-  /** Hides the tooltip until the next pointer move, arrow key or Enter (Escape) */
-  hideTooltip: () => void;
-  /** The active data point, kept for the Space key. Written by `ChartActivePointTracker`. */
-  activePointRef: RefObject<ChartDataPoint | undefined>;
-  /** Sets the text of the live region that announces the active data point */
-  announce: (text: string) => void;
-};
+export type ChartContextValue = Required<
+  Pick<
+    ChartTooltipOptionProps,
+    | "tooltipIndicator"
+    | "showTooltipLabel"
+    | "showTooltipCursor"
+    | "legendPosition"
+  >
+> &
+  Pick<ChartTooltipOptionProps, "renderTooltipContent"> & {
+    /** The rows of the chart, for `Chart.Plot` */
+    data: readonly object[];
+    /** Series with resolved label and CSS color, unknown keys already removed */
+    series: ResolvedChartSeries[];
+    /** Whether Recharts animates the drawing (prop, else off under reduced motion) */
+    isAnimationActive: boolean;
+    /** Whether the chart renders its tooltip */
+    showTooltip: boolean;
+    /** Accessible name of the chart (`aria-label` or `aria-labelledby`), for the Recharts chart element */
+    labelProps: { "aria-label"?: string; "aria-labelledby"?: string };
+    /** The `config` of the chart, for the icons of the legend and the tooltip */
+    config: ChartConfig;
+    /** Formats every number the chart shows (`valueFormatter` of the chart) */
+    valueFormatter?: (value: number) => string;
+    /** Formats the category labels of the axes (`categoryFormatter` of the chart) */
+    categoryFormatter?: (value: string) => string;
+    /** Formats the tooltip label (`tooltipLabelFormatter` of the chart) */
+    tooltipLabelFormatter?: (label: string) => string;
+    /** Called when the active data point changes (`onActiveDataPointChange` of the chart) */
+    onActiveDataPointChange?: (point: ChartDataPoint | undefined) => void;
+    /** Called when a data point is clicked or activated with Space (`onDataPointClick` of the chart) */
+    onDataPointClick?: (point: ChartDataPoint) => void;
+    /** Index of the data point whose tooltip is open at the start (`defaultActiveIndex` of the chart) */
+    defaultActiveIndex?: number;
+    /** True after Escape, until the next pointer move or arrow key: the tooltip is hidden */
+    isTooltipHidden: boolean;
+    /** Hides the tooltip until the next pointer move, arrow key or Enter (Escape) */
+    hideTooltip: () => void;
+    /** The active data point, kept for the Space key. Written by `ChartActivePointTracker`. */
+    activePointRef: RefObject<ChartDataPoint | undefined>;
+    /** Sets the text of the live region that announces the active data point */
+    announce: (text: string) => void;
+  };
 
 export const ChartContext = createContext<ChartContextValue | undefined>(
   undefined
@@ -63,13 +76,16 @@ export const useChartContext = (): ChartContextValue => {
 /**
  * Props for every Recharts `Tooltip` of a Nimbus chart: Escape hides it, and
  * `defaultActiveIndex` opens it at the start.
- * @returns `active` (false while hidden, otherwise left to Recharts) and `defaultIndex`
+ * @returns `active` (false while hidden, otherwise left to Recharts), `defaultIndex` and `cursor`
  */
 export const useChartTooltipProps = () => {
-  const { isTooltipHidden, defaultActiveIndex } = useChartContext();
+  const { isTooltipHidden, defaultActiveIndex, showTooltipCursor } =
+    useChartContext();
   return {
     active: isTooltipHidden ? false : undefined,
     defaultIndex: defaultActiveIndex,
+    // `undefined` keeps the Recharts cursor
+    cursor: showTooltipCursor ? undefined : false,
   };
 };
 

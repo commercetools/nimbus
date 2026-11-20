@@ -7,6 +7,12 @@ export type ChartSwatchProps = {
   seriesKey: string;
   /** Color of the series, a CSS value */
   color: string;
+  /**
+   * The mark: a color swatch, a line or a dashed line. An `icon` of the
+   * config entry replaces any of them.
+   * @default "swatch"
+   */
+  indicator?: "swatch" | "line" | "dashed";
 };
 
 /**
@@ -17,13 +23,41 @@ export type ChartSwatchProps = {
  * It is hidden from assistive technology; the text label next to it carries
  * the name.
  */
-export const ChartSwatch = ({ seriesKey, color }: ChartSwatchProps) => {
+export const ChartSwatch = ({
+  seriesKey,
+  color,
+  indicator = "swatch",
+}: ChartSwatchProps) => {
   const { config } = useChartContext();
   const icon = Object.hasOwn(config, seriesKey)
     ? config[seriesKey].icon
     : undefined;
 
   if (icon === undefined || icon === null) {
+    if (indicator === "line") {
+      return (
+        <ChartLegendSwatchSlot
+          aria-hidden="true"
+          style={{ color }}
+          width="0.25em"
+          height="1em"
+          borderRadius="{radii.50}"
+        />
+      );
+    }
+    if (indicator === "dashed") {
+      return (
+        <ChartLegendSwatchSlot
+          aria-hidden="true"
+          style={{ color }}
+          width="0"
+          height="1em"
+          borderRadius="0"
+          backgroundColor="transparent"
+          borderInlineStart="0.125em dashed currentColor"
+        />
+      );
+    }
     return <ChartLegendSwatchSlot aria-hidden="true" style={{ color }} />;
   }
   return (

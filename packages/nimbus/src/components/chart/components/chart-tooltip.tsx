@@ -2,6 +2,10 @@ import { useEffect } from "react";
 import { useNumberFormatter } from "react-aria";
 import type { TooltipContentProps } from "recharts";
 import { useChartContext } from "../chart.context";
+import type {
+  ChartTooltipIndicator,
+  ChartTooltipOptionProps,
+} from "../chart.types";
 import { ChartSwatch } from "./chart-swatch";
 import {
   ChartTooltipItemSlot,
@@ -44,6 +48,15 @@ export type ChartTooltipProps = Partial<
    * example the name of a ring in a stacked radial chart.
    */
   labelKey?: string;
+  /**
+   * Draws your own content instead of the label and the rows. It overrides
+   * `renderTooltipContent` of the chart.
+   */
+  renderTooltipContent?: ChartTooltipOptionProps["renderTooltipContent"];
+  /** Overrides `tooltipIndicator` of the chart */
+  tooltipIndicator?: ChartTooltipIndicator;
+  /** Overrides `showTooltipLabel` of the chart */
+  showTooltipLabel?: boolean;
 };
 
 /**
@@ -79,8 +92,17 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
       : nameKey === undefined
         ? props.label
         : undefined;
-  const { series, announce, valueFormatter, tooltipLabelFormatter } =
-    useChartContext();
+  const {
+    series,
+    announce,
+    valueFormatter,
+    tooltipLabelFormatter,
+    ...chartOptions
+  } = useChartContext();
+  const renderContent =
+    props.renderTooltipContent ?? chartOptions.renderTooltipContent;
+  const indicator = props.tooltipIndicator ?? chartOptions.tooltipIndicator;
+  const isLabelShown = props.showTooltipLabel ?? chartOptions.showTooltipLabel;
   const numberFormatter = useNumberFormatter();
 
   let categoryLabel: string | undefined;
@@ -167,14 +189,40 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
 
   if (rows.length === 0) return null;
 
+  const visibleLabel =
+    isLabelShown && label !== undefined && label !== "" ? String(label) : "";
+
+  // Custom content sits in the same box. The live region keeps the default text.
+  if (renderContent) {
+    return (
+      <ChartTooltipSlot aria-hidden="true">
+        {renderContent({
+          label: visibleLabel,
+          items: rows.map(({ item, value }) => ({
+            key: item.key,
+            label: item.label,
+            color: item.color,
+            value: Number(value),
+          })),
+        })}
+      </ChartTooltipSlot>
+    );
+  }
+
   return (
     <ChartTooltipSlot aria-hidden="true">
-      {label !== undefined && label !== "" && (
-        <ChartTooltipLabelSlot>{String(label)}</ChartTooltipLabelSlot>
+      {visibleLabel !== "" && (
+        <ChartTooltipLabelSlot>{visibleLabel}</ChartTooltipLabelSlot>
       )}
       {rows.map(({ rowKey, item, value }) => (
         <ChartTooltipItemSlot key={rowKey}>
-          <ChartSwatch seriesKey={item.key} color={item.color} />
+          {indicator !== "none" && (
+            <ChartSwatch
+              seriesKey={item.key}
+              color={item.color}
+              indicator={indicator}
+            />
+          )}
           <span>{item.label}</span>
           <ChartTooltipValueSlot>{formatValue(value)}</ChartTooltipValueSlot>
         </ChartTooltipItemSlot>

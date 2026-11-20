@@ -55,6 +55,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
     onKeyDownCapture,
     onMouseMove,
     seriesKeys,
+    renderTooltipContent,
+    tooltipIndicator = "swatch",
+    showTooltipLabel = true,
+    showTooltipCursor = true,
+    legendPosition = "bottom",
     centerContent,
     centerLabel,
     children,
@@ -116,6 +121,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
       hideTooltip,
       activePointRef,
       announce: setAnnouncement,
+      renderTooltipContent,
+      tooltipIndicator,
+      showTooltipLabel,
+      showTooltipCursor,
+      legendPosition,
     }),
     [
       data,
@@ -133,6 +143,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
       defaultActiveIndex,
       isTooltipHidden,
       hideTooltip,
+      renderTooltipContent,
+      tooltipIndicator,
+      showTooltipLabel,
+      showTooltipCursor,
+      legendPosition,
     ]
   );
 
@@ -231,6 +246,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
           setIsTooltipHidden(false);
         }}
       >
+        {isLegendShown && legendPosition === "top" && <ChartLegend />}
         <ChartPlotSlot>
           <ResponsiveContainer width="100%" height="100%">
             {children}
@@ -241,7 +257,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
             </ChartCenterSlot>
           )}
         </ChartPlotSlot>
-        {isLegendShown && <ChartLegend />}
+        {isLegendShown && legendPosition === "bottom" && <ChartLegend />}
         {centerLabel && (
           <VisuallyHidden as="div" id={centerLabelId}>
             {centerLabel}
