@@ -236,3 +236,417 @@ describe("Chart - Interaction", () => {
     expect(within(legend).getByText("Trend")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section percent-stacks
+ * @docs-title Percent Stack Tests
+ * @docs-description Check that a composed chart with a percent stack and a Y axis keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 6
+ */
+describe("Chart - Percent stacks", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders the percent stack with its name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Share of visitors per month, desktop and mobile"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot stackMode="percent">
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.YAxis tickCount={5} />
+            <Chart.Tooltip />
+            <Chart.Area dataKey="desktop" stacked />
+            <Chart.Area dataKey="mobile" stacked />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Share of visitors per month, desktop and mobile",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section bar-size
+ * @docs-title Bar Size and Corner Tests
+ * @docs-description Check that a composed chart with stacked bars, a bar size and a corner radius keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 7
+ */
+describe("Chart - Bar size and corners", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders the stacked bars with their name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Visitors per month, stacked bars with round corners"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="desktop" stacked barSize={32} barRadius={6} />
+            <Chart.Bar dataKey="mobile" stacked barSize={32} barRadius={6} />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Visitors per month, stacked bars with round corners",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section value-and-category-labels
+ * @docs-title Value and Category Label Tests
+ * @docs-description Check that a composed chart with value and category labels on its bars and line keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 8
+ */
+describe("Chart - Value and category labels", () => {
+  const data = [
+    { month: "Jan", orders: 86, trend: 150 },
+    { month: "Feb", orders: 105, trend: 170 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the labels with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with labels"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar
+              dataKey="orders"
+              showValueLabels
+              showCategoryLabels
+              categoryKey="month"
+            />
+            <Chart.Line
+              dataKey="trend"
+              showValueLabels
+              showCategoryLabels
+              categoryKey="month"
+            />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with labels",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section bar-colors
+ * @docs-title Bar Color Tests
+ * @docs-description Check that a composed chart with bars colored by category and a negative color keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 9
+ */
+describe("Chart - Bar colors by category", () => {
+  const data = [
+    { month: "Jan", quarter: "Q1", change: 120 },
+    { month: "Feb", quarter: "Q1", change: -40 },
+    { month: "Apr", quarter: "Q2", change: 150 },
+    { month: "May", quarter: "Q2", change: -20 },
+  ];
+
+  const config = {
+    Q1: { label: "Q1", palette: "ctviolet" },
+    Q2: { label: "Q2", palette: "teal" },
+  } as const;
+
+  it("lists the categories in the legend and keeps the name", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Change per month, by quarter"
+          data={data}
+          config={config}
+          series={["Q1", "Q2"]}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar
+              dataKey="change"
+              colorByCategory
+              categoryKey="quarter"
+              negativePalette="red"
+            />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Change per month, by quarter" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Q1")).toBeInTheDocument();
+    expect(within(legend).getByText("Q2")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section line-dots-and-curves
+ * @docs-title Line Curve and Dot Tests
+ * @docs-description Check that a composed line with a linear curve, dots and a gap keeps its name. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 10
+ */
+describe("Chart - Line curves and dots", () => {
+  const data = [
+    { month: "Jan", trend: 150 },
+    { month: "Feb", trend: 220 },
+    { month: "Mar", trend: null },
+    { month: "Apr", trend: 240 },
+  ];
+
+  const config = {
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the line with its name", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Trend per month, with a missing month"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Line
+              dataKey="trend"
+              curve="linear"
+              showDots
+              dotSize={5}
+              connectNulls
+            />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Trend per month, with a missing month",
+      })
+    ).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section custom-marks
+ * @docs-title Custom Mark Tests
+ * @docs-description Check that a composed line with a render function for its points keeps its name. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 11
+ */
+describe("Chart - Custom marks", () => {
+  const data = [
+    { month: "Jan", trend: 150 },
+    { month: "Feb", trend: 220 },
+    { month: "Mar", trend: 260 },
+  ];
+
+  const config = {
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the custom marks with the name", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Trend per month, highest month marked"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Line
+              dataKey="trend"
+              renderDot={(point) => (
+                <circle
+                  cx={point.x}
+                  cy={point.y}
+                  r={6}
+                  fill="none"
+                  stroke={point.color}
+                  strokeWidth={3}
+                />
+              )}
+            />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Trend per month, highest month marked",
+      })
+    ).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section area-fill
+ * @docs-title Area Fill Tests
+ * @docs-description Check that a composed chart with a solid area and a joined gap keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 12
+ */
+describe("Chart - Area fill", () => {
+  const data = [
+    { month: "Jan", visitors: 186, signups: 40 },
+    { month: "Feb", visitors: 305, signups: null },
+    { month: "Mar", visitors: 237, signups: 60 },
+  ];
+
+  const config = {
+    visitors: { label: "Visitors", palette: "ctviolet" },
+    signups: { label: "Sign-ups", palette: "teal" },
+  } as const;
+
+  it("renders the areas with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Visitors and sign-ups per month"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Area dataKey="visitors" areaFill="solid" curve="linear" />
+            <Chart.Area dataKey="signups" connectNulls />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors and sign-ups per month" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Visitors")).toBeInTheDocument();
+    expect(within(legend).getByText("Sign-ups")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section legend-icons
+ * @docs-title Legend Icon Tests
+ * @docs-description Check that a composed chart whose series have icons keeps its name, and that the legend still lists each series by its text label. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 13
+ */
+describe("Chart - Legend icons", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+  ];
+
+  const icon = (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
+      <circle cx="12" cy="12" r="10" />
+    </svg>
+  );
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet", icon },
+    trend: { label: "Trend", palette: "orange", icon },
+  } as const;
+
+  it("lists each series with its text label next to the icon", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with icons in the legend"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="orders" />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with icons in the legend",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});

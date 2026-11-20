@@ -2,7 +2,8 @@
 id: Components-Chart
 title: Chart
 exportName: Chart
-description: Parts to build a custom chart, for example bars and a line in one chart.
+description:
+  Parts to build a custom chart, for example bars and a line in one chart.
 lifecycleState: Experimental
 order: 999
 menu:
@@ -25,23 +26,26 @@ Colors, labels, tooltip, legend, and the loading and empty states are the same
 as in the other charts.
 
 > [!WARNING]\
-> **Experimental.** `Chart` is experimental in this first release and may
-> change in a later version.
+> **Experimental.** `Chart` is experimental in this first release and may change
+> in a later version.
 
 For one bar, line or area chart, use `BarChart`, `LineChart` or `AreaChart`.
 They are simpler. Pie, radar and radial charts cannot be composed.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `Chart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `Chart` and the chart types come from `@commercetools/nimbus`.
 
 ### Parts
 
 - `Chart.Root`: the container. It takes the rows, the label and color of each
   series, and the accessible name.
-- `Chart.Plot`: the drawing area inside the root.
-- `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and the
-  tooltip.
+- `Chart.Plot`: the drawing area inside the root. It can show stacked series as
+  100 percent (experimental).
+- `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and
+  the tooltip.
 - `Chart.YAxis` (experimental): the value labels of the y axis.
-- `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix.
+- `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix. Each
+  part has options for its shape, its labels and its colors (experimental).
 
 ### Resources
 
@@ -51,8 +55,8 @@ Nimbus installs `recharts` and `react-is` with it. You never import from `rechar
 
 ### Bars and a line
 
-Each series part names its data key. Its color and label come from the config
-of the root, so the chart and its legend always match.
+Each series part names its data key. Its color and label come from the config of
+the root, so the chart and its legend always match.
 
 ```jsx live
 const App = () => {
@@ -142,6 +146,82 @@ experimental:
 Without a value format, numbers use the default number format of the user's
 locale.
 
+### 100 percent stacks
+
+These options are experimental and may change in a later version.
+
+With `stackMode` set to `"percent"` on `Chart.Plot`, each category adds up to
+the full height of the chart. The chart then shows how each category is split
+between its series. The y axis shows percent labels, so add `Chart.YAxis` to
+show them. Set `stacked` on each `Chart.Area` or `Chart.Bar` that belongs to the
+stack.
+
+### Bar size and corners
+
+These options are experimental and may change in a later version.
+
+`barSize` sets the thickness of each bar. `barRadius` rounds the corners of the
+bars. In a stack, only the outer ends of the stack are rounded. This assumes
+that the stacked bars are the first and the last series of the chart.
+
+### Value and category labels
+
+These options are experimental and may change in a later version.
+
+`showValueLabels` writes the value on each bar, or above each point of a line.
+`showCategoryLabels` writes the category name in the same place. Set
+`categoryKey` to the data field that holds the name, for example the month. The
+value format of the chart formats the values.
+
+### Colors by category and negative values
+
+These options are experimental and may change in a later version.
+
+`colorByCategory` colors each bar with the color of its category, instead of one
+color for the series. The `series` of the chart then list the categories, so the
+legend shows them. Use it with one series.
+
+`negativePalette` sets the color of the bars that are below zero. It takes
+priority over `colorByCategory` for those bars. The legend does not list this
+color. The bar also sits below the zero line, so color is not the only signal.
+
+### Line curves and dots
+
+These options are experimental and may change in a later version.
+
+`curve` sets how the line joins its points. `"monotone"` is smooth and does not
+go past the data values. It is the default. `"linear"` joins the points with
+straight lines, and `"step"` draws steps. `showDots` draws a dot at each point,
+and `dotSize` sets the radius of the dots. `connectNulls` joins the line across
+missing values, instead of leaving a gap.
+
+### Custom marks on a line
+
+These options are experimental and may change in a later version.
+
+`renderDot` draws your own mark at each point of a line, instead of the default
+dot. Return `null` to draw nothing at a point. The mark is decorative. Assistive
+technology skips it, it does not react to the pointer, and it cannot get focus.
+Do not use color as the only signal. Show any information of the mark in the
+tooltip or the legend too.
+
+### Area fill
+
+These options are experimental and may change in a later version.
+
+`areaFill` sets the fill of an area. The default is a gradient. It fades from
+the series color at the line to almost transparent at the baseline. `"solid"` is
+one flat, lighter color of the series. `curve` and `connectNulls` on
+`Chart.Area` work as they do on `Chart.Line`.
+
+### Legend icons
+
+These options are experimental and may change in a later version.
+
+Set `icon` on a series in `config` to show an icon in the legend and the
+tooltip, in place of the color swatch. The icon takes the series color. The text
+label stays, so the icon is never the only signal.
+
 ## Interaction
 
 People can use the chart with a pointer or with a keyboard.
@@ -168,19 +248,23 @@ These interactions are experimental. A developer sets them up:
 
 ### Best practices
 
-- Write an `aria-label` that says what the chart shows and for which period,
-  or point `aria-labelledby` at a visible heading that does.
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
 - Keep the number of series low. In a chart with several lines, set
   `strokeDasharray` on `Chart.Line`, so color is not the only signal.
 - Leave out `Chart.Grid` or `Chart.Tooltip` to hide them.
+- Show any information of a custom mark (`renderDot`) in the tooltip or the
+  legend too.
 
 ### When to use
 
 > [!TIP]\
-> Use `Chart` for a chart that mixes bars, lines and areas, for example values and their trend.
+> Use `Chart` for a chart that mixes bars, lines and areas, for example values
+> and their trend.
 
 > [!CAUTION]\
-> Do not use `Chart` for one bar, line or area chart. Use `BarChart`, `LineChart` or `AreaChart`, which need less code.
+> Do not use `Chart` for one bar, line or area chart. Use `BarChart`,
+> `LineChart` or `AreaChart`, which need less code.
 
 ## Accessibility
 
@@ -188,8 +272,11 @@ These interactions are experimental. A developer sets them up:
 - Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
   the data points and show the tooltip. Enter hides the tooltip and shows it
   again.
-- A polite live region announces the values of the active data point to a
-  screen reader.
+- A polite live region announces the values of the active data point to a screen
+  reader.
 - The legend is always shown for two or more series, so color is never the only
   way to tell series apart.
 - Chart colors are the palette solids that Nimbus verifies with APCA.
+- A custom mark from `renderDot` is decorative. Assistive technology skips it.
+- A legend icon is hidden from assistive technology. The text label names the
+  series.
