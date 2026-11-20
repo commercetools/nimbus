@@ -58,7 +58,8 @@ export const Chart = {
   /**
    * # Chart.Grid
    *
-   * Horizontal grid lines. Leave it out to hide the grid.
+   * Grid lines: horizontal by default, vertical with `vertical`. Leave it out
+   * to hide the grid.
    *
    * @example
    * ```tsx

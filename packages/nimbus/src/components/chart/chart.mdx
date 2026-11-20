@@ -44,6 +44,8 @@ Nimbus installs `recharts` and `react-is` with it. You never import from
 - `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and
   the tooltip.
 - `Chart.YAxis` (experimental): the value labels of the y axis.
+- `Chart.ReferenceLine` and `Chart.ReferenceArea` (experimental): a line or a
+  shaded range at a fixed value. Each one has a label.
 - `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix. Each
   part has options for its shape, its labels and its colors (experimental).
 
@@ -222,6 +224,71 @@ Set `icon` on a series in `config` to show an icon in the legend and the
 tooltip, in place of the color swatch. The icon takes the series color. The text
 label stays, so the icon is never the only signal.
 
+### Reference marks
+
+These options are experimental and may change in a later version.
+
+`Chart.ReferenceLine` draws a dashed line at one value, for example a target. Set
+`y` for a horizontal line at a value of the y axis. Set `x` for a vertical line at
+a category of the x axis. A line outside the range of the axis is not drawn.
+
+`Chart.ReferenceArea` shades a range behind the series, for example a goal range.
+Set `y1` and `y2` for a range of the y axis, `x1` and `x2` for a range of
+categories, or both. The bars and lines are drawn in front of the area.
+
+`label` is required on both parts, for example `"Target"` or `"Goal range"`. The
+text is drawn next to the line or inside the area. So the meaning is never only a
+dash or a color.
+
+### Plot margin, grid and axis lines
+
+These options are experimental and may change in a later version.
+
+`margin` on `Chart.Plot` sets the space around the plot, in pixels. The left and
+right sides have 12 px by default. Leave space for labels at the top, or for a
+wide axis label.
+
+`vertical` on `Chart.Grid` adds vertical grid lines. It is off by default.
+`horizontal` on `Chart.Grid` controls the horizontal grid lines. They are on by
+default. Set it to `false` to hide them.
+
+`showAxisLine` draws the line of an axis, and `showTickLine` draws its tick
+marks. Both are off by default on `Chart.XAxis` and `Chart.YAxis`.
+
+### Legend position
+
+These options are experimental and may change in a later version.
+
+`legendPosition` puts the legend above the plot with `"top"`, or below it with
+`"bottom"`. The default is `"bottom"`. Every chart accepts this option too. The
+legend is shown for two or more series. With one series, set `showLegend` to show
+it. The position applies only when the legend is shown.
+
+### Tooltip content and appearance
+
+These options are experimental and may change in a later version.
+
+`tooltipIndicator` sets the mark in front of each row of the tooltip. The mark is
+a color `"swatch"` (the default), a `"line"`, a `"dashed"` line, or `"none"`. An
+icon from `config` replaces the mark, unless the value is `"none"`. The series
+label stays in every case, so color is not the only signal.
+
+`showTooltipLabel` shows or hides the label at the top of the tooltip, for example
+the month. It is on by default. When it is off, a screen reader still announces
+the label.
+
+`showTooltipCursor` shows or hides the cursor, which is the highlight of the
+active category while the tooltip is open. It is on by default.
+
+`renderTooltipContent` replaces the label and the rows inside the tooltip box with
+your own content. Screen readers still hear the default text. Your content is
+hidden from assistive technology, so it must not hold anything that is not also
+in the data.
+
+Set these options on `Chart.Root` for the whole chart, or on `Chart.Tooltip` for
+one tooltip. A value on `Chart.Tooltip` overrides the same option of `Chart.Root`.
+Every chart accepts these options, not only `Chart.Root`.
+
 ## Interaction
 
 People can use the chart with a pointer or with a keyboard.
@@ -280,3 +347,7 @@ These interactions are experimental. A developer sets them up:
 - A custom mark from `renderDot` is decorative. Assistive technology skips it.
 - A legend icon is hidden from assistive technology. The text label names the
   series.
+- A reference line or area needs a `label`, so its meaning is never only a dash
+  or a color.
+- Custom tooltip content from `renderTooltipContent` is hidden from assistive
+  technology. A screen reader hears the default text of the tooltip.

@@ -537,6 +537,221 @@ const App = () => {
 };
 ```
 
+### Reference marks
+
+These props are experimental and may change in a later version.
+
+- `Chart.ReferenceLine` draws a dashed line at a fixed value. Set `y` for a
+  horizontal line, in the units of the y axis. Set `x` for a vertical line at a
+  category of the x axis. A line outside the range of the axis is not drawn.
+- `Chart.ReferenceArea` draws a shaded area behind the series. Set `y1` and `y2`
+  for a range on the y axis, `x1` and `x2` for a range of categories, or both.
+- `label` is required on both parts. It is the text next to the line or inside
+  the area, so the meaning of the line or the area is never only a dash or a
+  color.
+
+The example draws a goal range from 200 to 300, a target line at 250, and a
+vertical line at March. The bars and the line are drawn in front of the range.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with a goal and a target"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis tickCount={4} />
+        <Chart.Tooltip />
+        <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
+        <Chart.ReferenceLine y={250} label="Target" />
+        <Chart.ReferenceLine x="Mar" label="Launch" />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Plot margin, grid and axis lines
+
+These props are experimental and may change in a later version.
+
+- `margin` on `Chart.Plot` sets the space around the plot, in px. Pass an object
+  with any of `top`, `right`, `bottom` and `left`. Set only the sides you want to
+  change: they are merged over the default `{ left: 12, right: 12 }`. Leave space
+  for labels at the top, or for a wide axis label.
+- `vertical` on `Chart.Grid` (default `false`) draws vertical grid lines.
+  `horizontal` on `Chart.Grid` (default `true`) draws horizontal grid lines. Set
+  `horizontal={false}` to show only the vertical lines.
+- `showAxisLine` on `Chart.XAxis` or `Chart.YAxis` (default `false`) draws the
+  line of the axis. `showTickLine` (default `false`) draws the tick marks.
+
+The example draws vertical grid lines, the axis lines and a top margin. The top
+margin leaves space above the plot for the value labels of the bars.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with vertical grid lines"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot margin={{ top: 32 }}>
+        <Chart.Grid vertical />
+        <Chart.XAxis dataKey="month" showAxisLine showTickLine />
+        <Chart.YAxis tickCount={4} showAxisLine />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" showValueLabels />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Legend position
+
+These props are experimental and may change in a later version.
+
+- `legendPosition` on `Chart.Root` puts the legend above the plot with `"top"`,
+  or below it with `"bottom"`. The default is `"bottom"`. Every chart accepts
+  this prop too.
+
+The legend is shown for two or more series, or for one series with `showLegend`.
+The position applies only when the legend is shown.
+
+The example puts the legend above the plot.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with the legend on top"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+      legendPosition="top"
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Tooltip content and appearance
+
+These props are experimental and may change in a later version.
+
+- `tooltipIndicator` (`"swatch"`, `"line"`, `"dashed"` or `"none"`, default
+  `"swatch"`) sets the mark in front of each row of the tooltip. `"line"` draws a
+  narrow line and `"dashed"` draws a dashed line, both in the series color. An
+  `icon` in `config` replaces the mark, unless `tooltipIndicator` is `"none"`.
+  The series label stays in every case, and the text that a screen reader
+  announces does not change.
+- `showTooltipLabel` (default `true`) shows or hides the label at the top of the
+  tooltip. When it is `false`, a screen reader still announces the label.
+- `showTooltipCursor` (default `true`) shows or hides the cursor, which is the
+  highlight of the active category.
+- `renderTooltipContent` takes a function that receives `{ label, items }`. Its
+  return value replaces the label and the rows inside the tooltip box. `label` is
+  an empty string when there is no label or when it is hidden. `items` has one
+  entry for each series of the active data point, with `key`, `label`, `color`
+  and `value`. The custom content is hidden from assistive technology, and screen
+  readers still hear the default text. Do not put anything in it that is not also
+  in the data.
+
+On `Chart.Tooltip`, the same props override the props of `Chart.Root`:
+
+```tsx
+<Chart.Tooltip tooltipIndicator="none" showTooltipCursor={false} />
+```
+
+The example shows each row with a line mark, hides the cursor, and replaces the
+label and the rows with its own content. The values come from the same data.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with a custom tooltip"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+      tooltipIndicator="line"
+      showTooltipCursor={false}
+      renderTooltipContent={({ label, items }) => (
+        <div>
+          <Text fontWeight="600">{label}</Text>
+          {items.map((item) => (
+            <div key={item.key}>
+              {item.label}: {item.value}
+            </div>
+          ))}
+        </div>
+      )}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` on `Chart.Root` shows a skeleton and sets `aria-busy`. An empty
@@ -643,6 +858,12 @@ const App = () => {
   only signal.
 - A legend icon from `icon` is hidden from assistive technology. The text label
   still names the series.
+- A reference line or area has a required `label`, so its meaning is never only
+  a dash or a color.
+- Custom tooltip content from `renderTooltipContent` is hidden from assistive
+  technology. Screen readers still hear the default text of the tooltip.
+- With `showTooltipLabel={false}`, the label is hidden on screen. A screen reader
+  still announces it.
 
 ## API reference
 

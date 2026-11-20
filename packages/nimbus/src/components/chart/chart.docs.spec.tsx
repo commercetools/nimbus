@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import { Chart, NimbusProvider } from "@commercetools/nimbus";
+import { Chart, NimbusProvider, Text } from "@commercetools/nimbus";
 
 /**
  * @docs-section legend
@@ -642,6 +642,217 @@ describe("Chart - Legend icons", () => {
     expect(
       screen.getByRole("group", {
         name: "Orders and trend per month, with icons in the legend",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section reference-marks
+ * @docs-title Reference Mark Tests
+ * @docs-description Check that a composed chart with a reference line and a reference area keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 14
+ */
+describe("Chart - Reference marks", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the reference marks with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with a goal and a target"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.YAxis tickCount={4} />
+            <Chart.Tooltip />
+            <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
+            <Chart.ReferenceLine y={250} label="Target" />
+            <Chart.ReferenceLine x="Mar" label="Launch" />
+            <Chart.Bar dataKey="orders" />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with a goal and a target",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section margin-grid-axis-lines
+ * @docs-title Plot Margin, Grid and Axis Line Tests
+ * @docs-description Check that a composed chart with a plot margin, vertical grid lines and axis lines keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 15
+ */
+describe("Chart - Plot margin, grid and axis lines", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the margin, grid and axis lines with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with vertical grid lines"
+          data={data}
+          config={config}
+        >
+          <Chart.Plot margin={{ top: 32 }}>
+            <Chart.Grid vertical />
+            <Chart.XAxis dataKey="month" showAxisLine showTickLine />
+            <Chart.YAxis tickCount={4} showAxisLine />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="orders" showValueLabels />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with vertical grid lines",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section legend-position
+ * @docs-title Legend Position Tests
+ * @docs-description Check that a composed chart with the legend above the plot keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 16
+ */
+describe("Chart - Legend position", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the legend above the plot with the name", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with the legend on top"
+          data={data}
+          config={config}
+          legendPosition="top"
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="orders" />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with the legend on top",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section tooltip-content
+ * @docs-title Tooltip Content and Appearance Tests
+ * @docs-description Check that a composed chart with a custom tooltip and line marks keeps its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 17
+ */
+describe("Chart - Tooltip content and appearance", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the custom tooltip with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with a custom tooltip"
+          data={data}
+          config={config}
+          tooltipIndicator="line"
+          showTooltipCursor={false}
+          renderTooltipContent={({ label, items }) => (
+            <div>
+              <Text fontWeight="600">{label}</Text>
+              {items.map((item) => (
+                <div key={item.key}>
+                  {item.label}: {item.value}
+                </div>
+              ))}
+            </div>
+          )}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="orders" />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with a custom tooltip",
       })
     ).toBeInTheDocument();
     const legend = screen.getByRole("list");
