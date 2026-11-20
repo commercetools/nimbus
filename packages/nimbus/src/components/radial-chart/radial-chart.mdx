@@ -29,13 +29,15 @@ the value.
 > **Experimental.** `RadialChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
 
 A chart is given the rows of data, the field that holds the category name
 (`nameKey`), the field that holds the value (`valueKey`), and a label and color
 for each category. It fills the width of its container and has a default aspect
 ratio. Rings are separated by a 2 px stroke in the page color, and the tooltip
-shows the values of one data point. Use one row per category: a repeated category draws a second mark in the same color, and the legend lists it once.
+shows the values of one data point. Use one row per category: a repeated
+category draws a second mark in the same color, and the legend lists it once.
 
 ### Resources
 
@@ -175,7 +177,8 @@ once.
 Each ring starts at the top and grows clockwise. A ring shows a relative size,
 not a share of a total: the ring with the largest value is a full circle, and
 every other ring is drawn relative to it. A light gray track behind each ring
-shows the full circle. Read the exact values in the tooltip.
+shows the full circle, or the sweep when `startAngle` and `endAngle` are set.
+Read the exact values in the tooltip.
 
 ### Progress ring
 
@@ -208,6 +211,280 @@ const App = () => {
 };
 ```
 
+### Hole size, angles and rounded ends
+
+`innerRadius` sets the size of the hole in the middle, as a percent of the outer
+radius. Use a value from `0` to `95`. The default is `20`. A value outside that
+range is set to the nearest limit. A bigger hole leaves more room for content in
+the middle, and the rings get thinner.
+
+`startAngle` and `endAngle` set where the rings start and end, in degrees
+clockwise from 12 o'clock. The defaults are `0` and `360`, which draw a full
+circle. The sweep is the angle from `startAngle` to `endAngle`. A sweep larger
+than 360 degrees is limited to 360 degrees. A smaller sweep draws part of a
+circle, for example a half circle.
+
+`cornerRadius` rounds the ends of the rings, in px. The default is `0`, which
+keeps the ends square. Use it when the ends should look round.
+
+These options are experimental and may change in a later version.
+
+The example draws three quarters of a circle, from 12 o'clock to 9 o'clock.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, three quarters"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      startAngle={0}
+      endAngle={270}
+      cornerRadius={8}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Grid
+
+`showGrid` draws circle grid lines behind the rings. It is off by default. Use
+it when the circle lines help the reader see the rings.
+
+This option is experimental and may change in a later version.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, with grid"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showGrid
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on rings
+
+`showLabels` writes a label at the start of each ring. The label text uses the
+text color for that ring color. By default the label shows the value. The value
+is written with `valueFormatter` when it is set. Set `labelContent` to `"name"`
+to show the category name instead. With `maxValue`, the label still shows the
+real value, not the clamped one. Labels work with a single `valueKey` only.
+
+Use labels when the reader should read the value or the name on the ring itself,
+without the tooltip. Use short names.
+
+These options are experimental and may change in a later version.
+
+The example writes the category name on each ring.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, with name labels"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="name"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Content in the middle
+
+`centerContent` puts content in the middle of the chart, for example a total and
+a caption. Text in it takes the Nimbus text color. The content is hidden from
+assistive technology, so a screen reader does not announce it. Set `centerLabel`
+for the text that a screen reader announces, for example "662 visitors in
+total". It is added to the accessible description of the chart. If the content
+shows information, set `centerLabel` too. A bigger hole, set with `innerRadius`,
+gives the content more room.
+
+These options are experimental and may change in a later version.
+
+The example shows a total in the middle. It uses `innerRadius` to make the hole
+bigger.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, total in the middle"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={50}
+      centerContent={
+        <Text fontSize="lg" fontWeight="bold">
+          662
+        </Text>
+      }
+      centerLabel="662 visitors in total"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Separators between rings
+
+`separator` sets how neighboring rings are set apart. The default, `"stroke"`,
+draws a 2 px line in the page color between them. `"none"` draws no line, so the
+colors of neighboring rings touch. With `"none"`, check that the two colors stay
+apart. Let labels or the legend show which ring is which.
+
+This option is experimental and may change in a later version.
+
+The example removes the line between the rings.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, without separator"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      separator="none"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Several values per row
+
+Pass an array of two or more keys as `valueKey` to draw several values for each
+row, for example the desktop and the mobile visitors of a month. With an array,
+`config` is keyed by the value key, not by the category name. Each value key
+takes its label and color from `config`, and the legend lists the value keys.
+
+- `stacked` puts the values of a row one after the other in one ring. Use it
+  when the parts of a row add up to a total. The full circle is then the largest
+  row total. The keyboard has one stop per row.
+- Without `stacked`, each value key draws its own ring next to the others. The
+  full circle is then the largest value.
+- `valueLabels` names the value keys in the tooltip, for example
+  `{ desktop: "On desktop" }`. It replaces the labels from `config` in the
+  tooltip. The legend keeps the labels from `config`.
+
+`stacked` and `valueLabels` only apply to an array `valueKey`. `showLabels`
+works with a single `valueKey` only. With an array, `maxValue` only sets the end
+of the scale.
+
+The array form, `stacked` and `valueLabels` are experimental and may change or
+be removed in future versions.
+
+The example draws the top half of a circle, with `startAngle` 270 and
+`endAngle` 450. Each row is one ring, and its two values are put one after the
+other.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "jan", desktop: 1260, mobile: 570 },
+    { month: "feb", desktop: 500, mobile: 300 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by month and device, half circle"
+      data={data}
+      nameKey="month"
+      valueKey={["desktop", "mobile"]}
+      stacked
+      startAngle={270}
+      endAngle={450}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+Without `stacked`, each value key draws its own ring. This example also names
+the value keys in the tooltip with `valueLabels`.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "jan", desktop: 1260, mobile: 570 },
+    { month: "feb", desktop: 500, mobile: 300 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by month and device, separate rings"
+      data={data}
+      nameKey="month"
+      valueKey={["desktop", "mobile"]}
+      valueLabels={{ desktop: "On desktop", mobile: "On mobile" }}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
 ## Colors
 
 Each category has a color. Choose it with the name of a palette in `config`, for
@@ -229,21 +506,30 @@ name each one.
 
 ## Interaction
 
-- **Pointer:** Move the pointer over a ring to see its values in the tooltip. The tooltip hides when the pointer or the focus leaves the chart.
-- **Keyboard:** Press the arrow keys to move from one ring to the next. Each move shows the tooltip of that ring. Press Escape to hide the tooltip. It shows again when the person presses an arrow key or moves the pointer.
-- **Click:** A click on a ring can start an action, for example filtering a table to that category. Do not make the click the only way to reach that action. Offer it in a second way too, such as a button, a list or a filter.
-- **Highlight:** A highlighted ring has a dashed outline. It is only a visual cue. It does not open the tooltip, and screen readers do not announce it. Show the same choice as text in the control that sets the highlight, such as a Select.
+- **Pointer:** Move the pointer over a ring to see its values in the tooltip.
+  The tooltip hides when the pointer or the focus leaves the chart.
+- **Keyboard:** Press the arrow keys to move from one ring to the next. Each
+  move shows the tooltip of that ring. Press Escape to hide the tooltip. It
+  shows again when the person presses an arrow key or moves the pointer.
+- **Click:** A click on a ring can start an action, for example filtering a
+  table to that category. Do not make the click the only way to reach that
+  action. Offer it in a second way too, such as a button, a list or a filter.
+- **Highlight:** A highlighted ring has a dashed outline. It is only a visual
+  cue. It does not open the tooltip, and screen readers do not announce it. Show
+  the same choice as text in the control that sets the highlight, such as a
+  Select.
 
 ## Guidelines
 
 ### Best practices
 
-- Write an `aria-label` that says what the chart shows and for which period,
-  or point `aria-labelledby` at a visible heading that does.
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
 - Keep the number of categories low. The default order has 11 palettes that are
   easy to tell apart; more categories reuse colors.
 - Use short, clear labels. They appear in the legend and the tooltip.
-- Do not rely on color alone. Keep the legend visible so series are told apart by their labels.
+- Do not rely on color alone. Keep the legend visible so series are told apart
+  by their labels.
 
 ### When to use
 
@@ -262,12 +548,15 @@ name each one.
 - Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
   the data points and show the tooltip. Enter hides the tooltip and shows it
   again.
-- A polite live region announces the values of the active data point to a
-  screen reader.
+- A polite live region announces the values of the active data point to a screen
+  reader.
 - The legend is always shown for two or more categories, so color is never the
   only way to tell categories apart. `showLegend` only matters for a chart with
   one category.
-- Rings that touch are separated by a 2 px stroke in the page color, so each
-  ring has a visible edge.
+- By default, rings that touch are separated by a 2 px stroke in the page color,
+  so each ring has a visible edge. With `separator="none"`, check that
+  neighboring colors stay apart.
+- Center content: `centerContent` is hidden from assistive technology. Set
+  `centerLabel` for the text that a screen reader announces.
 - The draw animation is off by default when the person prefers reduced motion.
   Use `isAnimationActive` to set it yourself.

@@ -10,7 +10,8 @@ tab-order: 3
 > **Experimental.** `RadialChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
 
 ### Import
 
@@ -172,7 +173,7 @@ const App = () => {
 Each ring starts at the top and grows clockwise. A ring shows a relative size,
 not a share of a total: the ring with the largest value is a full circle, and
 every other ring is drawn relative to it. A light gray track behind each ring
-shows the full circle.
+shows the full circle, or the sweep when `startAngle` and `endAngle` are set.
 
 ### Progress ring
 
@@ -204,6 +205,260 @@ const App = () => {
       maxValue={100}
       showLegend
       config={{ uploaded: { label: "Uploaded", palette: "teal" } }}
+    />
+  );
+};
+```
+
+### Hole size, angles and rounded ends
+
+`innerRadius` takes a number from `0` to `95`, as a percent of the outer radius.
+It defaults to `20`. Nimbus clamps the value to that range. It passes the value
+to Recharts as `innerRadius="<value>%"`, with `outerRadius="100%"`.
+
+`startAngle` and `endAngle` take degrees clockwise from 12 o'clock. They default
+to `0` and `360`. Recharts measures angles counterclockwise from 3 o'clock, so
+`toRechartsAngles` in `chart/utils/chart-angles.ts` converts them
+(`recharts = 90 - nimbus`). It also limits a sweep above 360 degrees to 360. The
+gray track uses the same angles. Keep the conversion in that function when you
+change the angles.
+
+`cornerRadius` is passed to the `RadialBar` in px. Without it the ends are
+square.
+
+These props are optional and experimental. They may change or be removed in a
+later version.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, three quarters"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      startAngle={0}
+      endAngle={270}
+      cornerRadius={8}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Grid
+
+`showGrid` (default `false`) renders `PolarGrid` with `gridType="circle"` behind
+the rings. It works with the single and the array form of `valueKey`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, with grid"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showGrid
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on rings
+
+`showLabels` (default `false`) adds a `LabelList` to the ring bar. Its content
+is `renderRingLabel` in `radial-chart.tsx`. It places the text at the start of
+each ring, and it sets the text fill with `getChartContrastColor` for the ring
+color.
+
+`labelContent` (default `"value"`) picks what the label shows. A value is
+formatted with `valueFormatter`, or with the number format of the user's
+language and region. The label reads the real value from the data row, so
+`maxValue` does not change it. Labels are drawn only for a single `valueKey`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, with name labels"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="name"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Content in the middle
+
+`centerContent` and `centerLabel` are part of `ChartCenterProps` in
+`chart/chart.types.ts`, and `ChartContainer` renders them. `centerContent` goes
+in a `ChartCenterSlot` with `aria-hidden="true"`. `centerLabel` goes in a
+visually hidden element. The id of that element is added to the
+`aria-describedby` of the chart group.
+
+These props are experimental and may change in a later version.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, total in the middle"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={50}
+      centerContent={
+        <Text fontSize="lg" fontWeight="bold">
+          662
+        </Text>
+      }
+      centerLabel="662 visitors in total"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Separators between rings
+
+`separator` (default `"stroke"`) sets the `stroke` of each ring. With `"none"`,
+the code sets `stroke="none"` and `strokeWidth={0}`. Otherwise it sets the
+background color and `2`. The same rule applies to the single-key `Cell` and to
+the `RadialSegment` of the array form.
+
+This prop is experimental and may change in a later version.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by browser, without separator"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      separator="none"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Several values per row
+
+An array `valueKey` with two or more keys renders `RadialMultiPlot`. It draws
+one `RadialBar` per key, with `RadialSegment`. With `stacked`, all bars share
+`stackId="stack"`, so Recharts stacks the values of a row in one ring. The first
+bar draws the gray track. An array with one key is drawn as the plain chart.
+
+The value keys are passed to `ChartContainer` as `seriesKeys`. So the legend
+lists them, and `config` is keyed by value key. The tooltip uses `ChartTooltip`
+with `labelKey={nameKey}` and `valueLabels`. A click reports the value key in
+`seriesKey`, see Events and default point. `highlightedIndex` outlines every
+ring of that row. With `stacked`, the keyboard has one stop per row.
+
+The array form, `stacked` and `valueLabels` are experimental and may change or
+be removed in future versions.
+
+The example draws the top half of a circle, with `startAngle` 270 and
+`endAngle` 450. Each row is one ring, and its two values are put one after the
+other.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "jan", desktop: 1260, mobile: 570 },
+    { month: "feb", desktop: 500, mobile: 300 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by month and device, half circle"
+      data={data}
+      nameKey="month"
+      valueKey={["desktop", "mobile"]}
+      stacked
+      startAngle={270}
+      endAngle={450}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+Without `stacked`, each value key draws its own ring. This example also names
+the value keys in the tooltip with `valueLabels`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "jan", desktop: 1260, mobile: 570 },
+    { month: "feb", desktop: 500, mobile: 300 },
+  ];
+  return (
+    <RadialChart
+      aria-label="Visitors by month and device, separate rings"
+      data={data}
+      nameKey="month"
+      valueKey={["desktop", "mobile"]}
+      valueLabels={{ desktop: "On desktop", mobile: "On mobile" }}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
     />
   );
 };
@@ -244,20 +499,39 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a later version. Without them, the chart works as before.
+These props are optional and experimental. They may change or be removed in a
+later version. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point when the active point changes, by pointer or by ArrowLeft and ArrowRight. It is called with `undefined` when the pointer or focus leaves the chart, or when Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks a ring, or presses Space while a data point is active. Enter still shows and hides the tooltip. The chart calls `preventDefault` for Space only when this prop is set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the data point whose tooltip is open when the chart first renders. Screen readers announce it. Without it, the tooltip starts closed.
-- `highlightedIndex` (experimental, a number) highlights one ring. See Highlighted ring below.
+- `onActiveDataPointChange` (experimental) is called with the active data point
+  when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
+  is called with `undefined` when the pointer or focus leaves the chart, or when
+  Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental) is called when the person clicks a ring, or
+  presses Space while a data point is active. Enter still shows and hides the
+  tooltip. The chart calls `preventDefault` for Space only when this prop is
+  set.
+- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+  data point whose tooltip is open when the chart first renders. Screen readers
+  announce it. Without it, the tooltip starts closed.
+- `highlightedIndex` (experimental, a number) highlights one ring. See
+  Highlighted ring below.
 
-Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the row in `data`, and `datum` is the row itself. `seriesKey` is set only for a click. On a radial chart it is the category name, for example `"chrome"`.
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
+row in `data`, and `datum` is the row itself. `seriesKey` is set only for a
+click. On a radial chart it is the category name, for example `"chrome"`. With
+an array `valueKey` it is the value key of the clicked ring, for example
+`"mobile"`.
 
-Do not make a click the only way to reach an action. Keep a second way to the same action, for example a button or a Select.
+Do not make a click the only way to reach an action. Keep a second way to the
+same action, for example a button or a Select.
 
-Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13 (Content on Hover or Focus), which requires that content shown on hover or focus can be dismissed without moving the pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13
+(Content on Hover or Focus), which requires that content shown on hover or focus
+can be dismissed without moving the pointer or the focus. The next arrow key or
+pointer move shows the tooltip again.
 
-In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when the chart loads. A click on a ring sets the text under the chart.
+In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when
+the chart loads. A click on a ring sets the text under the chart.
 
 ```jsx live-dev
 const App = () => {
@@ -291,9 +565,14 @@ const App = () => {
 
 ### Highlighted ring
 
-`highlightedIndex` (experimental) draws the ring at that index in `data` with a dashed outline. Use it to link the chart to a control outside the chart. It is a visual hint only: it does not open the tooltip, and screen readers do not announce it. So the control must show the choice as text. The example uses a Nimbus `Select`, which shows its selected option as text.
+`highlightedIndex` (experimental) draws the ring at that index in `data` with a
+dashed outline. Use it to link the chart to a control outside the chart. It is a
+visual hint only: it does not open the tooltip, and screen readers do not
+announce it. So the control must show the choice as text. The example uses a
+Nimbus `Select`, which shows its selected option as text.
 
-`highlightedIndex` takes a number. The example finds the index of the selected category with `findIndex`, and passes `undefined` when nothing is selected.
+`highlightedIndex` takes a number. The example finds the index of the selected
+category with `findIndex`, and passes `undefined` when nothing is selected.
 
 ```jsx live-dev
 const App = () => {
@@ -325,7 +604,9 @@ const App = () => {
         data={data}
         nameKey="browser"
         valueKey="visitors"
-        highlightedIndex={highlightedIndex === -1 ? undefined : highlightedIndex}
+        highlightedIndex={
+          highlightedIndex === -1 ? undefined : highlightedIndex
+        }
         config={{
           chrome: { label: "Chrome", palette: "ctviolet" },
           safari: { label: "Safari", palette: "orange" },
@@ -370,16 +651,19 @@ const App = () => {
 
 ### Accessibility
 
-Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe what the chart shows, for example "Visitors
-by browser".
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors by browser".
 
 - **Legend**: the legend is always shown for two or more categories, so color is
   never the only signal. `showLegend` only matters for one category.
-- **Marks**: rings that touch are separated by a 2 px stroke in the page color,
-  so each ring has a visible edge.
-- **Tooltip**: a polite live region (`role="status"`) in the chart root announces
-  the active data point to a screen reader. The visible tooltip is hidden from
-  assistive technology.
+- **Marks**: by default, rings that touch are separated by a 2 px stroke in the
+  page color, so each ring has a visible edge. With `separator="none"`, check
+  that neighboring colors stay apart.
+- **Center content**: `centerContent` is hidden from assistive technology. Set
+  `centerLabel` for the text that a screen reader announces.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
 - **Motion**: `isAnimationActive` defaults to off when the person prefers
   reduced motion.
 
