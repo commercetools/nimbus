@@ -27,6 +27,7 @@ type PieChartPlotProps = Pick<
   | "data"
   | "nameKey"
   | "valueKey"
+  | "valueLabels"
   | "innerRadius"
   | "highlightedIndex"
   | "startAngle"
@@ -67,6 +68,9 @@ const DEFAULT_END_ANGLE = -270;
  */
 const OUTER_RADIUS_RATIO = 0.8;
 
+/** The outer radius of the pie, in percent of Recharts' size */
+const OUTER_PERCENT = OUTER_RADIUS_RATIO * 100;
+
 /** How much larger (in px) a highlighted slice is drawn */
 const HIGHLIGHT_GROWTH = 10;
 
@@ -82,6 +86,7 @@ const PieChartPlot = ({
   data,
   nameKey,
   valueKey,
+  valueLabels,
   innerRadius = MIN_INNER_RADIUS,
   highlightedIndex,
   startAngle = DEFAULT_START_ANGLE,
@@ -107,6 +112,21 @@ const PieChartPlot = ({
     Math.max(MIN_INNER_RADIUS, innerRadius)
   );
   const innerRadiusPercent = clampedInnerRadius * OUTER_RADIUS_RATIO;
+
+  // One ring per value key. A single key is the plain pie.
+  const valueKeys = typeof valueKey === "string" ? [valueKey] : [...valueKey];
+  const multi = valueKeys.length >= 2;
+  const bandGap = 2;
+  const band =
+    (OUTER_PERCENT - innerRadiusPercent - bandGap * (valueKeys.length - 1)) /
+    valueKeys.length;
+  const ringRadii = (index: number) =>
+    multi
+      ? {
+          inner: innerRadiusPercent + index * (band + bandGap),
+          outer: innerRadiusPercent + index * (band + bandGap) + band,
+        }
+      : { inner: innerRadiusPercent, outer: OUTER_PERCENT };
 
   // Rows whose category is not in `config` are not drawn
   const slices = data.flatMap((row) => {
@@ -158,30 +178,30 @@ const PieChartPlot = ({
     );
   };
 
-  return (
-    <RechartsPieChart {...labelProps}>
-      {showTooltip && (
-        <Tooltip
-          content={<ChartTooltip nameKey={nameKey} />}
-          {...tooltipProps}
-        />
-      )}
-      <ChartActivePointTracker />
+  const rows = slices.map(({ row }) => row);
+  const renderRing = (key: string, ringIndex: number) => {
+    const radii = ringRadii(ringIndex);
+    // Labels are drawn on the outer ring only
+    const labelled = showLabels && ringIndex === valueKeys.length - 1;
+    return (
       <Pie
-        data={slices.map(({ row }) => row)}
-        dataKey={valueKey}
+        key={key}
+        // Several rings share the rows of the chart, so the keyboard has one
+        // stop per category, not one per ring
+        data={multi ? undefined : rows}
+        dataKey={key}
         nameKey={nameKey}
-        innerRadius={`${innerRadiusPercent}%`}
-        outerRadius="80%"
+        innerRadius={`${radii.inner}%`}
+        outerRadius={`${radii.outer}%`}
         // Angles are set only when the consumer sets one, so that the default
         // output stays as it was
         {...(startAngle === DEFAULT_START_ANGLE &&
         endAngle === DEFAULT_END_ANGLE
           ? {}
           : angles)}
-        label={showLabels ? (renderLabel as never) : false}
+        label={labelled ? (renderLabel as never) : false}
         labelLine={
-          showLabels && labelPosition === "outside" && showLabelLines
+          labelled && labelPosition === "outside" && showLabelLines
             ? { stroke: "var(--nimbus-colors-border-emphasized)" }
             : false
         }
@@ -218,6 +238,25 @@ const PieChartPlot = ({
           />
         ))}
       </Pie>
+    );
+  };
+
+  return (
+    <RechartsPieChart {...labelProps} data={multi ? rows : undefined}>
+      {showTooltip && (
+        <Tooltip
+          content={
+            <ChartTooltip
+              nameKey={nameKey}
+              valueKeys={multi ? valueKeys : undefined}
+              valueLabels={valueLabels}
+            />
+          }
+          {...tooltipProps}
+        />
+      )}
+      <ChartActivePointTracker />
+      {valueKeys.map(renderRing)}
     </RechartsPieChart>
   );
 };
@@ -257,6 +296,7 @@ export const PieChart = (props: PieChartProps) => {
   const {
     nameKey,
     valueKey,
+    valueLabels,
     innerRadius,
     highlightedIndex,
     startAngle,
@@ -277,6 +317,7 @@ export const PieChart = (props: PieChartProps) => {
         data={rest.data}
         nameKey={nameKey}
         valueKey={valueKey}
+        valueLabels={valueLabels}
         innerRadius={innerRadius}
         highlightedIndex={highlightedIndex}
         startAngle={startAngle}

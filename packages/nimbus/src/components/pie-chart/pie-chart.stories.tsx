@@ -890,3 +890,155 @@ export const ShapeOptionsKeepTooltip: Story = {
     await expect(liveRegion(canvasElement)).toHaveTextContent("Chrome 275");
   },
 };
+// ============================================================
+// Several values per category: one ring per value key
+// ============================================================
+
+const ringData = [
+  { browser: "chrome", desktop: 275, mobile: 100 },
+  { browser: "safari", desktop: 200, mobile: 150 },
+  { browser: "firefox", desktop: 187, mobile: 90 },
+];
+
+const RingsChart = (
+  props: Partial<Omit<PieChartProps, "aria-label" | "aria-labelledby">>
+) => (
+  <SampleChart
+    data={ringData}
+    valueKey={["desktop", "mobile"]}
+    valueLabels={{ desktop: "Desktop", mobile: "Mobile" }}
+    {...props}
+  />
+);
+
+const outerRadius = (path: Element) =>
+  Number((path.getAttribute("d") ?? "").match(/A ?([\d.]+)/)?.[1]);
+
+/** An array `valueKey` draws one ring per key, from the center out */
+export const Rings: Story = {
+  render: () => <RingsChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(6));
+    await expect(canvasElement.querySelectorAll(".recharts-pie")).toHaveLength(
+      2
+    );
+    const [inner, outer] = Array.from(
+      canvasElement.querySelectorAll(".recharts-pie")
+    ).map((pie) =>
+      outerRadius(pie.querySelector(".recharts-pie-sector path")!)
+    );
+    await expect(outer).toBeGreaterThan(inner);
+    // Both rings use the category color
+    const fills = slices(canvasElement).map((slice) =>
+      slice.getAttribute("fill")
+    );
+    await expect(fills.slice(0, 3)).toEqual(fills.slice(3));
+  },
+};
+
+/** The tooltip shows one row per ring, named by `valueLabels` */
+export const RingsTooltipRows: Story = {
+  render: () => <RingsChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Desktop275");
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Mobile100");
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Chrome, Desktop 275, Mobile 100"
+    );
+  },
+};
+
+/** Without `valueLabels` the rows show the value keys */
+export const RingsTooltipWithoutNames: Story = {
+  render: () => <RingsChart valueLabels={undefined} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("desktop275")
+    );
+  },
+};
+
+/** The keyboard has one stop per category, not one per ring */
+export const RingsKeyboardStops: Story = {
+  render: () => <RingsChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Safari")
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Firefox")
+    );
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(tooltipText(canvasElement)).toHaveTextContent("Firefox");
+  },
+};
+
+/** The legend still lists the categories */
+export const RingsLegend: Story = {
+  render: () => <RingsChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(canvasElement.querySelectorAll("li")).toHaveLength(3);
+  },
+};
+
+/** A click on a ring reports the category row */
+export const RingsClick: Story = {
+  render: () => {
+    const onDataPointClick = fn();
+    (window as unknown as { __ringClick: unknown }).__ringClick =
+      onDataPointClick;
+    return <RingsChart onDataPointClick={onDataPointClick} />;
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(6));
+    await userEvent.click(slices(canvasElement)[4]);
+    const spy = (window as unknown as { __ringClick: ReturnType<typeof fn> })
+      .__ringClick;
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    const point = spy.mock.calls[0][0];
+    await expect(point.index).toBe(1);
+    await expect(point.seriesKey).toBe("safari");
+    await expect(point.datum).toEqual(ringData[1]);
+  },
+};
+
+/** `highlightedIndex` enlarges the same slice in every ring */
+export const RingsHighlight: Story = {
+  render: () => <RingsChart highlightedIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(6));
+    const radii = slices(canvasElement).map(outerRadius);
+    await expect(radii[1]).toBeGreaterThan(radii[0]);
+    await expect(radii[4]).toBeGreaterThan(radii[3]);
+  },
+};
+
+/** An array with one key is the plain pie */
+export const SingleKeyArrayIsPlainPie: Story = {
+  render: () => <SampleChart valueKey={["visitors"]} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    await expect(canvasElement.querySelectorAll(".recharts-pie")).toHaveLength(
+      1
+    );
+  },
+};

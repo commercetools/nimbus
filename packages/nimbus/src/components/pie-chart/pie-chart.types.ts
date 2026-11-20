@@ -25,8 +25,22 @@ export type PieChartProps = ChartBaseProps &
      * Key of the data field that holds the numeric value of each category, for
      * example `"visitors"`. The size of a slice is its value divided by the sum
      * of all values.
+     *
+     * Pass an array of two or more keys to draw one ring per key, from the
+     * center out, for example `["desktop", "mobile"]`. Slices still take their
+     * color from the category, and the tooltip shows one row per ring. Labels
+     * (`showLabels`) are drawn on the outer ring only. The keyboard still moves
+     * through the categories, one step per category.
+     * @experimental The array form is experimental and may change or be removed in future versions.
      */
-    valueKey: string;
+    valueKey: string | readonly string[];
+    /**
+     * Names of the rings when `valueKey` is an array, by value key, for example
+     * `{ desktop: "Desktop", mobile: "Mobile" }`. A ring without a name shows
+     * its key in the tooltip.
+     * @experimental This prop is experimental and may change or be removed in future versions.
+     */
+    valueLabels?: Record<string, string>;
     /**
      * Size of the hole in the middle of the pie, as a percent of the outer radius
      * of the pie. Use a value from `0` to `95`: `0` (the default) draws a full pie,
