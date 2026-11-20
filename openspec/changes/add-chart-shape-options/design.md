@@ -590,3 +590,11 @@ output unchanged, or because a spike result required it.
 
 No migration. Every addition is optional. Roll back a phase by reverting its
 pull request.
+
+## Coverage result (2026-11-20)
+
+All 70 variants have one story each in
+`packages/nimbus/src/components/chart/chart.variants-coverage.stories.tsx`
+(70 `export const`). `pnpm test` on that file passes: 70 of 70. The 16 variants
+that needed the props of `add-chart-reference-and-tooltip` were added after those
+props existed.

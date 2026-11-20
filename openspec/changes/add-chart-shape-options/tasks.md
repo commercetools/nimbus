@@ -165,7 +165,7 @@ shared files named in the task.
       multiple, bar mixed, pie simple, radar multiple, radar legend, radar icons,
       and the tooltip variants default, formatter, label-custom, label-none,
       indicator-line, indicator-none, icons, advanced
-- [ ] B4.2 When all three changes are done, check that all 70 stories exist and
+- [x] B4.2 When all three changes are done, check that all 70 stories exist and
       pass, and write the result into `design.md`
 
 ## 6. Final checks (once per phase that ships)

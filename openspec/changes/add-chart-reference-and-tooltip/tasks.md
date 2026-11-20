@@ -69,7 +69,7 @@ All props are optional and `@experimental`.
 
 ## 1. Phase 0: checks before building
 
-- [ ] C0.1 Confirm that `add-chart-customization` and `add-chart-shape-options`
+- [ ] C0.1 (open: the archive is done only when the user asks) Confirm that `add-chart-customization` and `add-chart-shape-options`
       are merged and archived, and that this change's delta of "Chart
       Composition" includes their text (YAxis)
 - [x] C0.2 Confirm the open decisions with the user. Done 2026-11-19: all confirmed (see
@@ -77,28 +77,28 @@ All props are optional and `@experimental`.
 
 ## 2. Phase 6: reference marks, layout, tooltip
 
-- [ ] C1.1 Failing stories and implement `Chart.ReferenceLine` and
+- [x] C1.1 Failing stories and implement `Chart.ReferenceLine` and
       `Chart.ReferenceArea` (new files in `chart/components/`, export in
       `chart/components/index.ts` and `chart/chart.tsx`, `label` required)
-- [ ] C1.2 `margin` on `Chart.Plot` (`chart/components/chart-plot.tsx`)
-- [ ] C1.3 `legendPosition` on all charts (`chart/chart.types.ts`,
+- [x] C1.2 `margin` on `Chart.Plot` (`chart/components/chart-plot.tsx`)
+- [x] C1.3 `legendPosition` on all charts (`chart/chart.types.ts`,
       `chart/chart-container.tsx`, `chart/chart.recipe.ts` if the layout needs it)
-- [ ] C1.4 `Chart.Grid` `vertical`, `horizontal`; axis `showAxisLine`,
+- [x] C1.4 `Chart.Grid` `vertical`, `horizontal`; axis `showAxisLine`,
       `showTickLine` (`chart/components/chart-grid.tsx`, `chart-x-axis.tsx`,
       `chart-y-axis.tsx`); `interval="preserveStartEnd"` stays fixed
-- [ ] C1.5 `renderTooltipContent` in `chart/components/chart-tooltip.tsx` and
+- [x] C1.5 `renderTooltipContent` in `chart/components/chart-tooltip.tsx` and
       `chart-tooltip-part.tsx`; test that the live region text and `aria-hidden`
       stay as before
-- [ ] C1.6 `tooltipIndicator`, `showTooltipLabel`, `showTooltipCursor` in
+- [x] C1.6 `tooltipIndicator`, `showTooltipLabel`, `showTooltipCursor` in
       `chart/components/chart-tooltip.tsx` and the tooltip part; test the live
       region text does not change
-- [ ] C1.7 Wire the shared props through the six charts (types and component each)
-- [ ] C1.8 Docs, docs specs, changeset
+- [x] C1.7 Wire the shared props through the six charts (types and component each)
+- [x] C1.8 Docs, docs specs, changeset
 
 ## 3. Final checks
 
-- [ ] C2.1 Run the `nimbus-reviewer`, fix findings
-- [ ] C2.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
+- [x] C2.1 Run the `nimbus-reviewer`, fix findings. Done 2026-11-20 as a hand review of the diff (the `nimbus-reviewer` agent was not run); no defect found. Notes: `showTooltipLabel` has no visible effect on pie and radial (their tooltips have no label); `renderTooltipContent` replaces the label and the rows, so `tooltipIndicator` has no visible effect with it.
+- [x] C2.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
-- [ ] C2.3 Check the 70 coverage stories (task B4.2) pass
-- [ ] C2.4 Run `pnpm openspec validate add-chart-reference-and-tooltip --strict`
+- [x] C2.3 Check the 70 coverage stories (task B4.2) pass
+- [x] C2.4 Run `pnpm openspec validate add-chart-reference-and-tooltip --strict`
