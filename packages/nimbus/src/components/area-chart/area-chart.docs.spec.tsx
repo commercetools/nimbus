@@ -223,3 +223,169 @@ describe("AreaChart - Events and default point", () => {
     expect(within(legend).getByText("Mobile")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section curve-types
+ * @docs-title Curve Type Tests
+ * @docs-description Check that the chart renders with a curve type, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 6
+ */
+describe("AreaChart - Curve types", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with curve set to step", () => {
+    render(
+      <NimbusProvider>
+        <AreaChart
+          aria-label="Visitors per month, step curve"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          curve="step"
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, step curve" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section fill
+ * @docs-title Fill Tests
+ * @docs-description Check that the chart renders with a solid fill, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 7
+ */
+describe("AreaChart - Fill", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with areaFill set to solid", () => {
+    render(
+      <NimbusProvider>
+        <AreaChart
+          aria-label="Visitors per month, solid fill"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          areaFill="solid"
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, solid fill" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section missing-values
+ * @docs-title Missing Values Tests
+ * @docs-description Check that the chart renders with connectNulls, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 8
+ */
+describe("AreaChart - Missing values", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: null, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with connectNulls", () => {
+    render(
+      <NimbusProvider>
+        <AreaChart
+          aria-label="Visitors per month, connected"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          connectNulls
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, connected" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section percent-stacking
+ * @docs-title Percent Stacking Tests
+ * @docs-description Check that the chart renders with percent stacking and a Y axis, with its name and legend. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 9
+ */
+describe("AreaChart - Percent stacking", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with stacked set to percent and showYAxis", () => {
+    render(
+      <NimbusProvider>
+        <AreaChart
+          aria-label="Share of visitors per month"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          stacked="percent"
+          showYAxis
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Share of visitors per month" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
+  });
+});

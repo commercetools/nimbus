@@ -10,19 +10,25 @@ tab-order: 3
 > **Experimental.** `AreaChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `AreaChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `AreaChart` and the chart types come from `@commercetools/nimbus`.
 
 ### Import
 
 ```tsx
-import { AreaChart, type AreaChartProps, type ChartConfig } from "@commercetools/nimbus";
+import {
+  AreaChart,
+  type AreaChartProps,
+  type ChartConfig,
+} from "@commercetools/nimbus";
 ```
 
 ### Basic usage
 
-`AreaChart` takes the rows as `data`, the field for the x axis as `xAxisKey`, the
-data keys to draw as `series`, and a `config` that maps each data key to a
-`label` and an optional `palette`. `aria-label` or `aria-labelledby` is required.
+`AreaChart` takes the rows as `data`, the field for the x axis as `xAxisKey`,
+the data keys to draw as `series`, and a `config` that maps each data key to a
+`label` and an optional `palette`. `aria-label` or `aria-labelledby` is
+required.
 
 Each key in `series` must exist in `config`. A key that is missing in `config`
 is skipped, and a warning is logged in development.
@@ -56,13 +62,15 @@ const App = () => {
 ### Colors
 
 Choose the color of a series with a palette name in `config`. Only the 23 chart
-palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet. The `ChartPalette` type lists them, so
-TypeScript reports any other name. The 7 palettes with a black contrast color
-(amber, lime, mint, sky, yellow, ctyellow and ctteal) are not available.
+palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold,
+grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby,
+slate, teal, tomato, violet. The `ChartPalette` type lists them, so TypeScript
+reports any other name. The 7 palettes with a black contrast color (amber, lime,
+mint, sky, yellow, ctyellow and ctteal) are not available.
 
-Without `palette`, a series gets the next palette of the default order: ctviolet,
-orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate. More than
-11 series use the same order again from the start.
+Without `palette`, a series gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+More than 11 series use the same order again from the start.
 
 A chart uses the solid color of the palette, the same color that Nimbus
 components use as their main color. Nimbus verifies these colors with APCA.
@@ -101,6 +109,149 @@ const App = () => {
         mobile: { label: "Mobile", palette: "orange" },
       }}
     />
+  );
+};
+```
+
+### Percent stacking
+
+Set `stacked` to `"percent"` to show shares instead of values. Each category
+adds up to the full height, so the chart shows the share of each series. With
+`showYAxis`, the Y axis shows percent labels. The tooltip and the text that a
+screen reader announces still show the real values. The Y axis labels stay
+percents even when `valueFormatter` is set. `stacked={true}` still adds up the
+real values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Share of visitors per month, by device"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      stacked="percent"
+      showYAxis
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Curve types
+
+- `curve` (default `"monotone"`, experimental): how the lines join the points.
+  - `"monotone"`: a smooth line that never overshoots the data.
+  - `"linear"`: straight lines between the points.
+  - `"step"`: horizontal and vertical lines only.
+
+The example draws the lines as steps.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, step curve"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      curve="step"
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Fill: gradient or solid
+
+- `areaFill` (default `"gradient"`, experimental): the fill of each area.
+  - `"gradient"`: fades from the series color at the line to almost transparent
+    at the baseline.
+  - `"solid"`: one flat, lighter color of the series.
+
+The example uses a solid fill.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, solid fill"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      areaFill="solid"
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Missing values
+
+- `connectNulls` (default `false`, experimental): joins the lines across missing
+  values (`null` or `undefined`). By default the line stops at a missing value
+  and leaves a gap.
+
+The example shows the same data twice. The first chart leaves a gap at February.
+The second chart sets `connectNulls`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186 },
+    { month: "Feb", desktop: null },
+    { month: "Mar", desktop: 237 },
+    { month: "Apr", desktop: 73 },
+  ];
+  const config = { desktop: { label: "Desktop", palette: "ctviolet" } };
+  return (
+    <Stack direction="column" gap="400">
+      <AreaChart
+        aria-label="Desktop visitors per month, with a gap"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        config={config}
+      />
+      <AreaChart
+        aria-label="Desktop visitors per month, connected"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        connectNulls
+        config={config}
+      />
+    </Stack>
   );
 };
 ```
@@ -172,10 +323,11 @@ marked below.
   on the left. The labels use the value format of the chart. The axis is as wide
   as its longest label, so no label is partly hidden.
 - `valueFormatter` (experimental): `(value: number) => string`. Formats every
-  number that the chart shows: the tooltip values, the Y axis labels and the text
-  that a screen reader announces. Without it, the tooltip and the screen reader
-  text use the default number format of the user's locale, and the Y axis labels
-  show the plain numbers.
+  number that the chart shows: the tooltip values, the Y axis labels and the
+  text that a screen reader announces. Without it, the tooltip and the screen
+  reader text use the default number format of the user's locale, and the Y axis
+  labels show the plain numbers. With `stacked="percent"`, the Y axis labels
+  stay percents and this prop does not change them.
 - `categoryFormatter` (experimental): `(value: string) => string`. Formats the
   labels on the X axis. The first and last label are still drawn. It does not
   change the tooltip label.
@@ -211,34 +363,37 @@ const App = () => {
 };
 ```
 
-For an example of `tooltipLabelFormatter` with a date, see the [Bar chart](/components/charts/barchart) page, which has the same props.
+For an example of `tooltipLabelFormatter` with a date, see the
+[Bar chart](/components/charts/barchart) page, which has the same props.
 
 ### Events and default point
 
 These props are experimental and may change in a later version. All of them are
 optional.
 
-- `onActiveDataPointChange` (experimental): `(point: ChartDataPoint | undefined) => void`.
-  It is called when the active data point changes, by pointer or by ArrowLeft and
-  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
-  chart, or when Enter or Escape closes the tooltip.
+- `onActiveDataPointChange` (experimental):
+  `(point: ChartDataPoint | undefined) => void`. It is called when the active
+  data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
+  with `undefined` when the pointer or focus leaves the chart, or when Enter or
+  Escape closes the tooltip.
 - `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
   called when the user clicks the chart, and when the user presses Space while a
   data point is active. Enter still shows and hides the tooltip. Space calls
   `preventDefault` only when this prop is set and a data point is active.
-- `defaultActiveIndex` (experimental): `number`, the position of a row in `data`.
-  The tooltip of that row is open when the chart first appears, and screen readers
-  announce it. Without this prop, the tooltip starts closed.
+- `defaultActiveIndex` (experimental): `number`, the position of a row in
+  `data`. The tooltip of that row is open when the chart first appears, and
+  screen readers announce it. Without this prop, the tooltip starts closed.
 
-A `ChartDataPoint` has two fields that matter here. `index` is the position of the
-row in `data`, and `datum` is the row itself. For `AreaChart`, a click reports the
-active data point, the same point that Space reports. The point has no `seriesKey`.
+A `ChartDataPoint` has two fields that matter here. `index` is the position of
+the row in `data`, and `datum` is the row itself. For `AreaChart`, a click
+reports the active data point, the same point that Space reports. The point has
+no `seriesKey`.
 
-Do not make a click the only way to reach an action. Space on an active data point
-does the same as a click, so keyboard users can reach the same action.
+Do not make a click the only way to reach an action. Space on an active data
+point does the same as a click, so keyboard users can reach the same action.
 
-The example below opens the tooltip of the second row at the start. Click the chart
-to show the month of the active row.
+The example below opens the tooltip of the second row at the start. Click the
+chart to show the month of the active row.
 
 ```jsx live-dev
 const App = () => {
@@ -263,7 +418,9 @@ const App = () => {
           mobile: { label: "Mobile", palette: "orange" },
         }}
         defaultActiveIndex={1}
-        onDataPointClick={(point) => setClicked(`Clicked: ${data[point.index].month}`)}
+        onDataPointClick={(point) =>
+          setClicked(`Clicked: ${data[point.index].month}`)
+        }
       />
       <Text fontSize="sm">{clicked}</Text>
     </Stack>
@@ -273,9 +430,9 @@ const App = () => {
 
 ### Time range
 
-The chart draws the rows that you pass as `data`. To show a time range, filter the
-rows before you pass them. The example below uses a Select and `slice` to keep the
-last 7, 30 or 90 rows.
+The chart draws the rows that you pass as `data`. To show a time range, filter
+the rows before you pass them. The example below uses a Select and `slice` to
+keep the last 7, 30 or 90 rows.
 
 ```jsx live-dev
 const App = () => {
@@ -325,8 +482,8 @@ const App = () => {
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
-the text "No data to display" in a status region. In both states the root element
-has `role="group"` and the `aria-label`.
+the text "No data to display" in a status region. In both states the root
+element has `role="group"` and the `aria-label`.
 
 ```jsx live-dev
 const App = () => (
@@ -357,8 +514,8 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Style props
 
-Chakra style props apply to the root element. Without a size, the chart fills the
-width of its container and uses a default aspect ratio.
+Chakra style props apply to the root element. Without a size, the chart fills
+the width of its container and uses a default aspect ratio.
 
 ```jsx live-dev
 const App = () => {
@@ -389,15 +546,16 @@ const App = () => {
 
 ### Accessibility
 
-Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe what the chart shows, for example "Visitors
-per month".
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors per month".
 
 - **Legend**: the legend is always shown for two or more series, so color is
   never the only signal. `showLegend` only matters for one series.
-- **Marks**: each area has a line in the full series color at its edge, and the fill fades toward the base.
-- **Tooltip**: a polite live region (`role="status"`) in the chart root announces
-  the active data point to a screen reader. The visible tooltip is hidden from
-  assistive technology.
+- **Marks**: each area has a line in the full series color at its edge, and the
+  fill fades toward the base.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
 - **Motion**: `isAnimationActive` defaults to off when the person prefers
   reduced motion.
 
@@ -425,9 +583,9 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
-- `Escape`: hides the tooltip. The next arrow key or pointer move shows it again.
-  This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13, Content on
-  Hover or Focus.
+- `Escape`: hides the tooltip. The next arrow key or pointer move shows it
+  again. This follows the dismiss rule of WCAG 2.1 success criterion 1.4.13,
+  Content on Hover or Focus.
 - `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
   works only when `onDataPointClick` is set.
 
