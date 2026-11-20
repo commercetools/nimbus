@@ -1,10 +1,14 @@
 import { Cell, Pie, PieChart as RechartsPieChart, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
-import { useChartContext } from "@/components/chart/chart.context";
+import {
+  useChartContext,
+  useChartTooltipProps,
+} from "@/components/chart/chart.context";
 import {
   getCategories,
   getCategory,
 } from "@/components/chart/utils/chart-categories";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import type { PieChartProps } from "./pie-chart.types";
 
@@ -38,6 +42,7 @@ const PieChartPlot = ({
 }: PieChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
+  const tooltipProps = useChartTooltipProps();
 
   const clampedInnerRadius = Math.min(
     MAX_INNER_RADIUS,
@@ -53,7 +58,13 @@ const PieChartPlot = ({
 
   return (
     <RechartsPieChart {...labelProps}>
-      {showTooltip && <Tooltip content={<ChartTooltip nameKey={nameKey} />} />}
+      {showTooltip && (
+        <Tooltip
+          content={<ChartTooltip nameKey={nameKey} />}
+          {...tooltipProps}
+        />
+      )}
+      <ChartActivePointTracker />
       <Pie
         data={slices.map(({ row }) => row)}
         dataKey={valueKey}

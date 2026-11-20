@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@commercetools/nimbus";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   DarkMode,
   findSvg,
@@ -546,5 +546,145 @@ export const TooltipLabelFormatterChangesTooltipOnly: Story = {
     );
     await expect(xLabelTexts(canvasElement)).toContain("Jan");
     await expect(xLabelTexts(canvasElement)).not.toContain("Month: Jan");
+  },
+};
+
+/** The active point is reported by keyboard, and ends with Enter and when focus leaves */
+export const ActiveDataPointByKeyboard: Story = {
+  args: { onActiveDataPointChange: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onActiveDataPointChange as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(spy).toHaveBeenLastCalledWith({ index: 0, datum: data[0] })
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(spy).toHaveBeenLastCalledWith({ index: 1, datum: data[1] })
+    );
+    // Enter hides the tooltip: no active point
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(undefined));
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(spy).toHaveBeenLastCalledWith({ index: 1, datum: data[1] })
+    );
+    // Focus leaves the chart: no active point
+    await userEvent.tab();
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(undefined));
+  },
+};
+
+/** Escape closes the tooltip and ends the active point; an arrow key brings it back */
+export const EscapeClosesTooltip: Story = {
+  args: { onActiveDataPointChange: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onActiveDataPointChange as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tooltipText(canvasElement)).toBeNull());
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(undefined));
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+    await waitFor(() =>
+      expect(spy).toHaveBeenLastCalledWith({ index: 1, datum: data[1] })
+    );
+  },
+};
+
+/** Space activates the active point; Enter still toggles the tooltip and never clicks */
+export const SpaceClicksActivePoint: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+    let defaultPrevented: boolean | undefined;
+    canvasElement.addEventListener("keydown", (event) => {
+      if (event.key === " ") defaultPrevented = event.defaultPrevented;
+    });
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(spy).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Feb")
+    );
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    await expect(spy).toHaveBeenCalledWith({ index: 1, datum: data[1] });
+    await expect(defaultPrevented).toBe(true);
+  },
+};
+
+/** Without `onDataPointClick`, Space is not prevented (the page may scroll as usual) */
+export const SpaceIsNotPreventedWithoutCallback: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    let defaultPrevented: boolean | undefined;
+    canvasElement.addEventListener("keydown", (event) => {
+      if (event.key === " ") defaultPrevented = event.defaultPrevented;
+    });
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
+    await expect(defaultPrevented).toBe(false);
+  },
+};
+
+/** A click on a bar reports the row, its index and the series */
+export const ClickOnBarReportsSeries: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 1)).toHaveLength(4));
+    await userEvent.click(barsOf(canvasElement, 1)[2] as Element);
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    await expect(spy).toHaveBeenCalledWith({
+      index: 2,
+      datum: data[2],
+      seriesKey: "mobile",
+    });
+  },
+};
+
+/** `onClick` of the chart still reaches the root element */
+export const RootOnClickStillWorks: Story = {
+  args: { onClick: fn(), onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.click(within(canvasElement).getByTestId("chart"));
+    await expect(spy).toHaveBeenCalled();
+  },
+};
+
+/** `defaultActiveIndex` opens the tooltip before any interaction and announces it */
+export const DefaultActiveIndex: Story = {
+  render: () => <SampleChart defaultActiveIndex={2} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Mar")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Mar")
+    );
   },
 };

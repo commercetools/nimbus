@@ -6,7 +6,11 @@ import {
   Tooltip,
 } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
-import { useChartContext } from "@/components/chart/chart.context";
+import {
+  useChartContext,
+  useChartTooltipProps,
+} from "@/components/chart/chart.context";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import type { RadarChartProps } from "./radar-chart.types";
 
@@ -29,6 +33,7 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
     labelProps,
     categoryFormatter,
   } = useChartContext();
+  const tooltipProps = useChartTooltipProps();
 
   return (
     <RechartsRadarChart data={data} {...labelProps}>
@@ -41,7 +46,8 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
             : undefined
         }
       />
-      {showTooltip && <Tooltip content={<ChartTooltip />} />}
+      {showTooltip && <Tooltip content={<ChartTooltip />} {...tooltipProps} />}
+      <ChartActivePointTracker />
       {series.map((item) => (
         <Radar
           key={item.key}

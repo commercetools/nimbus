@@ -2,6 +2,7 @@ import { AreaChart as RechartsAreaChart } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import { useChartContext } from "@/components/chart/chart.context";
 import {
+  ChartActivePointTracker,
   ChartArea,
   ChartGrid,
   ChartTooltipPart,
@@ -45,6 +46,7 @@ const AreaChartPlot = ({
       <ChartXAxis dataKey={xAxisKey} />
       {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
+      <ChartActivePointTracker />
       {series.map((item) => (
         <ChartArea key={item.key} dataKey={item.key} stacked={stacked} />
       ))}

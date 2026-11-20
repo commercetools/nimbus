@@ -2,6 +2,7 @@ import { BarChart as RechartsBarChart } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import { useChartContext } from "@/components/chart/chart.context";
 import {
+  ChartActivePointTracker,
   ChartBar,
   ChartGrid,
   ChartTooltipPart,
@@ -37,6 +38,7 @@ const BarChartPlot = ({
       <ChartXAxis dataKey={xAxisKey} />
       {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
+      <ChartActivePointTracker />
       {series.map((item) => (
         <ChartBar key={item.key} dataKey={item.key} stacked={stacked} />
       ))}

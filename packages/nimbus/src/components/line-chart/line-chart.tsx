@@ -2,6 +2,7 @@ import { LineChart as RechartsLineChart } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import { useChartContext } from "@/components/chart/chart.context";
 import {
+  ChartActivePointTracker,
   ChartGrid,
   ChartLine,
   ChartTooltipPart,
@@ -45,6 +46,7 @@ const LineChartPlot = ({
       <ChartXAxis dataKey={xAxisKey} />
       {showYAxis && <ChartYAxis />}
       <ChartTooltipPart />
+      <ChartActivePointTracker />
       {series.map((item, index) => (
         <ChartLine
           key={item.key}

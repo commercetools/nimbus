@@ -6,11 +6,15 @@ import {
   Tooltip,
 } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
-import { useChartContext } from "@/components/chart/chart.context";
+import {
+  useChartContext,
+  useChartTooltipProps,
+} from "@/components/chart/chart.context";
 import {
   getCategories,
   getCategory,
 } from "@/components/chart/utils/chart-categories";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import type { RadialChartProps } from "./radial-chart.types";
 
@@ -37,6 +41,7 @@ const RadialChartPlot = ({
 }: RadialChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
+  const tooltipProps = useChartTooltipProps();
 
   // Rows whose category is not in `config` are not drawn
   const rings = data.flatMap((row) => {
@@ -78,8 +83,10 @@ const RadialChartPlot = ({
       {showTooltip && (
         <Tooltip
           content={<ChartTooltip nameKey={nameKey} valueKey={valueKey} />}
+          {...tooltipProps}
         />
       )}
+      <ChartActivePointTracker />
       <PolarAngleAxis
         type="number"
         domain={[0, limit ?? (max > 0 ? max : 1)]}
