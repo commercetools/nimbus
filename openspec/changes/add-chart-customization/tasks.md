@@ -60,7 +60,7 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 | `Chart.YAxis` `tickCount` | part | `number` | not set | `YAxis tickCount` | Chart Y Axis |
 | `valueFormatter` | all charts | `(value: number) => string` | not set | tooltip, Y ticks, labels, live region | Chart Value Formatting |
 | `categoryFormatter` | Bar, Line, Area, Radar, `Chart.Root` | `(value: string) => string` | not set | `XAxis` or `PolarAngleAxis tickFormatter` | Chart Value Formatting |
-| `tooltipLabelFormatter` | all charts | `(label: string) => string` | not set | tooltip label and live region text | Chart Value Formatting |
+| `tooltipLabelFormatter` | Bar, Line, Area, Radar, `Chart.Root` | `(label: string) => string` | not set | tooltip label and live region text | Chart Value Formatting |
 | `onActiveDataPointChange` | all charts | `(point: ChartDataPoint \| undefined) => void` | not set | chart-level mouse and keyboard state | Chart Data Point Events |
 | `onDataPointClick` | all charts | `(point: ChartDataPoint) => void` | not set | Bar, Pie, Radial: item `onClick`; Line, Area, Radar: chart `onClick` and `activeIndex`; Space key | Chart Data Point Events |
 | `highlightedIndex` | Bar, Pie, Radial | `number` | not set | `Cell` or `shape` | Highlight and Default Active Point |

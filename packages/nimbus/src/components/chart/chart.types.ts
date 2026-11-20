@@ -44,7 +44,8 @@ export type ChartDataPoint<TDatum extends object = object> = {
   datum: TDatum;
   /**
    * The series that was clicked, for `BarChart`, `PieChart` and `RadialChart`
-   * (for pie and radial charts, the category name). Only set for clicks.
+   * (for pie and radial charts, the category name). Only set for pointer
+   * clicks, not when a point is activated with Space.
    */
   seriesKey?: string;
 };
@@ -160,14 +161,6 @@ export type ChartBaseProps = Omit<
    */
   valueFormatter?: (value: number) => string;
   /**
-   * Formats the label at the top of the tooltip, for example to turn a date
-   * key into a readable date. It also changes the label in the text that a
-   * screen reader announces. It does not change the labels of the axes; use
-   * `categoryFormatter` for those.
-   * @experimental This prop is experimental and may change or be removed in future versions.
-   */
-  tooltipLabelFormatter?: (label: string) => string;
-  /**
    * Called when the active data point changes, by pointer or keyboard
    * (ArrowLeft and ArrowRight). It is called with `undefined` when the pointer
    * or focus leaves the chart, or the tooltip is closed with Enter or Escape.
@@ -192,10 +185,20 @@ export type ChartBaseProps = Omit<
 
 /**
  * Formatting of category labels. Only charts with an X axis or a category axis
- * accept it: `BarChart`, `LineChart`, `AreaChart`, `RadarChart` and
- * `Chart.Root`.
+ * accept these props, because only their tooltip has a label: `BarChart`,
+ * `LineChart`, `AreaChart`, `RadarChart` and `Chart.Root`. The tooltips of
+ * `PieChart` and `RadialChart` have no label.
  */
 export type ChartCategoryFormatterProps = {
+  /**
+   * Formats the label at the top of the tooltip, for example to turn a date
+   * key into a readable date. It also changes the label in the text that a
+   * screen reader announces. It does not change the labels of the axes; use
+   * `categoryFormatter` for those.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  tooltipLabelFormatter?: (label: string) => string;
+
   /**
    * Formats the category labels on the X axis (or on the spokes of a radar
    * chart). The first and last label are still always drawn. It does not

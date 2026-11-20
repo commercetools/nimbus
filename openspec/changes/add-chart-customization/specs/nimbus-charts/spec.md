@@ -159,7 +159,7 @@ The cartesian charts SHALL offer an optional Y axis.
 
 ### Requirement: Chart Value Formatting
 
-All charts SHALL accept `valueFormatter`, `tooltipLabelFormatter` and `categoryFormatter`. `categoryFormatter` applies to charts with an X axis or a category axis (Bar, Line, Area, Radar); `valueFormatter` applies to every chart.
+All charts SHALL accept `valueFormatter`. Charts with an X axis or a category axis (Bar, Line, Area, Radar and `Chart.Root`) SHALL also accept `categoryFormatter` and `tooltipLabelFormatter`. The tooltips of Pie and Radial have no label, so they do not accept `tooltipLabelFormatter`.
 
 #### Scenario: Default format
 
