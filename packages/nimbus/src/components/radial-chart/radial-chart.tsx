@@ -1,6 +1,9 @@
+import { useNumberFormatter } from "react-aria";
 import {
   Cell,
+  LabelList,
   PolarAngleAxis,
+  PolarGrid,
   RadialBar,
   Sector,
   RadialBarChart as RechartsRadialBarChart,
@@ -18,12 +21,45 @@ import {
 } from "@/components/chart/utils/chart-categories";
 import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
+import { toRechartsAngles } from "@/components/chart/utils/chart-angles";
+import { getChartContrastColor } from "@/components/chart/utils/chart-config";
 import type { RadialChartProps } from "./radial-chart.types";
 
 type RadialChartPlotProps = Pick<
   RadialChartProps,
-  "data" | "nameKey" | "valueKey" | "maxValue" | "highlightedIndex"
+  | "data"
+  | "nameKey"
+  | "valueKey"
+  | "maxValue"
+  | "highlightedIndex"
+  | "innerRadius"
+  | "startAngle"
+  | "endAngle"
+  | "cornerRadius"
+  | "showGrid"
+  | "showLabels"
+  | "labelContent"
+  | "separator"
 >;
+
+/** The allowed range of the `innerRadius` prop, in percent of the outer radius */
+const DEFAULT_INNER_RADIUS = 20;
+const MIN_INNER_RADIUS = 0;
+const MAX_INNER_RADIUS = 95;
+
+/** What Recharts passes to the `content` function of a `LabelList` on a ring */
+type RingLabelProps = {
+  index?: number;
+  value?: number | string;
+  viewBox?: {
+    cx: number;
+    cy: number;
+    innerRadius: number;
+    outerRadius: number;
+    startAngle: number;
+    endAngle: number;
+  };
+};
 
 /** The `maxValue` to use. A value that is not a finite number above 0 is ignored. */
 const usableMaxValue = (maxValue: number | undefined) =>
@@ -41,9 +77,23 @@ const RadialChartPlot = ({
   valueKey,
   maxValue,
   highlightedIndex,
+  innerRadius = DEFAULT_INNER_RADIUS,
+  startAngle = 0,
+  endAngle = 360,
+  cornerRadius,
+  showGrid = false,
+  showLabels = false,
+  labelContent = "value",
+  separator = "stroke",
 }: RadialChartPlotProps) => {
-  const { series, isAnimationActive, showTooltip, labelProps } =
+  const { series, isAnimationActive, showTooltip, labelProps, valueFormatter } =
     useChartContext();
+  const numberFormatter = useNumberFormatter();
+  const angles = toRechartsAngles(startAngle, endAngle);
+  const clampedInnerRadius = Math.min(
+    MAX_INNER_RADIUS,
+    Math.max(MIN_INNER_RADIUS, innerRadius)
+  );
   const tooltipProps = useChartTooltipProps();
   const handleClick = useChartItemClick((row) =>
     String((row as Record<string, unknown>)[nameKey])
@@ -75,17 +125,52 @@ const RadialChartPlot = ({
       : (row: Record<string, unknown>) =>
           Math.min(Number(row[valueKey]), limit);
 
+  // The label of a ring: the category name or the real value (not the
+  // clamped one that is plotted with `maxValue`)
+  const ringLabel = (index: number) => {
+    const ring = rings[index];
+    if (!ring) return "";
+    if (labelContent === "name") return ring.item.label;
+    const value = Number((ring.row as Record<string, unknown>)[valueKey]);
+    return valueFormatter
+      ? valueFormatter(value)
+      : numberFormatter.format(value);
+  };
+
+  // The label starts at the start of its ring, in the text color of the ring
+  // color. Recharts gives the geometry of the ring in `viewBox`.
+  const renderRingLabel = (props: RingLabelProps) => {
+    const { viewBox, index } = props;
+    const ring = index === undefined ? undefined : rings[index];
+    if (!viewBox || index === undefined || !ring) return <g />;
+    const radius = (viewBox.innerRadius + viewBox.outerRadius) / 2;
+    const direction = viewBox.endAngle < viewBox.startAngle ? -1 : 1;
+    const angle = ((viewBox.startAngle + direction * 4) * Math.PI) / 180;
+    return (
+      <text
+        x={viewBox.cx + radius * Math.cos(angle)}
+        y={viewBox.cy - radius * Math.sin(angle)}
+        dominantBaseline="central"
+        className="recharts-label recharts-radial-bar-label-text"
+        style={{ fill: getChartContrastColor(ring.item.color) }}
+      >
+        {ringLabel(index)}
+      </text>
+    );
+  };
+
   return (
     <RechartsRadialBarChart
       data={rings.map(({ row }) => row)}
-      innerRadius="20%"
+      innerRadius={`${clampedInnerRadius}%`}
       outerRadius="100%"
-      // Recharts measures angles counterclockwise from 3 o'clock. 90 to -270
-      // starts at the top and grows clockwise.
-      startAngle={90}
-      endAngle={-270}
+      // Recharts measures angles counterclockwise from 3 o'clock. The default
+      // (0 to 360) is 90 to -270: it starts at the top and grows clockwise.
+      startAngle={angles.startAngle}
+      endAngle={angles.endAngle}
       {...labelProps}
     >
+      {showGrid && <PolarGrid gridType="circle" />}
       {showTooltip && (
         <Tooltip
           content={<ChartTooltip nameKey={nameKey} valueKey={valueKey} />}
@@ -102,6 +187,7 @@ const RadialChartPlot = ({
       <RadialBar
         dataKey={plottedValue}
         background={{ fill: "var(--nimbus-colors-neutral-4)" }}
+        cornerRadius={cornerRadius}
         isAnimationActive={isAnimationActive}
         // A highlighted ring gets a dashed outline. The shape must not set a
         // string `fill`: it would change the tooltip color.
@@ -131,10 +217,16 @@ const RadialChartPlot = ({
           <Cell
             key={`${item.key}-${index}`}
             fill={item.color}
-            stroke="var(--nimbus-colors-bg)"
-            strokeWidth={2}
+            stroke={separator === "none" ? "none" : "var(--nimbus-colors-bg)"}
+            strokeWidth={separator === "none" ? 0 : 2}
           />
         ))}
+        {showLabels && (
+          <LabelList
+            position="insideStart"
+            content={renderRingLabel as never}
+          />
+        )}
       </RadialBar>
     </RechartsRadialBarChart>
   );
@@ -172,7 +264,21 @@ const RadialChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const RadialChart = (props: RadialChartProps) => {
-  const { nameKey, valueKey, maxValue, highlightedIndex, ...rest } = props;
+  const {
+    nameKey,
+    valueKey,
+    maxValue,
+    highlightedIndex,
+    innerRadius,
+    startAngle,
+    endAngle,
+    cornerRadius,
+    showGrid,
+    showLabels,
+    labelContent,
+    separator,
+    ...rest
+  } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
@@ -184,6 +290,14 @@ export const RadialChart = (props: RadialChartProps) => {
         valueKey={valueKey}
         maxValue={maxValue}
         highlightedIndex={highlightedIndex}
+        innerRadius={innerRadius}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        cornerRadius={cornerRadius}
+        showGrid={showGrid}
+        showLabels={showLabels}
+        labelContent={labelContent}
+        separator={separator}
       />
     </ChartContainer>
   );

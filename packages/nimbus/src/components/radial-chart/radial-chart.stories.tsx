@@ -703,3 +703,264 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+// ============================================================
+// Geometry, labels, center content and separators
+// ============================================================
+
+const ringLabels = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll(".recharts-radial-bar-label-text")).map(
+    (text) => text.textContent
+  );
+/** Outer radius of each ring, from the first arc of its path */
+const outerRadii = (root: HTMLElement) =>
+  tracks(root).map((track) =>
+    Number((track.getAttribute("d") ?? "").match(/A ?([\d.]+)/)?.[1])
+  );
+const unionBox = (elements: Element[]) => {
+  const boxes = elements.map((el) => el.getBoundingClientRect());
+  const left = Math.min(...boxes.map((b) => b.left));
+  const right = Math.max(...boxes.map((b) => b.right));
+  const top = Math.min(...boxes.map((b) => b.top));
+  const bottom = Math.max(...boxes.map((b) => b.bottom));
+  return { width: right - left, height: bottom - top };
+};
+
+/** Without the new props the geometry is the same as the explicit defaults */
+export const DefaultGeometryUnchanged: Story = {
+  render: () => (
+    <>
+      <SampleChart aria-label="Default" />
+      <SampleChart
+        aria-label="Explicit"
+        innerRadius={20}
+        startAngle={0}
+        endAngle={360}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(6));
+    const paths = rings(canvasElement).map((ring) => ring.getAttribute("d"));
+    await expect(paths.slice(0, 3)).toEqual(paths.slice(3));
+  },
+};
+
+/** A larger `innerRadius` makes a bigger hole, so the rings get thinner */
+export const InnerRadius: Story = {
+  render: () => (
+    <>
+      <SampleChart aria-label="Default" />
+      <SampleChart aria-label="Big hole" innerRadius={60} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(tracks(canvasElement)).toHaveLength(6));
+    const radii = outerRadii(canvasElement);
+    const thickness = (list: number[]) => Math.abs(list[1] - list[0]);
+    await expect(thickness(radii.slice(3))).toBeLessThan(
+      thickness(radii.slice(0, 3))
+    );
+  },
+};
+
+/** `startAngle` and `endAngle` draw half circles */
+export const HalfCircle: Story = {
+  render: () => <SampleChart startAngle={270} endAngle={450} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(tracks(canvasElement)).toHaveLength(3));
+    const box = unionBox(tracks(canvasElement));
+    await expect(box.width / box.height).toBeGreaterThan(1.8);
+  },
+};
+
+/** A sweep above 360 degrees is limited to a full circle */
+export const SweepAbove360IsLimited: Story = {
+  render: () => <SampleChart startAngle={-90} endAngle={380} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(tracks(canvasElement)).toHaveLength(3));
+    const box = unionBox(tracks(canvasElement));
+    await expect(Math.abs(box.width - box.height)).toBeLessThan(3);
+  },
+};
+
+/** `cornerRadius` rounds the ends of the rings */
+export const CornerRadius: Story = {
+  render: () => (
+    <>
+      <SampleChart aria-label="Square" />
+      <SampleChart aria-label="Round" cornerRadius={8} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(6));
+    const arcs = (ring: Element) =>
+      (ring.getAttribute("d")?.match(/A/g) ?? []).length;
+    const all = rings(canvasElement);
+    // The third ring is not a full circle, so its ends show the rounding
+    await expect(arcs(all[5])).toBeGreaterThan(arcs(all[2]));
+  },
+};
+
+/** `showGrid` draws circle lines behind the rings */
+export const Grid: Story = {
+  render: () => <SampleChart showGrid />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-polar-grid-concentric-circle")
+          .length
+      ).toBeGreaterThan(0)
+    );
+  },
+};
+
+/** Without `showGrid` there is no grid */
+export const NoGridByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(3));
+    await expect(
+      canvasElement.querySelectorAll(".recharts-polar-grid-concentric-circle")
+    ).toHaveLength(0);
+  },
+};
+
+/** `showLabels` writes the value at the start of each ring */
+export const LabelsShowValue: Story = {
+  render: () => (
+    <SampleChart showLabels valueFormatter={(value) => `${value} visits`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(ringLabels(canvasElement)).toHaveLength(3));
+    await expect(ringLabels(canvasElement)).toEqual([
+      "275 visits",
+      "200 visits",
+      "187 visits",
+    ]);
+  },
+};
+
+/** `labelContent="name"` writes the category name */
+export const LabelsShowName: Story = {
+  render: () => <SampleChart showLabels labelContent="name" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(ringLabels(canvasElement)).toHaveLength(3));
+    await expect(ringLabels(canvasElement)).toEqual([
+      "Chrome",
+      "Safari",
+      "Firefox",
+    ]);
+  },
+};
+
+/** With `maxValue` the label still shows the real value */
+export const LabelShowsRealValueWithMaxValue: Story = {
+  render: () => <SampleChart showLabels maxValue={100} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(ringLabels(canvasElement)).toHaveLength(3));
+    await expect(ringLabels(canvasElement)[0]).toBe("275");
+  },
+};
+
+/** Without `showLabels` no label is drawn */
+export const NoLabelsByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(3));
+    await expect(ringLabels(canvasElement)).toHaveLength(0);
+  },
+};
+
+/** `centerContent` sits in the middle, hidden from assistive technology */
+export const CenterContent: Story = {
+  render: () => (
+    <SampleChart
+      centerContent={<span data-testid="center">662 visitors</span>}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const svg = await findSvg(canvasElement);
+    const center = await within(canvasElement).findByTestId("center");
+    const box = center.getBoundingClientRect();
+    const plot = svg.getBoundingClientRect();
+    await expect(
+      Math.abs(box.left + box.width / 2 - (plot.left + plot.width / 2))
+    ).toBeLessThan(3);
+    await expect(
+      Math.abs(box.top + box.height / 2 - (plot.top + plot.height / 2))
+    ).toBeLessThan(3);
+    await expect(center.closest("[aria-hidden='true']")).not.toBeNull();
+  },
+};
+
+/** `centerLabel` is the accessible description of the chart group */
+export const CenterLabel: Story = {
+  render: () => (
+    <SampleChart
+      centerContent={<span>662</span>}
+      centerLabel="662 visitors in total"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const group = canvasElement.querySelector<HTMLElement>(
+      "[data-testid='chart']"
+    )!;
+    await expect(group).toHaveAccessibleName("Visitors by browser");
+    await expect(group).toHaveAccessibleDescription("662 visitors in total");
+  },
+};
+
+/** The default separator is a 2 px stroke in the background color */
+export const SeparatorStrokeByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(3));
+    await expect(rings(canvasElement)[0].getAttribute("stroke")).toBe(
+      "var(--nimbus-colors-bg)"
+    );
+  },
+};
+
+/** `separator="none"` draws no stroke between the rings */
+export const SeparatorNone: Story = {
+  render: () => <SampleChart separator="none" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(3));
+    await expect(rings(canvasElement)[0].getAttribute("stroke")).toBe("none");
+  },
+};
+
+/** The new props leave the tooltip and the live region as they are */
+export const ShapeOptionsKeepTooltip: Story = {
+  render: () => (
+    <SampleChart
+      showLabels
+      showGrid
+      cornerRadius={6}
+      startAngle={270}
+      endAngle={450}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent("Chrome 275");
+  },
+};
