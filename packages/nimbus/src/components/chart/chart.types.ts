@@ -129,38 +129,74 @@ export type ChartBaseProps = Omit<
    * if the user prefers reduced motion, and on otherwise.
    */
   isAnimationActive?: boolean;
+  /**
+   * Formats every number that the chart shows: the tooltip, the labels of the
+   * Y axis, and the text that a screen reader announces. Without it, numbers
+   * use the default number format of the user's locale.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   * @example
+   * ```tsx
+   * valueFormatter={(value) => `$${value}`}
+   * ```
+   */
+  valueFormatter?: (value: number) => string;
+  /**
+   * Formats the label at the top of the tooltip, for example to turn a date
+   * key into a readable date. It also changes the label in the text that a
+   * screen reader announces. It does not change the labels of the axes; use
+   * `categoryFormatter` for those.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  tooltipLabelFormatter?: (label: string) => string;
 } & ChartLabelProps;
+
+/**
+ * Formatting of category labels. Only charts with an X axis or a category axis
+ * accept it: `BarChart`, `LineChart`, `AreaChart`, `RadarChart` and
+ * `Chart.Root`.
+ */
+export type ChartCategoryFormatterProps = {
+  /**
+   * Formats the category labels on the X axis (or on the spokes of a radar
+   * chart). The first and last label are still always drawn. It does not
+   * change the tooltip label; use `tooltipLabelFormatter` for that.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  categoryFormatter?: (value: string) => string;
+};
 
 /**
  * Props of the internal `ChartContainer`
  */
-export type ChartContainerProps = ChartBaseProps & {
-  /**
-   * Data keys of the series or categories that the chart draws, in drawing
-   * order. Keys that are missing in `config` are skipped.
-   */
-  seriesKeys: readonly string[];
-  /**
-   * The Recharts chart. It is drawn inside a responsive container.
-   */
-  children: ReactElement;
-};
+export type ChartContainerProps = ChartBaseProps &
+  ChartCategoryFormatterProps & {
+    /**
+     * Data keys of the series or categories that the chart draws, in drawing
+     * order. Keys that are missing in `config` are skipped.
+     */
+    seriesKeys: readonly string[];
+    /**
+     * The Recharts chart. It is drawn inside a responsive container.
+     */
+    children: ReactElement;
+  };
 
 /**
  * Props of `Chart.Root`, the root of a composed chart. Chakra style props
  * apply to the root element.
  */
-export type ChartRootProps = ChartBaseProps & {
-  /**
-   * Data keys of the series, in drawing order. They are listed in the legend
-   * and the tooltip. A series part (`Chart.Bar`, `Chart.Line`, `Chart.Area`)
-   * draws only when its `dataKey` is in this list; keys that are missing in
-   * `config` are skipped.
-   * @default the keys of `config`, in order
-   */
-  series?: string[];
-  /**
-   * One `Chart.Plot`
-   */
-  children: ReactElement;
-};
+export type ChartRootProps = ChartBaseProps &
+  ChartCategoryFormatterProps & {
+    /**
+     * Data keys of the series, in drawing order. They are listed in the legend
+     * and the tooltip. A series part (`Chart.Bar`, `Chart.Line`, `Chart.Area`)
+     * draws only when its `dataKey` is in this list; keys that are missing in
+     * `config` are skipped.
+     * @default the keys of `config`, in order
+     */
+    series?: string[];
+    /**
+     * One `Chart.Plot`
+     */
+    children: ReactElement;
+  };

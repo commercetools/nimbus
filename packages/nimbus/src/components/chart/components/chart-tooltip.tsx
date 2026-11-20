@@ -46,8 +46,9 @@ export type ChartTooltipProps = Partial<
 export const ChartTooltip = (props: ChartTooltipProps) => {
   const { active, payload, nameKey, valueKey } = props;
   // With `nameKey`, the label would be the row index, not a name
-  const label = nameKey === undefined ? props.label : undefined;
-  const { series, announce } = useChartContext();
+  const rawLabel = nameKey === undefined ? props.label : undefined;
+  const { series, announce, valueFormatter, tooltipLabelFormatter } =
+    useChartContext();
   const numberFormatter = useNumberFormatter();
 
   const rows =
@@ -77,8 +78,18 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
             : [];
         });
 
-  const formatValue = (value: unknown) =>
-    typeof value === "number" ? numberFormatter.format(value) : String(value);
+  // One function builds the visible text and the live region text, so they
+  // always say the same.
+  const label =
+    rawLabel === undefined || rawLabel === "" || !tooltipLabelFormatter
+      ? rawLabel
+      : tooltipLabelFormatter(String(rawLabel));
+  const formatValue = (value: unknown) => {
+    if (typeof value !== "number") return String(value);
+    return valueFormatter
+      ? valueFormatter(value)
+      : numberFormatter.format(value);
+  };
   const text = [
     label === undefined || label === "" ? "" : String(label),
     ...rows.map(({ item, value }) => `${item.label} ${formatValue(value)}`),

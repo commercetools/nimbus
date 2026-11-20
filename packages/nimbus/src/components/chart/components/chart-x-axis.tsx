@@ -1,4 +1,5 @@
 import { XAxis } from "recharts";
+import { useChartContext } from "../chart.context";
 
 /** Props of `Chart.XAxis` */
 export type ChartXAxisProps = {
@@ -17,15 +18,23 @@ export type ChartXAxisProps = {
  * <Chart.XAxis dataKey="month" />
  * ```
  */
-export const ChartXAxis = ({ dataKey }: ChartXAxisProps) => (
-  // `preserveStartEnd` always draws the first and last x axis label; middle
-  // labels that would overlap are dropped.
-  <XAxis
-    dataKey={dataKey}
-    axisLine={false}
-    tickLine={false}
-    interval="preserveStartEnd"
-  />
-);
+export const ChartXAxis = ({ dataKey }: ChartXAxisProps) => {
+  const { categoryFormatter } = useChartContext();
+  return (
+    // `preserveStartEnd` always draws the first and last x axis label; middle
+    // labels that would overlap are dropped.
+    <XAxis
+      dataKey={dataKey}
+      axisLine={false}
+      tickLine={false}
+      interval="preserveStartEnd"
+      tickFormatter={
+        categoryFormatter
+          ? (value) => categoryFormatter(String(value))
+          : undefined
+      }
+    />
+  );
+};
 
 ChartXAxis.displayName = "Chart.XAxis";

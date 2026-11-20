@@ -1,4 +1,5 @@
 import { YAxis } from "recharts";
+import { useChartContext } from "../chart.context";
 
 /** Props of `Chart.YAxis` */
 export type ChartYAxisProps = {
@@ -24,14 +25,20 @@ export type ChartYAxisProps = {
  *
  * @experimental This component is experimental and may change or be removed in future versions.
  */
-export const ChartYAxis = ({ tickCount }: ChartYAxisProps) => (
-  <YAxis
-    axisLine={false}
-    tickLine={false}
-    tickCount={tickCount}
-    // The width follows the longest label, so a label is never cut off
-    width="auto"
-  />
-);
+export const ChartYAxis = ({ tickCount }: ChartYAxisProps) => {
+  const { valueFormatter } = useChartContext();
+  return (
+    <YAxis
+      axisLine={false}
+      tickLine={false}
+      tickCount={tickCount}
+      // The width follows the longest label, so a label is never cut off
+      width="auto"
+      tickFormatter={
+        valueFormatter ? (value) => valueFormatter(Number(value)) : undefined
+      }
+    />
+  );
+};
 
 ChartYAxis.displayName = "Chart.YAxis";

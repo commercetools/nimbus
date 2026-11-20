@@ -16,6 +16,12 @@ export type ChartContextValue = {
   showTooltip: boolean;
   /** Accessible name of the chart (`aria-label` or `aria-labelledby`), for the Recharts chart element */
   labelProps: { "aria-label"?: string; "aria-labelledby"?: string };
+  /** Formats every number the chart shows (`valueFormatter` of the chart) */
+  valueFormatter?: (value: number) => string;
+  /** Formats the category labels of the axes (`categoryFormatter` of the chart) */
+  categoryFormatter?: (value: string) => string;
+  /** Formats the tooltip label (`tooltipLabelFormatter` of the chart) */
+  tooltipLabelFormatter?: (label: string) => string;
   /** Sets the text of the live region that announces the active data point */
   announce: (text: string) => void;
 };

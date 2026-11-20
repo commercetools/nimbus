@@ -33,6 +33,9 @@ export const ChartContainer = (props: ChartContainerProps) => {
     showTooltip = true,
     showLegend = false,
     isAnimationActive,
+    valueFormatter,
+    categoryFormatter,
+    tooltipLabelFormatter,
     seriesKeys,
     children,
     ...rest
@@ -72,6 +75,9 @@ export const ChartContainer = (props: ChartContainerProps) => {
       ),
       showTooltip,
       labelProps,
+      valueFormatter,
+      categoryFormatter,
+      tooltipLabelFormatter,
       announce: setAnnouncement,
     }),
     [
@@ -81,6 +87,9 @@ export const ChartContainer = (props: ChartContainerProps) => {
       prefersReducedMotion,
       showTooltip,
       labelProps,
+      valueFormatter,
+      categoryFormatter,
+      tooltipLabelFormatter,
     ]
   );
 
