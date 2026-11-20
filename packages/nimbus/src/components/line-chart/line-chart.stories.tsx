@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@commercetools/nimbus";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   DarkMode,
   findSvg,
@@ -489,5 +489,32 @@ export const WithYAxis: Story = {
       await expect(left).toBeGreaterThanOrEqual(svgLeft);
     // Same token as the X axis labels (fg.subtle, 4.5:1 in both modes)
     for (const fill of fills) await expect(fill).toBe(xAxisFill(canvasElement));
+  },
+};
+
+/** A click on the chart reports the active data point */
+export const ClickReportsActivePoint: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    const wrapper = canvasElement.querySelector(".recharts-wrapper") as Element;
+    // Recharts needs pointer coordinates, so move to the center of the chart
+    const box = wrapper.getBoundingClientRect();
+    const coords = {
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    };
+    await userEvent.pointer({ target: wrapper, coords });
+    await waitFor(() => expect(tooltipText(canvasElement)).not.toBeNull());
+    await userEvent.pointer({ keys: "[MouseLeft]", target: wrapper, coords });
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    const point = spy.mock.calls[0][0] as {
+      index: number;
+      datum: (typeof data)[number];
+    };
+    await expect(data[point.index]).toBe(point.datum);
+    await expect(point).not.toHaveProperty("seriesKey");
   },
 };

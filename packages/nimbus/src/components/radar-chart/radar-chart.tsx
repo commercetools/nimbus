@@ -8,6 +8,7 @@ import {
 import { ChartContainer } from "@/components/chart/chart-container";
 import {
   useChartContext,
+  useChartClick,
   useChartTooltipProps,
 } from "@/components/chart/chart.context";
 import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
@@ -34,9 +35,10 @@ const RadarChartPlot = ({ data, xAxisKey, showGrid }: RadarChartPlotProps) => {
     categoryFormatter,
   } = useChartContext();
   const tooltipProps = useChartTooltipProps();
+  const handleClick = useChartClick();
 
   return (
-    <RechartsRadarChart data={data} {...labelProps}>
+    <RechartsRadarChart data={data} {...labelProps} onClick={handleClick}>
       {showGrid && <PolarGrid />}
       <PolarAngleAxis
         dataKey={xAxisKey}

@@ -1,6 +1,9 @@
 import { LineChart as RechartsLineChart } from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
-import { useChartContext } from "@/components/chart/chart.context";
+import {
+  useChartClick,
+  useChartContext,
+} from "@/components/chart/chart.context";
 import {
   ChartActivePointTracker,
   ChartGrid,
@@ -31,6 +34,7 @@ const LineChartPlot = ({
   showYAxis,
 }: LineChartPlotProps) => {
   const { series, labelProps } = useChartContext();
+  const handleClick = useChartClick();
 
   // The margin gives the first and last x axis label room at the chart edge.
   // `preserveStartEnd` always draws the first and last label, even when a
@@ -40,6 +44,7 @@ const LineChartPlot = ({
     <RechartsLineChart
       data={data}
       {...labelProps}
+      onClick={handleClick}
       margin={{ left: 12, right: 12 }}
     >
       {showGrid && <ChartGrid />}
