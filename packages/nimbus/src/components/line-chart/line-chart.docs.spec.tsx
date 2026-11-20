@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { LineChart, NimbusProvider } from "@commercetools/nimbus";
 
@@ -178,5 +178,48 @@ describe("LineChart - Y axis", () => {
     expect(
       within(screen.getByRole("list")).getAllByRole("listitem")
     ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section events
+ * @docs-title Events and Default Point Tests
+ * @docs-description Check that the chart renders with the click, change and default point props. Clicks on the chart and the open tooltip need a browser test, because JSDOM has no layout
+ * @docs-order 5
+ */
+describe("LineChart - Events and default point", () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+  ];
+
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  } as const;
+
+  it("renders with onDataPointClick, onActiveDataPointChange and defaultActiveIndex", () => {
+    render(
+      <NimbusProvider>
+        <LineChart
+          aria-label="Visitors per month, with events"
+          data={data}
+          xAxisKey="month"
+          series={["desktop", "mobile"]}
+          config={config}
+          onDataPointClick={vi.fn()}
+          onActiveDataPointChange={vi.fn()}
+          defaultActiveIndex={1}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors per month, with events" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Desktop")).toBeInTheDocument();
+    expect(within(legend).getByText("Mobile")).toBeInTheDocument();
   });
 });

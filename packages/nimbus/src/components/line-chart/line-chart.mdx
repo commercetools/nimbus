@@ -193,6 +193,23 @@ const App = () => (
 );
 ```
 
+## Interaction
+
+Clicking and the Space key work only when the product sets a click action for the
+chart. Without it, the chart only shows the tooltip.
+
+- **Click**: a click on the chart tells the product which data point is active,
+  the point whose tooltip is open. The product decides what happens next.
+- **Space**: while a data point is active, Space does the same as a click.
+  Keyboard users can reach the same action this way.
+- **Escape**: hides the tooltip, so it does not cover what the reader needs to see.
+  Move the pointer or press an arrow key to show the tooltip again.
+- **Default tooltip**: the product can open the tooltip of one data point when the
+  chart first appears. Screen readers announce that point.
+
+Do not make a click the only way to reach an action. Keyboard users can reach the
+same action with Space while a tooltip is open.
+
 ## Colors
 
 Each series has a color. Choose it with the name of a palette in `config`, for
@@ -236,6 +253,7 @@ name each one.
   "Visitors per month".
 - Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
   the data points and show the tooltip. Enter hides the tooltip and shows it
+  again. Escape hides the tooltip. The next arrow key or pointer move shows it
   again.
 - A polite live region announces the values of the active data point to a
   screen reader.
