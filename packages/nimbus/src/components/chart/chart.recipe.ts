@@ -16,6 +16,7 @@ export const chartSlotRecipe = defineSlotRecipe({
   slots: [
     "root",
     "plot",
+    "center",
     "empty",
     "legend",
     "legendItem",
@@ -76,6 +77,19 @@ export const chartSlotRecipe = defineSlotRecipe({
       position: "relative",
       width: "100%",
       aspectRatio: "wide",
+    },
+
+    // The content in the hole of a donut or a radial ring. It sits over the
+    // plot, in its middle, and lets pointer events through to the chart.
+    center: {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      pointerEvents: "none",
+      color: "fg",
+      textAlign: "center",
     },
 
     empty: {

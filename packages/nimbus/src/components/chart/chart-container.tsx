@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -11,7 +12,12 @@ import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
 import { useLocalizedStringFormatter } from "@/hooks";
 import { ChartContext } from "./chart.context";
 import { chartMessagesStrings } from "./chart.messages";
-import { ChartEmptySlot, ChartPlotSlot, ChartRootSlot } from "./chart.slots";
+import {
+  ChartCenterSlot,
+  ChartEmptySlot,
+  ChartPlotSlot,
+  ChartRootSlot,
+} from "./chart.slots";
 import type { ChartContainerProps, ChartDataPoint } from "./chart.types";
 import { ChartLegend } from "./components/chart-legend";
 import { usePrefersReducedMotion } from "./hooks";
@@ -49,10 +55,13 @@ export const ChartContainer = (props: ChartContainerProps) => {
     onKeyDownCapture,
     onMouseMove,
     seriesKeys,
+    centerContent,
+    centerLabel,
     children,
     ...rest
   } = props;
   const msg = useLocalizedStringFormatter(chartMessagesStrings);
+  const centerLabelId = useId();
   const prefersReducedMotion = usePrefersReducedMotion();
   // Escape hides the tooltip until the next pointer move or arrow key
   const [isTooltipHidden, setIsTooltipHidden] = useState(false);
@@ -205,6 +214,12 @@ export const ChartContainer = (props: ChartContainerProps) => {
         {...rest}
         onKeyDown={handleKeyDown}
         onKeyDownCapture={handleKeyDownCapture}
+        // `centerLabel` joins the description of the group
+        aria-describedby={
+          [rest["aria-describedby"], centerLabel ? centerLabelId : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         onMouseMove={(event) => {
           onMouseMove?.(event);
           setIsTooltipHidden(false);
@@ -214,8 +229,18 @@ export const ChartContainer = (props: ChartContainerProps) => {
           <ResponsiveContainer width="100%" height="100%">
             {children}
           </ResponsiveContainer>
+          {centerContent !== undefined && (
+            <ChartCenterSlot aria-hidden="true">
+              {centerContent}
+            </ChartCenterSlot>
+          )}
         </ChartPlotSlot>
         {isLegendShown && <ChartLegend />}
+        {centerLabel && (
+          <VisuallyHidden as="div" id={centerLabelId}>
+            {centerLabel}
+          </VisuallyHidden>
+        )}
         <VisuallyHidden as="div" role="status" aria-live="polite" aria-atomic>
           {announcement}
         </VisuallyHidden>

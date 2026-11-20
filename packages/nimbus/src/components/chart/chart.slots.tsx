@@ -11,6 +11,7 @@ import type {
   ChartTooltipValueSlotProps,
   ChartEmptySlotProps,
   ChartPlotSlotProps,
+  ChartCenterSlotProps,
 } from "./chart.types";
 
 const { withProvider, withContext } = createSlotRecipeContext({
@@ -24,6 +25,12 @@ export const ChartRootSlot: SlotComponent<HTMLDivElement, ChartRootSlotProps> =
 // Chart Plot - Box with the default aspect ratio around chart, skeleton or empty state
 export const ChartPlotSlot: SlotComponent<HTMLDivElement, ChartPlotSlotProps> =
   withContext<HTMLDivElement, ChartPlotSlotProps>("div", "plot");
+
+// Chart Center - Content in the hole of a donut or a radial ring
+export const ChartCenterSlot: SlotComponent<
+  HTMLDivElement,
+  ChartCenterSlotProps
+> = withContext<HTMLDivElement, ChartCenterSlotProps>("div", "center");
 
 // Chart Empty - Text shown when there is no data
 export const ChartEmptySlot: SlotComponent<

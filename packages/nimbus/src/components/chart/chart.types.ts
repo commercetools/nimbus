@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { HTMLChakraProps } from "@chakra-ui/react/styled-system";
 import type { ChartPalette } from "./chart.palettes";
 
@@ -11,6 +11,7 @@ export type ChartRootSlotProps = Omit<HTMLChakraProps<"div">, "translate"> & {
   translate?: "yes" | "no";
 };
 export type ChartPlotSlotProps = HTMLChakraProps<"div">;
+export type ChartCenterSlotProps = HTMLChakraProps<"div">;
 export type ChartLegendSlotProps = HTMLChakraProps<"ul">;
 export type ChartLegendItemSlotProps = HTMLChakraProps<"li">;
 export type ChartLegendSwatchSlotProps = HTMLChakraProps<"span">;
@@ -211,8 +212,31 @@ export type ChartCategoryFormatterProps = {
 /**
  * Props of the internal `ChartContainer`
  */
+/**
+ * Content in the middle of a donut or a radial ring. Only `PieChart` and
+ * `RadialChart` accept these props.
+ */
+export type ChartCenterProps = {
+  /**
+   * Content in the middle of the chart, for example a total and a caption. For
+   * `PieChart` it needs `innerRadius`, so there is a hole to show it in. Text
+   * in it takes the Nimbus text color. It is hidden from assistive technology:
+   * set `centerLabel` for a text that a screen reader announces.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  centerContent?: ReactNode;
+  /**
+   * A text that describes the content in the middle, for example
+   * `"1,125 visitors in total"`. It is added to the accessible description of
+   * the chart group, so a screen reader announces it with the chart name.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  centerLabel?: string;
+};
+
 export type ChartContainerProps = ChartBaseProps &
-  ChartCategoryFormatterProps & {
+  ChartCategoryFormatterProps &
+  ChartCenterProps & {
     /**
      * Data keys of the series or categories that the chart draws, in drawing
      * order. Keys that are missing in `config` are skipped.
