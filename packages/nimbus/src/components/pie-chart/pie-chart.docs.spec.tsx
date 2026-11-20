@@ -317,3 +317,220 @@ describe("PieChart - Events and default point", () => {
     expect(within(legend).getByText("Firefox")).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section partial-pie
+ * @docs-title Partial Pie Tests
+ * @docs-description Check the legend and the accessible name when startAngle and endAngle are set. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 8
+ */
+describe("PieChart - Partial pie", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend when the angles are set", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, half circle"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          startAngle={270}
+          endAngle={450}
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, half circle" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Chrome")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section labels
+ * @docs-title Labels Tests
+ * @docs-description Check the legend and the accessible name when the slices show labels. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 9
+ */
+describe("PieChart - Labels", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend when labels are shown", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, with labels"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          showLabels
+          labelContent="percent"
+          labelPosition="inside"
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, with labels" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Firefox")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section center-content
+ * @docs-title Center Content Tests
+ * @docs-description Check the legend and the accessible name when centerContent and centerLabel are set. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 10
+ */
+describe("PieChart - Center content", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend when a center label is set", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, with total"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          innerRadius={60}
+          centerContent={<span>662</span>}
+          centerLabel="662 visitors in total"
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, with total" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Safari")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section separator
+ * @docs-title Separator Tests
+ * @docs-description Check the legend and the accessible name when separator is none. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 11
+ */
+describe("PieChart - Separator", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend when the separator is none", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, without separators"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          separator="none"
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Visitors by browser, without separators",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Firefox")).toBeInTheDocument();
+  });
+});
+
+/**
+ * @docs-section rings
+ * @docs-title Rings Tests
+ * @docs-description Check that the legend lists the categories when valueKey is an array. The drawn marks need a browser, because JSDOM has no layout
+ * @docs-order 12
+ */
+describe("PieChart - Rings", () => {
+  const data = [
+    { browser: "chrome", desktop: 275, mobile: 100 },
+    { browser: "safari", desktop: 200, mobile: 150 },
+    { browser: "firefox", desktop: 187, mobile: 90 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("lists the categories, not the rings, in the legend", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser and device"
+          data={data}
+          nameKey="browser"
+          valueKey={["desktop", "mobile"]}
+          valueLabels={{ desktop: "Desktop", mobile: "Mobile" }}
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser and device" })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Chrome")).toBeInTheDocument();
+  });
+});

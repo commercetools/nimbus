@@ -139,10 +139,11 @@ const App = () => {
 
 ### Number format
 
-`valueFormatter` formats each number that the tooltip shows and the text that a
-screen reader announces. It takes the number and returns the text to show. The
-legend and the slices do not change. Without it, numbers use the default number
-format of the user's language and region. The prop is experimental.
+`valueFormatter` formats each number that the tooltip shows, each value label
+(`showLabels`), and the text that a screen reader announces. It takes the number
+and returns the text to show. The legend and the slices do not change. Without
+it, numbers use the default number format of the user's language and region. The
+prop is experimental.
 
 ```jsx live-dev
 const App = () => {
@@ -171,7 +172,9 @@ const App = () => {
 ### Slices
 
 Each row of `data` is one slice, and the size of a slice is its value divided by
-the sum of all values. Slices are separated by a 2 px stroke in the `bg` color.
+the sum of all values. By default, slices are separated by a 2 px stroke in the
+`bg` color. Set `separator` to `"none"` to remove it, as shown in Separators
+between slices.
 
 ### Donut
 
@@ -200,6 +203,257 @@ const App = () => {
       nameKey="browser"
       valueKey="visitors"
       innerRadius={60}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Partial pies
+
+By default the pie is a full circle. The first slice starts at 3 o'clock, and
+the pie runs counterclockwise. `startAngle` and `endAngle` set where the first
+slice starts and where the last slice ends. Both are degrees, clockwise from 12
+o'clock. If you set only one of them, the other keeps its default. A sweep
+(`endAngle` minus `startAngle`) larger than 360 degrees is limited to 360
+degrees. The props are experimental and may change in a later version.
+
+The example draws a half circle. `startAngle={270}` is 9 o'clock and
+`endAngle={450}` is 3 o'clock. The sweep is 180 degrees, and the arc is on top.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, as a half circle"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      startAngle={270}
+      endAngle={450}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on slices
+
+`showLabels` (default `false`) writes a label on each slice. Without the other
+label props, the label shows the value, outside the slice, with a leader line.
+The props below change the label. They are experimental and may change in a
+later version.
+
+- `labelContent` (default `"value"`): `"value"` shows the value, formatted with
+  `valueFormatter`. `"name"` shows the category label from `config`. `"percent"`
+  shows the share of the total as a percent.
+- `labelPosition` (default `"outside"`): `"outside"` puts the label outside the
+  slice. `"inside"` puts it inside the slice, in the text color that belongs to
+  the slice color. Labels inside narrow slices can overlap.
+- `showLabelLines` (default `true`): draws a leader line from each outside label
+  to its slice. Set it to `false` to remove the lines. It has no effect on
+  labels inside the slices.
+
+The first example shows the defaults. The second shows names without leader
+lines. The third shows percents inside the slices.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with value labels"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with name labels and no lines"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="name"
+      showLabelLines={false}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with percent labels inside"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="percent"
+      labelPosition="inside"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Content in the middle of a donut
+
+`centerContent` (experimental) shows content in the middle of the chart, for
+example a total. It needs `innerRadius`, so that there is a hole to show it in.
+The text takes the Nimbus text color. The content is hidden from assistive
+technology, and it does not block the pointer from reaching the chart.
+
+`centerLabel` (experimental) adds a text that a screen reader announces. It is
+added to the accessible description of the chart group, after any
+`aria-describedby` that you set. The example sets both.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const total = data.reduce((sum, row) => sum + row.visitors, 0);
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with total"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      centerContent={
+        <Stack direction="column" gap="100" alignItems="center">
+          <Text fontSize="lg" fontWeight="bold">
+            {total}
+          </Text>
+          <Text fontSize="sm">visitors</Text>
+        </Stack>
+      }
+      centerLabel={`${total} visitors in total`}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Separators between slices
+
+`separator` (experimental, default `"stroke"`) sets how neighboring slices are
+set apart. `"stroke"` draws a 2 px line in the `bg` color between them. `"none"`
+draws no line, so the colors of neighboring slices touch. Check that the colors
+stay apart, and let the labels or the legend carry the meaning. The example uses
+`"none"`. The legend still names each category.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, without separators"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      separator="none"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Several values per category (rings)
+
+`valueKey` takes an array of two or more keys to draw one ring per key
+(experimental). The first key is the inner ring, and the last key is the outer
+ring. Each ring is sized by its own key. Slices keep the color of their
+category, and the legend lists the categories, not the rings.
+
+`valueLabels` (experimental) names the rings, for example
+`{ desktop: "Desktop", mobile: "Mobile" }`. The tooltip shows one row per ring.
+A ring without a name shows its key. Labels from `showLabels` are drawn on the
+outer ring only. The keyboard has one stop per category, so the arrow keys move
+from category to category, not from ring to ring. `highlightedIndex` enlarges
+the same category in every ring. An array with one key draws a plain pie.
+
+The example has two rings and value labels on the outer ring.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", desktop: 275, mobile: 100 },
+    { browser: "safari", desktop: 200, mobile: 150 },
+    { browser: "firefox", desktop: 187, mobile: 90 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser and device"
+      data={data}
+      nameKey="browser"
+      valueKey={["desktop", "mobile"]}
+      valueLabels={{ desktop: "Desktop", mobile: "Mobile" }}
+      showLabels
       config={{
         chrome: { label: "Chrome", palette: "ctviolet" },
         safari: { label: "Safari", palette: "orange" },
@@ -245,20 +499,37 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a later version. Without them, the chart works as before.
+These props are optional and experimental. They may change or be removed in a
+later version. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point when the active point changes, by pointer or by ArrowLeft and ArrowRight. It is called with `undefined` when the pointer or focus leaves the chart, or when Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks a slice, or presses Space while a data point is active. Enter still shows and hides the tooltip. The chart calls `preventDefault` for Space only when this prop is set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the data point whose tooltip is open when the chart first renders. Screen readers announce it. Without it, the tooltip starts closed.
-- `highlightedIndex` (experimental, a number) highlights one slice. See Highlighted slice below.
+- `onActiveDataPointChange` (experimental) is called with the active data point
+  when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
+  is called with `undefined` when the pointer or focus leaves the chart, or when
+  Enter or Escape closes the tooltip.
+- `onDataPointClick` (experimental) is called when the person clicks a slice, or
+  presses Space while a data point is active. Enter still shows and hides the
+  tooltip. The chart calls `preventDefault` for Space only when this prop is
+  set.
+- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+  data point whose tooltip is open when the chart first renders. Screen readers
+  announce it. Without it, the tooltip starts closed.
+- `highlightedIndex` (experimental, a number) highlights one slice. See
+  Highlighted slice below.
 
-Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the row in `data`, and `datum` is the row itself. `seriesKey` is set only for a click. On a pie chart it is the category name, for example `"chrome"`.
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
+row in `data`, and `datum` is the row itself. `seriesKey` is set only for a
+click. On a pie chart it is the category name, for example `"chrome"`.
 
-Do not make a click the only way to reach an action. Keep a second way to the same action, for example a button or a Select.
+Do not make a click the only way to reach an action. Keep a second way to the
+same action, for example a button or a Select.
 
-Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13 (Content on Hover or Focus), which requires that content shown on hover or focus can be dismissed without moving the pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+Escape closes the tooltip. This follows WCAG 2.1 success criterion 1.4.13
+(Content on Hover or Focus), which requires that content shown on hover or focus
+can be dismissed without moving the pointer or the focus. The next arrow key or
+pointer move shows the tooltip again.
 
-In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when the chart loads. A click on a slice sets the text under the chart.
+In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when
+the chart loads. A click on a slice sets the text under the chart.
 
 ```jsx live-dev
 const App = () => {
@@ -292,9 +563,14 @@ const App = () => {
 
 ### Highlighted slice
 
-`highlightedIndex` (experimental) draws the slice at that index in `data` 10 px larger. Use it to link the chart to a control outside the chart. It is a visual hint only: it does not open the tooltip, and screen readers do not announce it. So the control must show the choice as text. The example uses a Nimbus `Select`, which shows its selected option as text.
+`highlightedIndex` (experimental) draws the slice at that index in `data` 10 px
+larger. Use it to link the chart to a control outside the chart. It is a visual
+hint only: it does not open the tooltip, and screen readers do not announce it.
+So the control must show the choice as text. The example uses a Nimbus `Select`,
+which shows its selected option as text.
 
-`highlightedIndex` takes a number. The example finds the index of the selected category with `findIndex`, and passes `undefined` when nothing is selected.
+`highlightedIndex` takes a number. The example finds the index of the selected
+category with `findIndex`, and passes `undefined` when nothing is selected.
 
 ```jsx live-dev
 const App = () => {
@@ -326,7 +602,9 @@ const App = () => {
         data={data}
         nameKey="browser"
         valueKey="visitors"
-        highlightedIndex={highlightedIndex === -1 ? undefined : highlightedIndex}
+        highlightedIndex={
+          highlightedIndex === -1 ? undefined : highlightedIndex
+        }
         config={{
           chrome: { label: "Chrome", palette: "ctviolet" },
           safari: { label: "Safari", palette: "orange" },
@@ -376,8 +654,15 @@ what the chart shows, for example "Visitors by browser".
 
 - **Legend**: the legend is always shown for two or more categories, so color is
   never the only signal. `showLegend` only matters for one category.
-- **Marks**: slices that touch are separated by a 2 px stroke in the page color,
-  so each slice has a visible edge.
+- **Marks**: by default, slices that touch are separated by a 2 px stroke in the
+  page color, so each slice has a visible edge. With `separator="none"`, check
+  that the colors stay apart, and let the labels or the legend carry the
+  meaning.
+- **Center content**: `centerContent` is hidden from assistive technology. The
+  text of `centerLabel` is added to the accessible description of the chart
+  group, after any `aria-describedby` that you set.
+- **Rings**: with an array `valueKey`, the keyboard has one stop per category,
+  and the legend lists the categories.
 - **Tooltip**: a polite live region (`role="status"`) in the chart root
   announces the active data point to a screen reader. The visible tooltip is
   hidden from assistive technology.
