@@ -172,8 +172,7 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       Done: Escape ships (story `EscapeClosesTooltip` in `bar-chart`). Enter also ends
       the Escape state, so Escape then Enter toggles Recharts' own state and may
       leave the tooltip closed until the next arrow key or pointer move. The
-      spec has no Escape requirement yet; add it in `specs/nimbus-charts/spec.md`
-      before archiving
+      spec scenario "Escape closes the tooltip" is added
 - [ ] A3.9 Docs, changeset, checks
 
 ## 5. Final checks (once per phase that ships)

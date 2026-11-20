@@ -206,6 +206,15 @@ payload SHALL be a Nimbus `ChartDataPoint` with `index` and `datum`.
   hides the tooltip
 - **THEN** `onActiveDataPointChange` SHALL be called with `undefined`
 
+#### Scenario: Escape closes the tooltip
+
+- **WHEN** the chart has focus and the tooltip is shown and the user presses
+  Escape
+- **THEN** the tooltip SHALL be hidden
+- **AND** `onActiveDataPointChange` SHALL be called with `undefined`
+- **AND** the tooltip SHALL show again on the next ArrowLeft, ArrowRight or
+  pointer move
+
 #### Scenario: Click
 
 - **WHEN** the user clicks a data point
