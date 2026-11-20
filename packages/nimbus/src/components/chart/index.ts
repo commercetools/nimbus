@@ -10,5 +10,6 @@ export type {
 export type { ChartPlotProps } from "./components/chart-plot";
 export type { ChartXAxisProps } from "./components/chart-x-axis";
 export type { ChartBarProps } from "./components/chart-bar";
-export type { ChartLineProps } from "./components/chart-line";
+export type { ChartDotPoint, ChartLineProps } from "./components/chart-line";
 export type { ChartAreaProps } from "./components/chart-area";
+export type { ChartStackMode } from "./components/chart-stack-mode";
