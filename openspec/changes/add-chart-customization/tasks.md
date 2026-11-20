@@ -95,20 +95,20 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 2. Phase 1: donut pie and radial fixed maximum
 
-- [ ] A1.1 Failing stories in `pie-chart/pie-chart.stories.tsx`: with `innerRadius`
+- [x] A1.1 Failing stories in `pie-chart/pie-chart.stories.tsx`: with `innerRadius`
       (hole drawn, 2 px `bg` stroke, legend, tooltip, keyboard) and without it
       (output as before). Files: that file only
-- [ ] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc,
+- [x] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc,
       `@experimental`), `pie-chart/pie-chart.tsx` (`Pie innerRadius`)
-- [ ] A1.3 Failing stories in `radial-chart/radial-chart.stories.tsx`:
+- [x] A1.3 Failing stories in `radial-chart/radial-chart.stories.tsx`:
       `maxValue={100}` with value 25 (quarter ring), value 150 (full ring, tooltip
       shows 150), no `maxValue` (largest value is a full circle)
-- [ ] A1.4 Implement `maxValue`: `radial-chart/radial-chart.types.ts`,
+- [x] A1.4 Implement `maxValue`: `radial-chart/radial-chart.types.ts`,
       `radial-chart/radial-chart.tsx` (domain `[0, maxValue]`, plot
       `min(value, maxValue)`; the tooltip reads the real row)
-- [ ] A1.5 Docs for both charts: `.mdx`, `.dev.mdx`, `.docs.spec.tsx` (a donut
+- [x] A1.5 Docs for both charts: `.mdx`, `.dev.mdx`, `.docs.spec.tsx` (a donut
       example and a progress ring example)
-- [ ] A1.6 Changeset `.changeset/chart-donut-and-radial-max.md`
+- [x] A1.6 Changeset `.changeset/chart-donut-and-radial-max.md`
 - [ ] A1.7 Run the checks of the checklist (item 10) including `pnpm check:bundle-size`
 
 ## 3. Phase 2: Y axis and value formatting
