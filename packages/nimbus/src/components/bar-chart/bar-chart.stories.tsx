@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { Box } from "@commercetools/nimbus";
 import {
   expect,
@@ -1074,5 +1075,106 @@ export const ShapeOptionsKeepTooltip: Story = {
     await expect(liveRegion(canvasElement)).toHaveTextContent(
       "Jan, Desktop 186, Mobile 80"
     );
+  },
+};
+// ============================================================
+// Config icons
+// ============================================================
+
+const iconConfig = {
+  desktop: {
+    label: "Desktop",
+    palette: "ctviolet",
+    icon: (
+      <svg
+        data-testid="desktop-icon"
+        viewBox="0 0 10 10"
+        width="10"
+        height="10"
+      >
+        <circle cx="5" cy="5" r="5" fill="currentColor" />
+      </svg>
+    ),
+  },
+  mobile: { label: "Mobile", palette: "orange" },
+} as const;
+
+/** An `icon` replaces the swatch in the legend, in the series color; the label stays */
+export const ConfigIconInLegend: Story = {
+  render: () => <SampleChart config={iconConfig} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const items = canvasElement.querySelectorAll("li");
+    await expect(items).toHaveLength(2);
+    const [desktop, mobile] = Array.from(items);
+    // The icon is there, hidden from assistive technology, and the label stays
+    const icon = within(desktop as HTMLElement).getByTestId("desktop-icon");
+    await expect(icon.closest("[aria-hidden='true']")).not.toBeNull();
+    await expect(desktop).toHaveTextContent("Desktop");
+    await expect(
+      getComputedStyle(icon.closest("[aria-hidden='true']")!).color
+    ).toBe(
+      getComputedStyle(
+        (desktop as HTMLElement).querySelector("[aria-hidden='true']")!
+      ).color
+    );
+    // A series without an icon keeps the color swatch
+    await expect(mobile.querySelector("svg")).toBeNull();
+    await expect(
+      getComputedStyle(mobile.querySelector("[aria-hidden='true']")!)
+        .backgroundColor
+    ).not.toBe("rgba(0, 0, 0, 0)");
+  },
+};
+
+/** The tooltip shows the icon too, and the live region says the same as before */
+export const ConfigIconInTooltip: Story = {
+  render: () => <SampleChart config={iconConfig} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    await expect(
+      within(tooltipText(canvasElement) as HTMLElement).getByTestId(
+        "desktop-icon"
+      )
+    ).toBeInTheDocument();
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Desktop 186, Mobile 80"
+    );
+  },
+};
+
+/** An inline config with an icon element can re-render without error */
+export const ConfigIconSurvivesRerender: Story = {
+  render: () => {
+    const Wrapper = () => {
+      const [count, setCount] = useState(0);
+      return (
+        <>
+          <button onClick={() => setCount(count + 1)}>Rerender {count}</button>
+          <SampleChart
+            config={{
+              desktop: {
+                label: "Desktop",
+                icon: <span data-testid="inline-icon">*</span>,
+              },
+              mobile: { label: "Mobile" },
+            }}
+          />
+        </>
+      );
+    };
+    return <Wrapper />;
+  },
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.click(within(canvasElement).getByRole("button"));
+    await userEvent.click(within(canvasElement).getByRole("button"));
+    await expect(
+      within(canvasElement).getByTestId("inline-icon")
+    ).toBeInTheDocument();
   },
 };

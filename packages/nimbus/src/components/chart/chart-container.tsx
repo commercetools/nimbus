@@ -79,7 +79,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
   // An inline `config={{ ... }}` is a new object on every render. Keying on its
   // serialized form keeps the series (and the development warnings) from being
   // recomputed on every render.
-  const configKey = JSON.stringify(config);
+  // An `icon` is a React element and can hold circular references, so it
+  // stays out of the key. Icons are read from `config` when they are drawn.
+  const configKey = JSON.stringify(config, (key, value) =>
+    key === "icon" ? undefined : value
+  );
   const series = useMemo(
     () => resolveChartConfig(config, stableKeys),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `configKey` stands for `config`
@@ -95,6 +99,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
     () => ({
       data,
       series,
+      config,
       isAnimationActive: resolveIsAnimationActive(
         isAnimationActive,
         prefersReducedMotion
@@ -115,6 +120,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
     [
       data,
       series,
+      config,
       isAnimationActive,
       prefersReducedMotion,
       showTooltip,

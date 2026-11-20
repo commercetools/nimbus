@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { useNumberFormatter } from "react-aria";
 import type { TooltipContentProps } from "recharts";
 import { useChartContext } from "../chart.context";
+import { ChartSwatch } from "./chart-swatch";
 import {
-  ChartLegendSwatchSlot,
   ChartTooltipItemSlot,
   ChartTooltipLabelSlot,
   ChartTooltipSlot,
@@ -174,10 +174,7 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
       )}
       {rows.map(({ rowKey, item, value }) => (
         <ChartTooltipItemSlot key={rowKey}>
-          <ChartLegendSwatchSlot
-            aria-hidden="true"
-            style={{ color: item.color }}
-          />
+          <ChartSwatch seriesKey={item.key} color={item.color} />
           <span>{item.label}</span>
           <ChartTooltipValueSlot>{formatValue(value)}</ChartTooltipValueSlot>
         </ChartTooltipItemSlot>

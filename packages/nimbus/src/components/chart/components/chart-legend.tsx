@@ -1,8 +1,5 @@
-import {
-  ChartLegendItemSlot,
-  ChartLegendSlot,
-  ChartLegendSwatchSlot,
-} from "../chart.slots";
+import { ChartLegendItemSlot, ChartLegendSlot } from "../chart.slots";
+import { ChartSwatch } from "./chart-swatch";
 import { useChartContext } from "../chart.context";
 import type { ChartLegendSlotProps } from "../chart.types";
 
@@ -23,10 +20,7 @@ export const ChartLegend = (props: ChartLegendSlotProps) => {
     <ChartLegendSlot role="list" {...props}>
       {series.map((item) => (
         <ChartLegendItemSlot key={item.key}>
-          <ChartLegendSwatchSlot
-            aria-hidden="true"
-            style={{ color: item.color }}
-          />
+          <ChartSwatch seriesKey={item.key} color={item.color} />
           <span>{item.label}</span>
         </ChartLegendItemSlot>
       ))}

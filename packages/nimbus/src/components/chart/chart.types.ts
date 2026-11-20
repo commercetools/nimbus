@@ -66,6 +66,14 @@ export type ChartConfigEntry = {
    * more than 11 series reuses the order from the start.
    */
   palette?: ChartPalette;
+  /**
+   * An icon for the series, shown in the legend and the tooltip instead of the
+   * color swatch, in the series color. The text label always stays, so the
+   * icon is never the only signal. The icon is hidden from assistive
+   * technology. Use an icon that inherits the text color (`currentColor`).
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  icon?: ReactNode;
 };
 
 /**

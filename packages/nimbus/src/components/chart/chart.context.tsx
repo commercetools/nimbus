@@ -1,5 +1,5 @@
 import { createContext, useContext, type RefObject } from "react";
-import type { ChartDataPoint } from "./chart.types";
+import type { ChartConfig, ChartDataPoint } from "./chart.types";
 import type { ResolvedChartSeries } from "./utils/chart-config";
 
 /**
@@ -17,6 +17,8 @@ export type ChartContextValue = {
   showTooltip: boolean;
   /** Accessible name of the chart (`aria-label` or `aria-labelledby`), for the Recharts chart element */
   labelProps: { "aria-label"?: string; "aria-labelledby"?: string };
+  /** The `config` of the chart, for the icons of the legend and the tooltip */
+  config: ChartConfig;
   /** Formats every number the chart shows (`valueFormatter` of the chart) */
   valueFormatter?: (value: number) => string;
   /** Formats the category labels of the axes (`categoryFormatter` of the chart) */
