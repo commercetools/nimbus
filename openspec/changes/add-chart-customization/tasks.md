@@ -149,26 +149,31 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 4. Phase 3: events, highlight and default active point
 
-- [ ] A3.1 Add and export `ChartDataPoint` in `chart/chart.types.ts`
-- [ ] A3.2 Failing stories: `onActiveDataPointChange` by pointer, by ArrowLeft and
+- [x] A3.1 Add and export `ChartDataPoint` in `chart/chart.types.ts`
+- [x] A3.2 Failing stories: `onActiveDataPointChange` by pointer, by ArrowLeft and
       ArrowRight, and with `undefined` on pointer leave, focus leave and Enter;
       `onDataPointClick` by pointer for all six charts; by Space; Enter still
       toggles; root `onClick` still works; `preventDefault` only with the callback
-- [ ] A3.3 Implement the shared handler in `chart/chart-container.tsx` and the
+- [x] A3.3 Implement the shared handler in `chart/chart-container.tsx` and the
       context (uses the result of A0.4)
-- [ ] A3.4 One task per chart: wire item-level or chart-level click and the
+- [x] A3.4 One task per chart: wire item-level or chart-level click and the
       active point in `bar-chart`, `pie-chart`, `radial-chart` (item `onClick`,
       `seriesKey`), then `line-chart`, `area-chart`, `radar-chart` (chart-level)
-- [ ] A3.5 Failing stories and implement `highlightedIndex` for Bar, Pie, Radial
+- [x] A3.5 Failing stories and implement `highlightedIndex` for Bar, Pie, Radial
       (larger slice or dashed outline plus 0.8 opacity; tooltip and keyboard
       unchanged; shapes set no string `fill`)
-- [ ] A3.6 Failing stories and implement `defaultActiveIndex` (tooltip open and
+- [x] A3.6 Failing stories and implement `defaultActiveIndex` (tooltip open and
       announced at start)
 - [ ] A3.7 Docs examples with no chart change: a time-range Select that filters
       `data` (area), buttons that switch `series` (bar and line), a Select that sets
       `highlightedIndex` (pie). In each chart's `.dev.mdx` and `.docs.spec.tsx`
-- [ ] A3.8 If A0.5 says Escape is feasible: add the requirement and story and
-      implement it; otherwise write "Escape not shipped" into `design.md`
+- [x] A3.8 If A0.5 says Escape is feasible: add the requirement and story and
+      implement it; otherwise write "Escape not shipped" into `design.md`.
+      Done: Escape ships (story `EscapeClosesTooltip` in `bar-chart`). Enter also ends
+      the Escape state, so Escape then Enter toggles Recharts' own state and may
+      leave the tooltip closed until the next arrow key or pointer move. The
+      spec has no Escape requirement yet; add it in `specs/nimbus-charts/spec.md`
+      before archiving
 - [ ] A3.9 Docs, changeset, checks
 
 ## 5. Final checks (once per phase that ships)
