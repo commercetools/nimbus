@@ -12,3 +12,5 @@ export * from "./chart-line";
 export * from "./chart-area";
 export * from "./chart-decorative";
 export * from "./chart-stack-mode";
+export * from "./chart-reference-line";
+export * from "./chart-reference-area";

@@ -4,6 +4,8 @@ import {
   ChartGrid,
   ChartLine,
   ChartPlot,
+  ChartReferenceArea,
+  ChartReferenceLine,
   ChartRoot,
   ChartTooltipPart,
   ChartXAxis,
@@ -104,6 +106,34 @@ export const Chart = {
    * ```
    */
   Tooltip: ChartTooltipPart,
+
+  /**
+   * # Chart.ReferenceLine
+   *
+   * A dashed line at a fixed value, with a required text label.
+   *
+   * @experimental This part is experimental and may change or be removed in future versions.
+   *
+   * @example
+   * ```tsx
+   * <Chart.ReferenceLine y={250} label="Target" />
+   * ```
+   */
+  ReferenceLine: ChartReferenceLine,
+
+  /**
+   * # Chart.ReferenceArea
+   *
+   * A shaded range behind the series, with a required text label.
+   *
+   * @experimental This part is experimental and may change or be removed in future versions.
+   *
+   * @example
+   * ```tsx
+   * <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
+   * ```
+   */
+  ReferenceArea: ChartReferenceArea,
 
   /**
    * # Chart.Bar
