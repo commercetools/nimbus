@@ -20,8 +20,18 @@ export type RadialChartProps = ChartBaseProps & {
   /**
    * Key of the data field that holds the numeric value of each category, for
    * example `"visitors"`. The rings show relative size, not a share of a
-   * total: the ring with the largest value is a full circle, and every other
-   * ring is drawn relative to it.
+   * total. The full circle is the largest value, unless `maxValue` is set. Every
+   * other ring is drawn relative to the full circle.
    */
   valueKey: string;
+  /**
+   * The value of a full circle, for example `100` for a progress ring. A ring
+   * with a smaller value is drawn relative to it. A ring with a larger value is
+   * drawn as a full circle, and the tooltip and the live region still show its
+   * real value. The value must be a number greater than 0. Any other value is
+   * ignored, and the largest value is the full circle.
+   *
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  maxValue?: number;
 };

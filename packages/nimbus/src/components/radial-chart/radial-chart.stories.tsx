@@ -220,6 +220,107 @@ export const ZeroValuesDrawNoArc: Story = {
   },
 };
 
+/** `maxValue={100}` with a value of 25 draws a quarter circle from the top */
+export const MaxValueQuarterRing: Story = {
+  render: () => (
+    <SampleChart data={[{ browser: "chrome", visitors: 25 }]} maxValue={100} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(1));
+    // The track is the full circle, so half of its width is the radius
+    const radius = tracks(canvasElement)[0].getBoundingClientRect().width / 2;
+    // A quarter from 12 o'clock to 3 o'clock is one radius wide and one tall
+    const box = rings(canvasElement)[0].getBoundingClientRect();
+    await expect(Math.abs(box.width - radius)).toBeLessThan(3);
+    await expect(Math.abs(box.height - radius)).toBeLessThan(3);
+  },
+};
+
+/** Two rings for the maximum stories: 150 is above `maxValue={100}`, 50 is half of it */
+const aboveMaxData = [
+  { browser: "chrome", visitors: 150 },
+  { browser: "safari", visitors: 50 },
+];
+
+const aboveMaxConfig = {
+  chrome: { label: "Chrome", palette: "ctviolet" },
+  safari: { label: "Safari", palette: "orange" },
+} as const;
+
+/** The box of each ring and of its track, in data order. Each ring has its own radius. */
+const ringAndTrackBoxes = (root: HTMLElement) => {
+  const trackBoxes = tracks(root).map((track) => track.getBoundingClientRect());
+  return rings(root).map((ring, index) => ({
+    ring: ring.getBoundingClientRect(),
+    track: trackBoxes[index],
+  }));
+};
+
+/** Without a maximum, 150 is the largest value: a full circle, and 50 is a third of it */
+const expectLargestIsFullCircle = async (canvasElement: HTMLElement) => {
+  await findSvg(canvasElement);
+  await waitFor(() => expect(rings(canvasElement)).toHaveLength(2));
+  const [chrome, safari] = ringAndTrackBoxes(canvasElement);
+  // 150 is the largest value: the ring is as wide and tall as its track
+  await expect(Math.abs(chrome.ring.width - chrome.track.width)).toBeLessThan(
+    3
+  );
+  await expect(Math.abs(chrome.ring.height - chrome.track.width)).toBeLessThan(
+    3
+  );
+  // 50 is a third of 150: 120 degrees, one radius wide and 1.5 radii tall
+  const radius = safari.track.width / 2;
+  await expect(Math.abs(safari.ring.width - radius)).toBeLessThan(3);
+  await expect(Math.abs(safari.ring.height - 1.5 * radius)).toBeLessThan(3);
+};
+
+/** A value above `maxValue` is a full circle, the scale stays 0 to `maxValue`, and the tooltip shows the real value */
+export const MaxValueAboveMaxIsFullCircle: Story = {
+  render: () => (
+    <SampleChart data={aboveMaxData} config={aboveMaxConfig} maxValue={100} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(rings(canvasElement)).toHaveLength(2));
+    const [chrome, safari] = ringAndTrackBoxes(canvasElement);
+    // 150 is above the maximum: the ring is as wide and tall as its track
+    await expect(Math.abs(chrome.ring.width - chrome.track.width)).toBeLessThan(
+      3
+    );
+    await expect(
+      Math.abs(chrome.ring.height - chrome.track.width)
+    ).toBeLessThan(3);
+    // The scale stays 0 to 100: 50 is the right half of the circle
+    const radius = safari.track.width / 2;
+    await expect(Math.abs(safari.ring.width - radius)).toBeLessThan(3);
+    await expect(Math.abs(safari.ring.height - 2 * radius)).toBeLessThan(3);
+    // The tooltip and the live region show the real value, not the maximum
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("150")
+    );
+    await expect(tooltipText(canvasElement)).not.toHaveTextContent("100");
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Chrome 150")
+    );
+  },
+};
+
+/** Without `maxValue` the largest value is the full circle, as before */
+export const MaxValueUnsetLargestIsFullCircle: Story = {
+  render: () => <SampleChart data={aboveMaxData} config={aboveMaxConfig} />,
+  play: async ({ canvasElement }) => expectLargestIsFullCircle(canvasElement),
+};
+
+/** A `maxValue` of 0 is not greater than 0, so it is ignored */
+export const MaxValueZeroIsIgnored: Story = {
+  render: () => (
+    <SampleChart data={aboveMaxData} config={aboveMaxConfig} maxValue={0} />
+  ),
+  play: async ({ canvasElement }) => expectLargestIsFullCircle(canvasElement),
+};
+
 /** The tooltip label is the category name, not an index */
 export const TooltipLabelIsCategory: Story = {
   render: () => <SampleChart />,

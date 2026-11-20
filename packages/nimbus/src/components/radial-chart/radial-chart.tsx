@@ -16,14 +16,25 @@ import type { RadialChartProps } from "./radial-chart.types";
 
 type RadialChartPlotProps = Pick<
   RadialChartProps,
-  "data" | "nameKey" | "valueKey"
+  "data" | "nameKey" | "valueKey" | "maxValue"
 >;
+
+/** The `maxValue` to use. A value that is not a finite number above 0 is ignored. */
+const usableMaxValue = (maxValue: number | undefined) =>
+  maxValue !== undefined && Number.isFinite(maxValue) && maxValue > 0
+    ? maxValue
+    : undefined;
 
 /**
  * The Recharts chart. It reads the resolved categories, the animation setting
  * and the accessible name from the surrounding `ChartContainer`.
  */
-const RadialChartPlot = ({ data, nameKey, valueKey }: RadialChartPlotProps) => {
+const RadialChartPlot = ({
+  data,
+  nameKey,
+  valueKey,
+  maxValue,
+}: RadialChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
 
@@ -43,6 +54,16 @@ const RadialChartPlot = ({ data, nameKey, valueKey }: RadialChartPlotProps) => {
       .filter(Number.isFinite)
   );
 
+  // With `maxValue`, a value above it is clamped to it, so the domain stays
+  // 0 to `maxValue`. Recharts would widen the domain to the largest value. The
+  // tooltip reads the real value from the data row (`valueKey` of `ChartTooltip`).
+  const limit = usableMaxValue(maxValue);
+  const plottedValue =
+    limit === undefined
+      ? valueKey
+      : (row: Record<string, unknown>) =>
+          Math.min(Number(row[valueKey]), limit);
+
   return (
     <RechartsRadialBarChart
       data={rings.map(({ row }) => row)}
@@ -54,15 +75,19 @@ const RadialChartPlot = ({ data, nameKey, valueKey }: RadialChartPlotProps) => {
       endAngle={-270}
       {...labelProps}
     >
-      {showTooltip && <Tooltip content={<ChartTooltip nameKey={nameKey} />} />}
+      {showTooltip && (
+        <Tooltip
+          content={<ChartTooltip nameKey={nameKey} valueKey={valueKey} />}
+        />
+      )}
       <PolarAngleAxis
         type="number"
-        domain={[0, max > 0 ? max : 1]}
+        domain={[0, limit ?? (max > 0 ? max : 1)]}
         tick={false}
         axisLine={false}
       />
       <RadialBar
-        dataKey={valueKey}
+        dataKey={plottedValue}
         background={{ fill: "var(--nimbus-colors-neutral-4)" }}
         isAnimationActive={isAnimationActive}
       >
@@ -111,13 +136,18 @@ const RadialChartPlot = ({ data, nameKey, valueKey }: RadialChartPlotProps) => {
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const RadialChart = (props: RadialChartProps) => {
-  const { nameKey, valueKey, ...rest } = props;
+  const { nameKey, valueKey, maxValue, ...rest } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
   return (
     <ChartContainer {...rest} seriesKeys={categories}>
-      <RadialChartPlot data={rest.data} nameKey={nameKey} valueKey={valueKey} />
+      <RadialChartPlot
+        data={rest.data}
+        nameKey={nameKey}
+        valueKey={valueKey}
+        maxValue={maxValue}
+      />
     </ChartContainer>
   );
 };
