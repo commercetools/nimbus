@@ -2,6 +2,7 @@ import {
   Cell,
   PolarAngleAxis,
   RadialBar,
+  Sector,
   RadialBarChart as RechartsRadialBarChart,
   Tooltip,
 } from "recharts";
@@ -21,7 +22,7 @@ import type { RadialChartProps } from "./radial-chart.types";
 
 type RadialChartPlotProps = Pick<
   RadialChartProps,
-  "data" | "nameKey" | "valueKey" | "maxValue"
+  "data" | "nameKey" | "valueKey" | "maxValue" | "highlightedIndex"
 >;
 
 /** The `maxValue` to use. A value that is not a finite number above 0 is ignored. */
@@ -39,6 +40,7 @@ const RadialChartPlot = ({
   nameKey,
   valueKey,
   maxValue,
+  highlightedIndex,
 }: RadialChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
@@ -101,6 +103,24 @@ const RadialChartPlot = ({
         dataKey={plottedValue}
         background={{ fill: "var(--nimbus-colors-neutral-4)" }}
         isAnimationActive={isAnimationActive}
+        // A highlighted ring gets a dashed outline. The shape must not set a
+        // string `fill`: it would change the tooltip color.
+        shape={
+          highlightedIndex === undefined
+            ? undefined
+            : (props) => (
+                <Sector
+                  {...props}
+                  {...(data.indexOf(rings[props.index]?.row) ===
+                  highlightedIndex
+                    ? {
+                        stroke: "var(--nimbus-colors-fg)",
+                        strokeDasharray: "4 2",
+                      }
+                    : {})}
+                />
+              )
+        }
         onClick={
           handleClick
             ? (_entry, index) => handleClick({ payload: rings[index]?.row })
@@ -152,7 +172,7 @@ const RadialChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const RadialChart = (props: RadialChartProps) => {
-  const { nameKey, valueKey, maxValue, ...rest } = props;
+  const { nameKey, valueKey, maxValue, highlightedIndex, ...rest } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
@@ -163,6 +183,7 @@ export const RadialChart = (props: RadialChartProps) => {
         nameKey={nameKey}
         valueKey={valueKey}
         maxValue={maxValue}
+        highlightedIndex={highlightedIndex}
       />
     </ChartContainer>
   );

@@ -688,3 +688,40 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+
+/** `highlightedIndex` draws that point with a dashed outline; others and the tooltip stay as before */
+export const HighlightedIndex: Story = {
+  render: () => <SampleChart highlightedIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    const dashed = (series: number) =>
+      barsOf(canvasElement, series).map((bar) =>
+        (bar.querySelector("path") ?? bar).getAttribute("stroke-dasharray")
+      );
+    // Both series are highlighted at the same row (index 1), nothing else
+    await expect(dashed(0).map(Boolean)).toEqual([false, true, false, false]);
+    await expect(dashed(1).map(Boolean)).toEqual([false, true, false, false]);
+    // The tooltip still follows the keyboard, not the highlight
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan")
+    );
+  },
+};
+
+/** Without `highlightedIndex` no bar is highlighted */
+export const NoHighlightByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(barsOf(canvasElement, 0)).toHaveLength(4));
+    for (const series of [0, 1]) {
+      for (const bar of barsOf(canvasElement, series)) {
+        await expect(
+          (bar.querySelector("path") ?? bar).getAttribute("stroke-dasharray")
+        ).toBeNull();
+      }
+    }
+  },
+};

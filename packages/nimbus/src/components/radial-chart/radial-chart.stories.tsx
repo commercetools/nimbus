@@ -651,3 +651,55 @@ export const ClickOnRingReportsCategory: Story = {
     await expect(point.seriesKey).toBe(point.datum.browser);
   },
 };
+
+/** `highlightedIndex` draws one ring with a dashed outline; without it none is dashed */
+export const HighlightedIndex: Story = {
+  render: () => <SampleChart highlightedIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const rings = () =>
+      Array.from(canvasElement.querySelectorAll(".recharts-radial-bar-sector"));
+    await waitFor(() => expect(rings()).toHaveLength(3));
+    const dashed = rings().filter((ring) =>
+      (ring.querySelector("path") ?? ring).getAttribute("stroke-dasharray")
+    );
+    await expect(dashed).toHaveLength(1);
+    // The tooltip still follows the keyboard, not the highlight
+    await userEvent.tab();
+    await waitFor(() => expect(tooltipText(canvasElement)).not.toBeNull());
+  },
+};
+
+/** Without `highlightedIndex` no ring is dashed */
+export const NoHighlightByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-radial-bar-sector")
+      ).toHaveLength(3)
+    );
+    for (const ring of Array.from(
+      canvasElement.querySelectorAll(".recharts-radial-bar-sector")
+    )) {
+      await expect(
+        (ring.querySelector("path") ?? ring).getAttribute("stroke-dasharray")
+      ).toBeNull();
+    }
+  },
+};
+
+/** `defaultActiveIndex` opens the tooltip before any interaction and announces it */
+export const DefaultActiveIndex: Story = {
+  render: () => <SampleChart defaultActiveIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Safari")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Safari")
+    );
+  },
+};

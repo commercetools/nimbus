@@ -1,4 +1,4 @@
-import { Bar } from "recharts";
+import { Bar, Rectangle } from "recharts";
 import { useChartContext, useChartItemClick } from "../chart.context";
 
 /** Props of `Chart.Bar` */
@@ -10,6 +10,13 @@ export type ChartBarProps = {
    * @default false
    */
   stacked?: boolean;
+  /**
+   * Index (in `data`) of a row to highlight with a dashed outline and a
+   * slightly lighter fill. Visual only: it does not open the tooltip and is
+   * not announced.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  highlightedIndex?: number;
 };
 
 /**
@@ -23,8 +30,12 @@ export type ChartBarProps = {
  * <Chart.Bar dataKey="orders" />
  * ```
  */
-export const ChartBar = ({ dataKey, stacked = false }: ChartBarProps) => {
-  const { series, isAnimationActive } = useChartContext();
+export const ChartBar = ({
+  dataKey,
+  stacked = false,
+  highlightedIndex,
+}: ChartBarProps) => {
+  const { data, series, isAnimationActive } = useChartContext();
   const handleClick = useChartItemClick(dataKey);
   const item = series.find((s) => s.key === dataKey);
   if (!item) return null;
@@ -37,6 +48,24 @@ export const ChartBar = ({ dataKey, stacked = false }: ChartBarProps) => {
       stackId={stacked ? "stack" : undefined}
       isAnimationActive={isAnimationActive}
       onClick={handleClick}
+      // The shape must not set a string `fill`: it would change the tooltip color
+      shape={
+        highlightedIndex === undefined
+          ? undefined
+          : (props) => (
+              <Rectangle
+                {...props}
+                {...(data.indexOf(props.payload as object) === highlightedIndex
+                  ? {
+                      fillOpacity: 0.8,
+                      stroke: "var(--nimbus-colors-fg)",
+                      strokeDasharray: "4 2",
+                      strokeWidth: 2,
+                    }
+                  : {})}
+              />
+            )
+      }
     />
   );
 };

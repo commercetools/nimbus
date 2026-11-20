@@ -1,4 +1,10 @@
-import { Cell, Pie, PieChart as RechartsPieChart, Tooltip } from "recharts";
+import {
+  Cell,
+  Pie,
+  PieChart as RechartsPieChart,
+  Sector,
+  Tooltip,
+} from "recharts";
 import { ChartContainer } from "@/components/chart/chart-container";
 import {
   useChartContext,
@@ -15,7 +21,7 @@ import type { PieChartProps } from "./pie-chart.types";
 
 type PieChartPlotProps = Pick<
   PieChartProps,
-  "data" | "nameKey" | "valueKey" | "innerRadius"
+  "data" | "nameKey" | "valueKey" | "innerRadius" | "highlightedIndex"
 >;
 
 /**
@@ -26,6 +32,9 @@ type PieChartPlotProps = Pick<
  * it is multiplied by this ratio before it is passed to Recharts.
  */
 const OUTER_RADIUS_RATIO = 0.8;
+
+/** How much larger (in px) a highlighted slice is drawn */
+const HIGHLIGHT_GROWTH = 10;
 
 /** The allowed range of the `innerRadius` prop, in percent of the outer radius */
 const MIN_INNER_RADIUS = 0;
@@ -40,6 +49,7 @@ const PieChartPlot = ({
   nameKey,
   valueKey,
   innerRadius = MIN_INNER_RADIUS,
+  highlightedIndex,
 }: PieChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
@@ -76,6 +86,23 @@ const PieChartPlot = ({
         innerRadius={`${innerRadiusPercent}%`}
         outerRadius="80%"
         isAnimationActive={isAnimationActive}
+        // A highlighted slice is drawn larger. The shape must not set a string
+        // `fill`: it would change the tooltip color.
+        shape={
+          highlightedIndex === undefined
+            ? undefined
+            : (props) => (
+                <Sector
+                  {...props}
+                  outerRadius={
+                    props.outerRadius +
+                    (data.indexOf(slices[props.index]?.row) === highlightedIndex
+                      ? HIGHLIGHT_GROWTH
+                      : 0)
+                  }
+                />
+              )
+        }
         onClick={
           handleClick
             ? (_entry, index) => handleClick({ payload: slices[index]?.row })
@@ -127,7 +154,7 @@ const PieChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const PieChart = (props: PieChartProps) => {
-  const { nameKey, valueKey, innerRadius, ...rest } = props;
+  const { nameKey, valueKey, innerRadius, highlightedIndex, ...rest } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
@@ -138,6 +165,7 @@ export const PieChart = (props: PieChartProps) => {
         nameKey={nameKey}
         valueKey={valueKey}
         innerRadius={innerRadius}
+        highlightedIndex={highlightedIndex}
       />
     </ChartContainer>
   );

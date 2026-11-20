@@ -33,4 +33,12 @@ export type PieChartProps = ChartBaseProps & {
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   innerRadius?: number;
+  /**
+   * Index (in `data`) of a data point to highlight, for example from a Select
+   * outside the chart. The point gets a second signal besides color: the slice is drawn 10 px larger.
+   * It is a visual hint only; it does not open the tooltip and is not announced
+   * to screen readers.
+   * @experimental This prop is experimental and may change or be removed in future versions.
+   */
+  highlightedIndex?: number;
 };

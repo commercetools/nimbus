@@ -13,7 +13,7 @@ import type { BarChartProps } from "./bar-chart.types";
 
 type BarChartPlotProps = Pick<
   BarChartProps,
-  "data" | "xAxisKey" | "stacked"
+  "data" | "xAxisKey" | "stacked" | "highlightedIndex"
 > & {
   showGrid: boolean;
   showYAxis: boolean;
@@ -29,6 +29,7 @@ const BarChartPlot = ({
   stacked,
   showGrid,
   showYAxis,
+  highlightedIndex,
 }: BarChartPlotProps) => {
   const { series, labelProps } = useChartContext();
 
@@ -40,7 +41,12 @@ const BarChartPlot = ({
       <ChartTooltipPart />
       <ChartActivePointTracker />
       {series.map((item) => (
-        <ChartBar key={item.key} dataKey={item.key} stacked={stacked} />
+        <ChartBar
+          key={item.key}
+          dataKey={item.key}
+          stacked={stacked}
+          highlightedIndex={highlightedIndex}
+        />
       ))}
     </RechartsBarChart>
   );
@@ -83,6 +89,7 @@ export const BarChart = (props: BarChartProps) => {
     showGrid = true,
     showYAxis = false,
     stacked = false,
+    highlightedIndex,
     ...rest
   } = props;
 
@@ -94,6 +101,7 @@ export const BarChart = (props: BarChartProps) => {
         stacked={stacked}
         showGrid={showGrid}
         showYAxis={showYAxis}
+        highlightedIndex={highlightedIndex}
       />
     </ChartContainer>
   );

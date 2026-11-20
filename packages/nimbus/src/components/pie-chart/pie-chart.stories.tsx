@@ -560,3 +560,37 @@ export const ClickOnSliceReportsCategory: Story = {
     await expect(point.seriesKey).toBe(point.datum.browser);
   },
 };
+
+/** `highlightedIndex` draws that slice 10 px larger; the others and the tooltip stay as before */
+export const HighlightedIndex: Story = {
+  render: () => <SampleChart highlightedIndex={0} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    const [first, second, third] = slices(canvasElement).map(
+      (slice) => arcRadii(slice)[0]
+    );
+    await expect(first - second).toBeCloseTo(10, 0);
+    await expect(second).toBeCloseTo(third, 1);
+    // The tooltip still follows the keyboard, not the highlight
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Safari")
+    );
+  },
+};
+
+/** `defaultActiveIndex` opens the tooltip before any interaction and announces it */
+export const DefaultActiveIndex: Story = {
+  render: () => <SampleChart defaultActiveIndex={1} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Safari")
+    );
+    await waitFor(() =>
+      expect(liveRegion(canvasElement)).toHaveTextContent("Safari")
+    );
+  },
+};
