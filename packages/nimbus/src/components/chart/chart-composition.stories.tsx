@@ -2,8 +2,13 @@ import { Component, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Chart } from "@commercetools/nimbus";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { findSvg, tooltipText, yAxisLabels } from "./chart.test-utils";
-import type { ChartConfig } from "./chart.types";
+import {
+  findSvg,
+  liveRegion,
+  tooltipText,
+  yAxisLabels,
+} from "./chart.test-utils";
+import type { ChartConfig, ChartTooltipOptionProps } from "./chart.types";
 
 const data = [
   { month: "Jan", orders: 186, trend: 150, other: 80, extra: 60 },
@@ -656,5 +661,361 @@ export const AreaPartPercentStack: Story = {
     await waitFor(() =>
       expect(tooltipText(canvasElement)).toHaveTextContent("Orders186")
     );
+  },
+};
+// ============================================================
+// Reference marks, layout, tooltip appearance
+// ============================================================
+
+const RefChart = ({
+  margin,
+  children,
+  ...rootProps
+}: {
+  margin?: { top?: number; left?: number };
+  children?: ReactNode;
+} & ChartTooltipOptionProps) => (
+  <Box width="600px">
+    <Chart.Root
+      aria-label="Orders and trend per month"
+      data={data}
+      config={config}
+      series={["orders", "trend"]}
+      isAnimationActive={false}
+      {...rootProps}
+    >
+      <Chart.Plot margin={margin}>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+        {children}
+      </Chart.Plot>
+    </Chart.Root>
+  </Box>
+);
+
+const openTooltip = async (canvasElement: HTMLElement) => {
+  await findSvg(canvasElement);
+  await userEvent.tab();
+  await waitFor(() =>
+    expect(tooltipText(canvasElement)).toHaveTextContent("Orders186")
+  );
+  return tooltipText(canvasElement) as HTMLElement;
+};
+
+/** A reference line and a reference area, each with a visible label, the area behind the series */
+export const ReferenceMarks: Story = {
+  render: () => (
+    <RefChart>
+      <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
+      <Chart.ReferenceLine y={250} label="Target" />
+    </RefChart>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector(".recharts-reference-line-line")
+      ).not.toBeNull()
+    );
+    const texts = Array.from(canvasElement.querySelectorAll("svg text")).map(
+      (text) => text.textContent
+    );
+    await expect(texts).toContain("Target");
+    await expect(texts).toContain("Goal range");
+    const area = canvasElement.querySelector(".recharts-reference-area-rect")!;
+    const bar = canvasElement.querySelector(".recharts-bar-rectangle")!;
+    // The area comes first in the document, so it is drawn behind the bars
+    await expect(
+      area.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    await expect(
+      canvasElement
+        .querySelector(".recharts-reference-line-line")!
+        .getAttribute("stroke")
+    ).toBe("var(--nimbus-colors-neutral-9)");
+  },
+};
+
+/** A vertical reference line at a category */
+export const ReferenceLineAtCategory: Story = {
+  render: () => (
+    <RefChart>
+      <Chart.ReferenceLine x="Feb" label="Launch" />
+    </RefChart>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector(".recharts-reference-line-line")
+      ).not.toBeNull()
+    );
+    const line = canvasElement.querySelector(".recharts-reference-line-line")!;
+    await expect(line.getAttribute("x1")).toBe(line.getAttribute("x2"));
+    await expect(canvasElement.textContent).toContain("Launch");
+  },
+};
+
+/** `margin` of `Chart.Plot` is merged over the default side margins */
+export const PlotMargin: Story = {
+  render: () => <RefChart margin={{ top: 60 }} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector(".recharts-cartesian-grid-horizontal line")
+      ).not.toBeNull()
+    );
+    const first = canvasElement.querySelector(
+      ".recharts-cartesian-grid-horizontal line"
+    )!;
+    await expect(Number(first.getAttribute("y1"))).toBeGreaterThanOrEqual(60);
+    // The default side margin stays
+    await expect(Number(first.getAttribute("x1"))).toBeGreaterThanOrEqual(12);
+  },
+};
+
+/** `legendPosition="top"` draws the legend above the plot */
+export const LegendPositionTop: Story = {
+  render: () => <RefChart legendPosition="top" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const legend = canvasElement.querySelector(".nimbus-chart__legend")!;
+    const plot = canvasElement.querySelector(".nimbus-chart__plot")!;
+    await expect(
+      legend.compareDocumentPosition(plot) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  },
+};
+
+/** Without `legendPosition` the legend is below the plot */
+export const LegendPositionDefault: Story = {
+  render: () => <RefChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const legend = canvasElement.querySelector(".nimbus-chart__legend")!;
+    const plot = canvasElement.querySelector(".nimbus-chart__plot")!;
+    await expect(
+      plot.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  },
+};
+
+/** `Chart.Grid` takes `vertical` and `horizontal` */
+export const GridDirections: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders"
+        data={data}
+        config={config}
+        series={["orders"]}
+        isAnimationActive={false}
+      >
+        <Chart.Plot>
+          <Chart.Grid vertical horizontal={false} />
+          <Chart.XAxis dataKey="month" />
+          <Chart.Bar dataKey="orders" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-cartesian-grid-vertical line")
+          .length
+      ).toBeGreaterThan(0)
+    );
+    await expect(
+      canvasElement.querySelectorAll(".recharts-cartesian-grid-horizontal line")
+    ).toHaveLength(0);
+  },
+};
+
+/** The axis line and tick marks are off by default, and shown with `showAxisLine` and `showTickLine` */
+export const AxisLines: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders"
+        data={data}
+        config={config}
+        series={["orders"]}
+        isAnimationActive={false}
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" showAxisLine showTickLine />
+          <Chart.YAxis />
+          <Chart.Bar dataKey="orders" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const xLine = ".recharts-xAxis .recharts-cartesian-axis-line";
+    await waitFor(() =>
+      expect(canvasElement.querySelector(xLine)).not.toBeNull()
+    );
+    await expect(
+      canvasElement.querySelectorAll(
+        ".recharts-xAxis .recharts-cartesian-axis-tick-line"
+      ).length
+    ).toBeGreaterThan(0);
+    // The Y axis keeps the default: no lines
+    await expect(
+      canvasElement.querySelector(
+        ".recharts-yAxis .recharts-cartesian-axis-line"
+      )
+    ).toBeNull();
+    await expect(
+      getComputedStyle(canvasElement.querySelector(xLine)!).stroke
+    ).not.toBe("rgba(0, 0, 0, 0)");
+  },
+};
+
+/** `tooltipIndicator="none"` leaves out the mark; the label of each row stays */
+export const TooltipIndicatorNone: Story = {
+  render: () => <RefChart tooltipIndicator="none" />,
+  play: async ({ canvasElement }) => {
+    const tooltip = await openTooltip(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__legendSwatch")
+    ).toBeNull();
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Orders 186, Trend 150"
+    );
+  },
+};
+
+/** `tooltipIndicator="line"` draws a narrow line as the mark */
+export const TooltipIndicatorLine: Story = {
+  render: () => <RefChart tooltipIndicator="line" />,
+  play: async ({ canvasElement }) => {
+    const tooltip = await openTooltip(canvasElement);
+    const mark = tooltip.querySelector<HTMLElement>(
+      ".nimbus-chart__legendSwatch"
+    )!;
+    await expect(mark.getBoundingClientRect().width).toBeLessThan(
+      mark.getBoundingClientRect().height
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Orders 186, Trend 150"
+    );
+  },
+};
+
+/** `tooltipIndicator="dashed"` draws a dashed line as the mark */
+export const TooltipIndicatorDashed: Story = {
+  render: () => <RefChart tooltipIndicator="dashed" />,
+  play: async ({ canvasElement }) => {
+    const tooltip = await openTooltip(canvasElement);
+    const mark = tooltip.querySelector<HTMLElement>(
+      ".nimbus-chart__legendSwatch"
+    )!;
+    await expect(getComputedStyle(mark).borderInlineStartStyle).toBe("dashed");
+  },
+};
+
+/** `showTooltipLabel={false}` hides the label, but the live region still announces it */
+export const TooltipLabelHidden: Story = {
+  render: () => <RefChart showTooltipLabel={false} />,
+  play: async ({ canvasElement }) => {
+    const tooltip = await openTooltip(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Orders 186"
+    );
+  },
+};
+
+/** `showTooltipCursor={false}` draws no cursor */
+export const TooltipCursorHidden: Story = {
+  render: () => <RefChart showTooltipCursor={false} />,
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement);
+    await expect(
+      canvasElement.querySelector(".recharts-tooltip-cursor")
+    ).toBeNull();
+  },
+};
+
+/** By default the cursor is drawn */
+export const TooltipCursorDefault: Story = {
+  render: () => <RefChart />,
+  play: async ({ canvasElement }) => {
+    await openTooltip(canvasElement);
+    await expect(
+      canvasElement.querySelector(".recharts-tooltip-cursor")
+    ).not.toBeNull();
+  },
+};
+
+/** `renderTooltipContent` draws your own content; the live region keeps the default text */
+export const TooltipCustomContent: Story = {
+  render: () => (
+    <RefChart
+      renderTooltipContent={({ label, items }) => (
+        <div>
+          {label}: {items.reduce((sum, item) => sum + item.value, 0)} in total
+        </div>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Jan: 336 in total")
+    );
+    await expect(tooltipText(canvasElement)).toHaveAttribute(
+      "aria-hidden",
+      "true"
+    );
+    await expect(
+      tooltipText(canvasElement)!.querySelector(".nimbus-chart__tooltipItem")
+    ).toBeNull();
+    await expect(liveRegion(canvasElement)).toHaveTextContent(
+      "Jan, Orders 186, Trend 150"
+    );
+  },
+};
+
+/** `Chart.Tooltip` props override the same props of the root */
+export const TooltipPartOverrides: Story = {
+  render: () => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders"
+        data={data}
+        config={config}
+        series={["orders", "trend"]}
+        isAnimationActive={false}
+        tooltipIndicator="line"
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.Tooltip tooltipIndicator="none" showTooltipCursor={false} />
+          <Chart.Bar dataKey="orders" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const tooltip = await openTooltip(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__legendSwatch")
+    ).toBeNull();
+    await expect(
+      canvasElement.querySelector(".recharts-tooltip-cursor")
+    ).toBeNull();
   },
 };
