@@ -101,8 +101,10 @@ All props are optional and `@experimental`. Angles are degrees, clockwise from
       `dataKey` per `Pie`; check keyboard (2N steps), tooltip payload and
       highlight. Done 2026-11-20: see "Spike results". Use `data` on `PieChart`
       (N keyboard steps); the tooltip row per ring is built by Nimbus (B2.1)
-- [ ] B0.3 Spike horizontal bars in `ComposedChart` with the Nimbus axis parts:
-      what changes in `Chart.XAxis`, `Chart.Grid`, margin; cursor is a line
+- [x] B0.3 Spike horizontal bars in `ComposedChart` with the Nimbus axis parts:
+      what changes in `Chart.XAxis`, `Chart.Grid`, margin; cursor is a line.
+      Done 2026-11-20: see "Spike results". Use `BarChart` (band cursor); the
+      arrow keys need a remap (B1.2)
 - [ ] B0.4 Spike stacked radial: `PolarAngleAxis domain [0, total]`, one `stackId`,
       half circle, config keys from value keys
 - [ ] B0.5 Spike `colorByCategory`: config keys, legend entries, tooltip rows

@@ -454,6 +454,35 @@ and keyboard in Chromium, Recharts 3.10.1. The story was deleted after the run.
 - Hover is per ring. An exact radius for the inner solid ring and the outer ring
   is not decided; it is set in B2.1.
 
+### B0.3 Horizontal bars (2026-11-20)
+
+Test: a throwaway story with `BarChart` and `ComposedChart` from Recharts 3.10.1
+(`layout="vertical"`), the Nimbus `ChartBar` and tooltip parts, 5 categories, two
+series, grouped and stacked. Real hover and keyboard in Chromium. The story was
+deleted after the run.
+
+| Check | Result |
+| --- | --- |
+| Axes | `XAxis type="number"` and `YAxis type="category" dataKey="month" width="auto"`. The category labels are all drawn and not cut off. The number axis ticks were `0 80 160 240 320` (grouped) and `0 150 300 450 600` (stacked) |
+| Bars | grouped: 23 px high and 301 px wide for the first bar; stacked: 49 px high |
+| Grid | `CartesianGrid horizontal={false}` draws 5 vertical lines and no horizontal line. So `Chart.Grid` must flip `vertical` and `horizontal` for this layout |
+| Hover | tooltip shows the category with all series (`February`, `Desktop 305`, `Mobile 200`); same as vertical bars |
+| Cursor | `BarChart`: a rectangle over the whole category band (516 x 62 px). `ComposedChart`: a line (height 0) |
+| Keyboard | Recharts moves the active index only with ArrowLeft and ArrowRight, and in this layout the direction is reversed: ArrowLeft goes to the next category, ArrowRight to the previous, ArrowUp and ArrowDown do nothing. Bars are stacked top to bottom, so this does not match what the user sees |
+| Key remap | A capture handler on the chart root that maps ArrowDown to ArrowLeft and ArrowUp to ArrowRight (it re-dispatches a keydown on the same target, with a guard flag so it does not remap its own event) and ignores the original ArrowLeft and ArrowRight: ArrowDown went January, February, March; ArrowUp went back. The original Left and Right did nothing |
+
+**Decisions for the tasks:**
+
+- `orientation="horizontal"` on `BarChart` swaps the axes as in the table. The
+  number axis uses `valueFormatter` as its `tickFormatter` (not tested here, it is
+  the same prop as `Chart.YAxis`). The category axis uses `categoryFormatter`.
+- Use `BarChart` (the cursor is a band). `Chart.Plot` is a `ComposedChart`
+  and its cursor would be a line; horizontal bars in `Chart.Plot` are not part of
+  this change.
+- Nimbus remaps the arrow keys for horizontal bars as in the table (B1.2).
+- Not tested here: the highlight shape, `barRadius`, labels and
+  `colorByCategory` in horizontal layout. B1.2 tests them.
+
 ## Risks / Trade-offs
 
 - [Concentric pies: tooltip shows one row] -> `data` on `PieChart` keeps the keyboard at N stops (B0.2); one row per ring is built from the data row (B2.1).
