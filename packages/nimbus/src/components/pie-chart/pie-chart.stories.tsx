@@ -127,6 +127,87 @@ export const SliceStroke: Story = {
   },
 };
 
+/** Radii of the arcs in a slice path: one arc for a full slice, two for a donut slice (outer, then inner) */
+const arcRadii = (slice: SVGPathElement) =>
+  Array.from(slice.getAttribute("d")!.matchAll(/A\s*([\d.]+)/g), (match) =>
+    Number(match[1])
+  );
+
+/** `innerRadius` draws a hole: each slice has an inner arc inside its outer arc, and keeps the 2 px bg stroke */
+export const Donut: Story = {
+  render: () => <SampleChart innerRadius={60} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await findSvg(canvasElement);
+    const all = slices(canvasElement);
+    await expect(all).toHaveLength(data.length);
+    for (const slice of all) {
+      await expect(arcRadii(slice)).toHaveLength(2);
+      const [outer, inner] = arcRadii(slice);
+      await expect(inner).toBeGreaterThan(0);
+      await expect(inner).toBeLessThan(outer);
+      // innerRadius={60} is 60% of the outer radius
+      await expect(inner / outer).toBeCloseTo(0.6, 1);
+      await expect(slice).toHaveAttribute("stroke", "var(--nimbus-colors-bg)");
+      await expect(slice).toHaveAttribute("stroke-width", "2");
+    }
+    await expect(await canvas.findAllByRole("listitem")).toHaveLength(3);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(tooltipText(canvasElement)).toHaveTextContent("275");
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Safari")
+    );
+  },
+};
+
+/** Without `innerRadius` each slice is a full pie slice: one arc, drawn to the center */
+export const FullPieByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const all = slices(canvasElement);
+    await expect(all).toHaveLength(data.length);
+    for (const slice of all) {
+      await expect(arcRadii(slice)).toHaveLength(1);
+      await expect(slice.getAttribute("d")!.trim().endsWith("Z")).toBe(true);
+    }
+  },
+};
+
+/** `innerRadius` above 95 is set to 95: the hole matches a chart at 95 and stays inside the outer arc */
+export const InnerRadiusClamped: Story = {
+  render: () => (
+    <>
+      <SampleChart data-testid="clamped" innerRadius={200} />
+      <SampleChart data-testid="at-max" innerRadius={95} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const clamped = canvasElement.querySelector<HTMLElement>(
+      "[data-testid='clamped']"
+    )!;
+    const atMax = canvasElement.querySelector<HTMLElement>(
+      "[data-testid='at-max']"
+    )!;
+    await findSvg(clamped);
+    await findSvg(atMax);
+    const clampedSlices = slices(clamped);
+    await expect(clampedSlices).toHaveLength(data.length);
+    await expect(clampedSlices.map((s) => s.getAttribute("d"))).toEqual(
+      slices(atMax).map((s) => s.getAttribute("d"))
+    );
+    for (const slice of clampedSlices) {
+      const [outer, inner] = arcRadii(slice);
+      await expect(inner).toBeGreaterThan(0);
+      await expect(inner).toBeLessThan(outer);
+    }
+  },
+};
+
 /** Colors, in data order, of the drawn marks */
 const fillsOf = (root: HTMLElement) =>
   slices(root).map((el) => el.getAttribute("fill"));

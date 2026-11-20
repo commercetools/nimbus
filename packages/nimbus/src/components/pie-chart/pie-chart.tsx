@@ -8,15 +8,42 @@ import {
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import type { PieChartProps } from "./pie-chart.types";
 
-type PieChartPlotProps = Pick<PieChartProps, "data" | "nameKey" | "valueKey">;
+type PieChartPlotProps = Pick<
+  PieChartProps,
+  "data" | "nameKey" | "valueKey" | "innerRadius"
+>;
+
+/**
+ * Recharts takes both the `innerRadius` and the `outerRadius` of a pie as
+ * percents of the same size: half of the smaller side of the chart. `Pie` sets
+ * `outerRadius` to 80%, the same as the Recharts default, so the outer radius is
+ * 0.8 of that size. The `innerRadius` prop is a percent of the outer radius, so
+ * it is multiplied by this ratio before it is passed to Recharts.
+ */
+const OUTER_RADIUS_RATIO = 0.8;
+
+/** The allowed range of the `innerRadius` prop, in percent of the outer radius */
+const MIN_INNER_RADIUS = 0;
+const MAX_INNER_RADIUS = 95;
 
 /**
  * The Recharts chart. It reads the resolved categories, the animation setting
  * and the accessible name from the surrounding `ChartContainer`.
  */
-const PieChartPlot = ({ data, nameKey, valueKey }: PieChartPlotProps) => {
+const PieChartPlot = ({
+  data,
+  nameKey,
+  valueKey,
+  innerRadius = MIN_INNER_RADIUS,
+}: PieChartPlotProps) => {
   const { series, isAnimationActive, showTooltip, labelProps } =
     useChartContext();
+
+  const clampedInnerRadius = Math.min(
+    MAX_INNER_RADIUS,
+    Math.max(MIN_INNER_RADIUS, innerRadius)
+  );
+  const innerRadiusPercent = clampedInnerRadius * OUTER_RADIUS_RATIO;
 
   // Rows whose category is not in `config` are not drawn
   const slices = data.flatMap((row) => {
@@ -31,6 +58,8 @@ const PieChartPlot = ({ data, nameKey, valueKey }: PieChartPlotProps) => {
         data={slices.map(({ row }) => row)}
         dataKey={valueKey}
         nameKey={nameKey}
+        innerRadius={`${innerRadiusPercent}%`}
+        outerRadius="80%"
         isAnimationActive={isAnimationActive}
       >
         {slices.map(({ item }, index) => (
@@ -78,13 +107,18 @@ const PieChartPlot = ({ data, nameKey, valueKey }: PieChartPlotProps) => {
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const PieChart = (props: PieChartProps) => {
-  const { nameKey, valueKey, ...rest } = props;
+  const { nameKey, valueKey, innerRadius, ...rest } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
   return (
     <ChartContainer {...rest} seriesKeys={categories}>
-      <PieChartPlot data={rest.data} nameKey={nameKey} valueKey={valueKey} />
+      <PieChartPlot
+        data={rest.data}
+        nameKey={nameKey}
+        valueKey={valueKey}
+        innerRadius={innerRadius}
+      />
     </ChartContainer>
   );
 };
