@@ -511,6 +511,32 @@ story was deleted after the run.
 - The `startAngle` and `endAngle` of the test are Recharts angles. Nimbus
   converts its own angles as in the prop table.
 
+### B0.5 `colorByCategory` (2026-11-20)
+
+Test: a throwaway story with a Recharts `BarChart`, one `Bar dataKey="visitors"`
+with a `Cell` per row, `ChartContainer` with `seriesKeys` set to the category
+values (`chrome`, `safari`, `firefox`), `config` keyed by category, and
+`ChartTooltip nameKey="browser"`. One row had a negative value. The story was
+deleted after the run.
+
+| Check | Result |
+| --- | --- |
+| Legend | 3 items, one per category: `Chrome`, `Safari`, `Firefox` (the legend rule for two or more entries applies) |
+| Bar colors | `var(--nimbus-colors-ctviolet-9)`, `orange-9`, `teal-9`: from the config entry of each category |
+| Tooltip by keyboard | `Chrome 275`, `Safari 200`, `Firefox -50`; one row with the category label and value, no extra label line (with `nameKey` the label is left out) |
+| Live region | `Firefox -50` |
+
+**Decisions for the tasks:**
+
+- `colorByCategory` needs no change in `ChartTooltip`. `BarChart` passes the
+  distinct `xAxisKey` values as `seriesKeys` and `nameKey={xAxisKey}` to the
+  tooltip.
+- It applies to one series. With two or more `series` it is ignored and, in
+  development, logs one warning.
+- `negativePalette` colors a bar by the sign of its value. A value below 0 uses
+  that palette, also with `colorByCategory` (the sign wins). The legend lists
+  categories only. This is a design choice; the test did not combine both.
+
 ## Risks / Trade-offs
 
 - [Concentric pies: tooltip shows one row] -> `data` on `PieChart` keeps the keyboard at N stops (B0.2); one row per ring is built from the data row (B2.1).
