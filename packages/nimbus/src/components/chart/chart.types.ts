@@ -131,8 +131,9 @@ export type ChartBaseProps = Omit<
   isAnimationActive?: boolean;
   /**
    * Formats every number that the chart shows: the tooltip, the labels of the
-   * Y axis, and the text that a screen reader announces. Without it, numbers
-   * use the default number format of the user's locale.
+   * Y axis, and the text that a screen reader announces. Without it, the
+   * tooltip and the announced text use the default number format of the user's
+   * locale, and the Y axis shows the plain number.
    * @experimental This prop is experimental and may change or be removed in future versions.
    * @example
    * ```tsx
