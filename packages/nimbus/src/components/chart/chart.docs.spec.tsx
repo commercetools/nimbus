@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { Chart, NimbusProvider } from "@commercetools/nimbus";
 
@@ -183,5 +183,56 @@ describe("Chart - Y axis and number formats", () => {
     expect(
       within(screen.getByRole("list")).getAllByRole("listitem")
     ).toHaveLength(2);
+  });
+});
+
+/**
+ * @docs-section interaction
+ * @docs-title Interaction Tests
+ * @docs-description Check that a composed chart with click handlers and a default point keeps its name and legend. Clicks and the open tooltip need a browser, because JSDOM has no layout
+ * @docs-order 5
+ */
+describe("Chart - Interaction", () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+  ];
+
+  const config = {
+    orders: { label: "Orders", palette: "ctviolet" },
+    trend: { label: "Trend", palette: "orange" },
+  } as const;
+
+  it("renders the default point and the click handlers with the name and legend", () => {
+    render(
+      <NimbusProvider>
+        <Chart.Root
+          aria-label="Orders and trend per month, with a default point"
+          data={data}
+          config={config}
+          defaultActiveIndex={1}
+          onActiveDataPointChange={vi.fn()}
+          onDataPointClick={vi.fn()}
+        >
+          <Chart.Plot>
+            <Chart.Grid />
+            <Chart.XAxis dataKey="month" />
+            <Chart.Tooltip />
+            <Chart.Bar dataKey="orders" />
+            <Chart.Line dataKey="trend" />
+          </Chart.Plot>
+        </Chart.Root>
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", {
+        name: "Orders and trend per month, with a default point",
+      })
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Orders")).toBeInTheDocument();
+    expect(within(legend).getByText("Trend")).toBeInTheDocument();
   });
 });

@@ -155,6 +155,81 @@ do not set it, the animation is off if the person prefers reduced motion.
 
 `Chart.Root` accepts Chakra style props. They apply to the root element.
 
+### Events and default point
+
+These props tell your code what the user does with the chart. They are
+experimental and may change or be removed in future versions:
+
+- `onActiveDataPointChange` on `Chart.Root` is called with the active data point
+  when it changes, by pointer or by `ArrowLeft` and `ArrowRight`. It is called
+  with `undefined` when the pointer or focus leaves the chart, or when `Enter` or
+  `Escape` closes the tooltip.
+- `onDataPointClick` on `Chart.Root` is called with the data point when a user
+  clicks a bar. A click on a line or area part reports the active data point.
+  `Space` also calls it for the active data point, so keyboard users can use it.
+  `Enter` still shows and hides the tooltip. `Space` only calls `preventDefault`
+  when this prop is set. Do not make a click the only way to reach an action.
+- `defaultActiveIndex` on `Chart.Root` is the index in `data` of the row whose
+  tooltip is open when the chart loads. Screen readers announce it. Without it,
+  the tooltip starts closed.
+- `highlightedIndex` on `Chart.Bar` is the index in `data` of a row to highlight
+  with a dashed outline and a slightly lighter fill. It is visual only. It does
+  not open the tooltip, and it is not announced.
+
+`ChartDataPoint` is the type of a data point. Import it with
+`import { type ChartDataPoint } from "@commercetools/nimbus"`. It has three
+fields: `index` is the position of the row in `data`, `datum` is the row itself,
+and `seriesKey` is set for a click on a bar.
+
+Escape closes the tooltip. This follows
+[WCAG 1.4.13: Content on Hover or Focus](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html),
+which asks that hover or focus content can be dismissed without moving the
+pointer or the focus. The next arrow key or pointer move shows the tooltip again.
+
+The example opens the tooltip on the third month when the chart loads. It shows
+the last clicked month above the chart.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  const [clickedIndex, setClickedIndex] = useState(null);
+
+  return (
+    <Stack gap="400">
+      <Text>
+        {clickedIndex === null
+          ? "Click a bar or a point to see its month"
+          : `Clicked: ${data[clickedIndex].month}, ${data[clickedIndex].orders} orders`}
+      </Text>
+      <Chart.Root
+        aria-label="Orders and trend per month"
+        data={data}
+        config={{
+          orders: { label: "Orders", palette: "ctviolet" },
+          trend: { label: "Trend", palette: "orange" },
+        }}
+        defaultActiveIndex={2}
+        onDataPointClick={(point) => setClickedIndex(point.index)}
+      >
+        <Chart.Plot>
+          <Chart.Grid />
+          <Chart.XAxis dataKey="month" />
+          <Chart.Tooltip />
+          <Chart.Bar dataKey="orders" />
+          <Chart.Line dataKey="trend" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Stack>
+  );
+};
+```
+
 ## Accessibility
 
 - `aria-label` on `Chart.Root` is required.

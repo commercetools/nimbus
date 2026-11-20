@@ -142,6 +142,28 @@ experimental:
 Without a value format, numbers use the default number format of the user's
 locale.
 
+## Interaction
+
+People can use the chart with a pointer or with a keyboard.
+
+- **Pointer**: Move the pointer over a bar or a point to see its values in the
+  tooltip. When the pointer leaves the chart, no tooltip is shown.
+- **Keyboard**: Tab moves focus to the chart. ArrowLeft and ArrowRight move
+  between the data points and show the tooltip. Enter shows and hides the
+  tooltip. Escape hides the tooltip. The next arrow key or pointer move shows it
+  again.
+
+These interactions are experimental. A developer sets them up:
+
+- **Click action**: A click on a bar, line or area can start an action. Space
+  does the same for the active data point, so keyboard users can start it too.
+  Do not make a click the only way to reach an action.
+- **Default point**: The tooltip of one data point can be open when the chart
+  loads. Screen readers announce that point.
+- **Highlight**: One bar can have a dashed outline and a slightly lighter fill.
+  The highlight is only visual. It does not open the tooltip, and screen readers
+  do not announce it.
+
 ## Guidelines
 
 ### Best practices
