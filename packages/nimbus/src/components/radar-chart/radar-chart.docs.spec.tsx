@@ -141,3 +141,46 @@ describe("RadarChart - Loading state", () => {
     expect(screen.queryByText("No data to display")).not.toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section number-and-label-format
+ * @docs-title Number and Label Format Tests
+ * @docs-description Check that a RadarChart with formatters renders with its name and legend. The drawn labels need a browser, because JSDOM has no layout
+ * @docs-order 4
+ */
+describe("RadarChart - Number and label format", () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+  ];
+
+  const config = {
+    alpha: { label: "Alpha", palette: "ctviolet" },
+    beta: { label: "Beta", palette: "orange" },
+  } as const;
+
+  it("renders with the formatter props", () => {
+    render(
+      <NimbusProvider>
+        <RadarChart
+          aria-label="Skills by player, formatted"
+          data={data}
+          xAxisKey="skill"
+          series={["alpha", "beta"]}
+          config={config}
+          categoryFormatter={(value) => value.toUpperCase()}
+          valueFormatter={(value) => `${value} pts`}
+          tooltipLabelFormatter={(label) => `Skill: ${label}`}
+        />
+      </NimbusProvider>
+    );
+
+    expect(
+      screen.getByRole("group", { name: "Skills by player, formatted" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list")).getAllByRole("listitem")
+    ).toHaveLength(2);
+  });
+});

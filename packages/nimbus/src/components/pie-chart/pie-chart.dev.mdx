@@ -137,6 +137,37 @@ const App = () => {
 };
 ```
 
+### Number format
+
+`valueFormatter` formats each number that the tooltip shows and the text that a
+screen reader announces. It takes the number and returns the text to show. The
+legend and the slices do not change. Without it, numbers use the default number
+format of the user's language and region. The prop is experimental.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with unit"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      valueFormatter={(value) => `${value} visits`}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
 ### Slices
 
 Each row of `data` is one slice, and the size of a slice is its value divided by

@@ -157,6 +157,16 @@ const App = () => {
 };
 ```
 
+### Number format
+
+Set `valueFormatter` to show the values in your own format, for example with a
+unit such as "visits". It changes the values in the tooltip and the text that a
+screen reader announces. The legend and the size of the slices do not change.
+Without it, numbers use the default number format of the user's language and
+region.
+
+`valueFormatter` is experimental and may change in a later version.
+
 ### States
 
 Set `isLoading` to show a placeholder while the data loads. An empty `data`

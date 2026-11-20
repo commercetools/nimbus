@@ -222,3 +222,45 @@ describe("RadialChart - Progress ring", () => {
     ).toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section number-format
+ * @docs-title Number Format Tests
+ * @docs-description Check that the legend and the accessible name stay the same when valueFormatter is set. The tooltip shows on hover or focus, so this test does not check it
+ * @docs-order 6
+ */
+describe("RadialChart - Number format", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend and the accessible name when valueFormatter is set", () => {
+    render(
+      <NimbusProvider>
+        <RadialChart
+          aria-label="Visitors by browser, with unit"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          valueFormatter={(value) => `${value} visits`}
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Chrome")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, with unit" })
+    ).toBeInTheDocument();
+  });
+});

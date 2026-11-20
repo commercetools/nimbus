@@ -164,6 +164,18 @@ spoke. A polygon needs at least three spokes: with two spokes a series looks
 like a line, and with one spoke like a point. Every key in `series` must exist
 in `config`; a key that is missing there is skipped.
 
+### Number and label formats
+
+Use these formats to change the text of the chart. `categoryFormatter` changes the
+labels of the spokes, for example to upper case. `valueFormatter` changes the
+numbers in the tooltip and in the text that a screen reader announces.
+`tooltipLabelFormatter` changes the label at the top of the tooltip and the label
+in the text that a screen reader announces. It does not change the spoke labels;
+use `categoryFormatter` for those. The legend shows only the series names, so it
+does not change.
+
+These props are experimental and may change in a later version.
+
 ## Colors
 
 Each series has a color. Choose it with the name of a palette in `config`, for

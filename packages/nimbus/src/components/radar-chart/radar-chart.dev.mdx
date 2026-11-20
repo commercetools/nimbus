@@ -141,6 +141,46 @@ const App = () => {
 };
 ```
 
+### Number and label formats
+
+`categoryFormatter`, `valueFormatter` and `tooltipLabelFormatter` change the text
+that the chart shows. Without them, the chart shows the labels and values from
+the data as they are, and numbers use the default number format of the user's
+language and region. The props are experimental.
+
+- `categoryFormatter: (value: string) => string` formats the spoke labels.
+- `valueFormatter: (value: number) => string` formats the numbers in the tooltip
+  and in the text that a screen reader announces.
+- `tooltipLabelFormatter: (label: string) => string` formats the label at the top
+  of the tooltip and the label in the text that a screen reader announces. It does
+  not change the spoke labels.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, with formatted text"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      categoryFormatter={(value) => value.toUpperCase()}
+      valueFormatter={(value) => `${value} points`}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
