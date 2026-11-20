@@ -12,12 +12,12 @@ import {
 } from "@commercetools/nimbus";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { findSvg, tooltipText } from "./chart.test-utils";
+import type { ChartConfig, ChartTooltipOptionProps } from "./chart.types";
 
 /**
  * One story for each variant of the charts .com/charts)
  * that Nimbus can draw, built with Nimbus props only. They show that the props
- * cover the variants. The variants that need tooltip or legend props of a later
- * change are added when those props exist. Not snapshotted by Chromatic: the
+ * cover the variants. All 70 variants are here. Not snapshotted by Chromatic: the
  * charts are baselined in their own story files.
  */
 const meta: Meta = {
@@ -2266,5 +2266,530 @@ export const RadialStacked: Story = {
     // A half circle is about twice as wide as it is high
     const box = polarUnionBox(polarRings(canvasElement));
     await expect(box.width / box.height).toBeGreaterThan(1.8);
+  },
+};
+// ============================================================
+// Variants that need the tooltip and legend props of the third change
+// ============================================================
+
+const lateIcon = (testId: string) => (
+  <svg data-testid={testId} viewBox="0 0 10 10" width="10" height="10">
+    <circle cx="5" cy="5" r="5" fill="currentColor" />
+  </svg>
+);
+
+/** `curve="step"` with a flat fill, and a tooltip without its label */
+export const AreaStep: Story = {
+  render: () => (
+    <Box width="600px">
+      <AreaChart
+        data={cartVisitorsData}
+        config={cartVisitorsConfig}
+        xAxisKey="month"
+        series={["desktop"]}
+        curve="step"
+        areaFill="solid"
+        showTooltipLabel={false}
+        aria-label="Visitors per month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors per month");
+    await waitFor(() =>
+      expect(cartAreaPaths(canvasElement, "curve")).toHaveLength(1)
+    );
+    await expect(
+      cartAreaPaths(canvasElement, "curve")[0].getAttribute("d") ?? ""
+    ).not.toContain("C");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    await expect(
+      tooltipText(canvasElement)!.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+  },
+};
+
+const lateIconConfig = {
+  desktop: {
+    label: "Desktop",
+    palette: "ctviolet",
+    icon: lateIcon("late-desktop-icon"),
+  },
+  mobile: {
+    label: "Mobile",
+    palette: "orange",
+    icon: lateIcon("late-mobile-icon"),
+  },
+} as const;
+
+/** An `icon` in the config shows in the legend and the tooltip, with `tooltipIndicator="line"` */
+export const AreaIcons: Story = {
+  render: () => (
+    <Box width="600px">
+      <AreaChart
+        data={cartVisitorsData}
+        config={lateIconConfig}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        stacked
+        tooltipIndicator="line"
+        aria-label="Visitors per month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors per month");
+    await expect(
+      within(canvasElement.querySelector("ul") as HTMLElement).getByTestId(
+        "late-desktop-icon"
+      )
+    ).toBeInTheDocument();
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    await expect(
+      within(tooltipText(canvasElement) as HTMLElement).getByTestId(
+        "late-mobile-icon"
+      )
+    ).toBeInTheDocument();
+  },
+};
+
+/** Two bar series with rounded corners, and a dashed mark in the tooltip */
+export const BarMultiple: Story = {
+  render: () => (
+    <Box width="600px">
+      <BarChart
+        data={cartVisitorsData}
+        config={cartVisitorsConfig}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        barRadius={4}
+        tooltipIndicator="dashed"
+        aria-label="Visitors per month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors per month");
+    await waitFor(() => expect(cartBarPaths(canvasElement, 1)).toHaveLength(4));
+    await expect(cartArcCount(cartBarPaths(canvasElement, 0)[0])).toBe(4);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    const mark = tooltipText(canvasElement)!.querySelector<HTMLElement>(
+      ".nimbus-chart__legendSwatch"
+    )!;
+    await expect(getComputedStyle(mark).borderInlineStartStyle).toBe("dashed");
+  },
+};
+
+const lateBrowserRows = [
+  { browser: "chrome", visitors: 275 },
+  { browser: "safari", visitors: 200 },
+  { browser: "firefox", visitors: 187 },
+];
+
+const lateBrowserConfig = {
+  chrome: { label: "Chrome", palette: "ctviolet" },
+  safari: { label: "Safari", palette: "orange" },
+  firefox: { label: "Firefox", palette: "teal" },
+} as const;
+
+/** Horizontal bars, one color per category, and a tooltip without its label */
+export const BarMixed: Story = {
+  render: () => (
+    <Box width="600px">
+      <BarChart
+        data={lateBrowserRows}
+        config={lateBrowserConfig}
+        xAxisKey="browser"
+        series={["visitors"]}
+        orientation="horizontal"
+        colorByCategory
+        showTooltipLabel={false}
+        aria-label="Visitors by browser"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors by browser");
+    await waitFor(() => expect(cartBarPaths(canvasElement, 0)).toHaveLength(3));
+    await expect(cartFills(canvasElement)).toEqual([
+      "var(--nimbus-colors-ctviolet-9)",
+      "var(--nimbus-colors-orange-9)",
+      "var(--nimbus-colors-teal-9)",
+    ]);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome275")
+    );
+    await expect(
+      tooltipText(canvasElement)!.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+  },
+};
+
+/** A pie whose tooltip has no header: each row shows the category and the value */
+export const PieSimple: Story = {
+  render: () => (
+    <Box width="600px">
+      <PieChart
+        data={polarPieRows}
+        config={polarPieConfig}
+        nameKey="browser"
+        valueKey="visitors"
+        showTooltipLabel={false}
+        aria-label="Visitors by browser"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors by browser");
+    await waitFor(() => expect(polarSlices(canvasElement)).toHaveLength(5));
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome275")
+    );
+    await expect(
+      tooltipText(canvasElement)!.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+  },
+};
+
+/** Two radar series with a half-transparent fill, and a line mark in the tooltip */
+export const RadarMultiple: Story = {
+  render: () => (
+    <Box width="600px">
+      <RadarChart
+        data={polarRadarRows}
+        config={polarRadarConfig}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        polygonFillOpacity={0.6}
+        tooltipIndicator="line"
+        aria-label="Visitors by month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors by month");
+    await waitFor(() => expect(polarPolygons(canvasElement)).toHaveLength(2));
+    await expect(
+      polarPolygons(canvasElement)[0].getAttribute("fill-opacity")
+    ).toBe("0.6");
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    const mark = tooltipText(canvasElement)!.querySelector<HTMLElement>(
+      ".nimbus-chart__legendSwatch"
+    )!;
+    await expect(mark.getBoundingClientRect().width).toBeLessThan(
+      mark.getBoundingClientRect().height
+    );
+  },
+};
+
+/** The legend below the radar, set with `legendPosition` */
+export const RadarLegend: Story = {
+  render: () => (
+    <Box width="600px">
+      <RadarChart
+        data={polarRadarRows}
+        config={polarRadarConfig}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        legendPosition="bottom"
+        aria-label="Visitors by month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors by month");
+    const items = Array.from(canvasElement.querySelectorAll("li")).map(
+      (item) => item.textContent
+    );
+    await expect(items).toEqual(["Desktop", "Mobile"]);
+    const legend = canvasElement.querySelector(".nimbus-chart__legend")!;
+    const plot = canvasElement.querySelector(".nimbus-chart__plot")!;
+    await expect(
+      plot.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  },
+};
+
+/** An `icon` in the config shows in the legend and the tooltip of a radar */
+export const RadarIcons: Story = {
+  render: () => (
+    <Box width="600px">
+      <RadarChart
+        data={polarRadarRows}
+        config={lateIconConfig}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        tooltipIndicator="line"
+        aria-label="Visitors by month"
+        isAnimationActive={false}
+        data-testid="chart"
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelector("[data-testid='chart']")
+    ).toHaveAccessibleName("Visitors by month");
+    await expect(
+      within(canvasElement.querySelector("ul") as HTMLElement).getByTestId(
+        "late-mobile-icon"
+      )
+    ).toBeInTheDocument();
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Desktop186")
+    );
+    await expect(
+      within(tooltipText(canvasElement) as HTMLElement).getByTestId(
+        "late-desktop-icon"
+      )
+    ).toBeInTheDocument();
+  },
+};
+
+// ------------------------------------------------------------------
+// Tooltip variants: stacked bars with the tooltip open on the second day
+// ------------------------------------------------------------------
+
+const lateActivityData = [
+  { day: "Mon", running: 450, swimming: 300 },
+  { day: "Tue", running: 380, swimming: 420 },
+  { day: "Wed", running: 520, swimming: 120 },
+];
+
+const lateActivityConfig = {
+  running: { label: "Running", palette: "ctviolet" },
+  swimming: { label: "Swimming", palette: "orange" },
+} as const;
+
+type LateTooltipProps = ChartTooltipOptionProps & {
+  config?: ChartConfig;
+  valueFormatter?: (value: number) => string;
+  tooltipLabelFormatter?: (label: string) => string;
+};
+
+const lateTooltipChart = (props: LateTooltipProps = {}) => (
+  <Box width="600px">
+    <BarChart
+      data={lateActivityData}
+      config={lateActivityConfig}
+      xAxisKey="day"
+      series={["running", "swimming"]}
+      stacked
+      defaultActiveIndex={1}
+      aria-label="Activity per day"
+      isAnimationActive={false}
+      data-testid="chart"
+      {...props}
+    />
+  </Box>
+);
+
+const lateTooltipReady = async (canvasElement: HTMLElement) => {
+  await findSvg(canvasElement);
+  await expect(
+    canvasElement.querySelector("[data-testid='chart']")
+  ).toHaveAccessibleName("Activity per day");
+  await waitFor(() =>
+    expect(tooltipText(canvasElement)).toHaveTextContent("Running380")
+  );
+  return tooltipText(canvasElement) as HTMLElement;
+};
+
+/** `defaultActiveIndex` opens the tooltip, and `showTooltipCursor={false}` draws no cursor */
+export const TooltipDefault: Story = {
+  render: () => lateTooltipChart({ showTooltipCursor: false }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    await expect(tooltip).toHaveTextContent("Tue");
+    await expect(
+      canvasElement.querySelector(".recharts-tooltip-cursor")
+    ).toBeNull();
+  },
+};
+
+/** `valueFormatter` adds the unit, and `tooltipIndicator="none"` leaves out the mark */
+export const TooltipFormatter: Story = {
+  render: () =>
+    lateTooltipChart({
+      valueFormatter: (value) => `${value} kcal`,
+      tooltipIndicator: "none",
+    }),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Running380 kcal")
+    );
+    await expect(
+      tooltipText(canvasElement)!.querySelector(".nimbus-chart__legendSwatch")
+    ).toBeNull();
+  },
+};
+
+/** `tooltipLabelFormatter` sets the header, with a line mark */
+export const TooltipLabelCustom: Story = {
+  render: () =>
+    lateTooltipChart({
+      tooltipLabelFormatter: (label) => `${label} activities`,
+      tooltipIndicator: "line",
+    }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__tooltipLabel")
+    ).toHaveTextContent("Tue activities");
+  },
+};
+
+/** No label and no mark: the rows only. A screen reader still hears the label. */
+export const TooltipLabelNone: Story = {
+  render: () =>
+    lateTooltipChart({ showTooltipLabel: false, tooltipIndicator: "none" }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+    await expect(
+      tooltip.querySelector(".nimbus-chart__legendSwatch")
+    ).toBeNull();
+    await expect(
+      canvasElement.querySelector('[role="status"][aria-live="polite"]')
+    ).toHaveTextContent("Tue, Running 380, Swimming 420");
+  },
+};
+
+/** `tooltipIndicator="line"` */
+export const TooltipIndicatorLine: Story = {
+  render: () => lateTooltipChart({ tooltipIndicator: "line" }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    const mark = tooltip.querySelector<HTMLElement>(
+      ".nimbus-chart__legendSwatch"
+    )!;
+    await expect(mark.getBoundingClientRect().width).toBeLessThan(
+      mark.getBoundingClientRect().height
+    );
+  },
+};
+
+/** `tooltipIndicator="none"` */
+export const TooltipIndicatorNone: Story = {
+  render: () => lateTooltipChart({ tooltipIndicator: "none" }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    await expect(
+      tooltip.querySelector(".nimbus-chart__legendSwatch")
+    ).toBeNull();
+  },
+};
+
+/** Icons in the config show in the tooltip, and the tooltip has no label */
+export const TooltipIcons: Story = {
+  render: () =>
+    lateTooltipChart({
+      config: {
+        running: {
+          label: "Running",
+          palette: "ctviolet",
+          icon: lateIcon("late-running-icon"),
+        },
+        swimming: {
+          label: "Swimming",
+          palette: "orange",
+          icon: lateIcon("late-swimming-icon"),
+        },
+      },
+      showTooltipLabel: false,
+    }),
+  play: async ({ canvasElement }) => {
+    const tooltip = await lateTooltipReady(canvasElement);
+    await expect(
+      within(tooltip).getByTestId("late-running-icon")
+    ).toBeInTheDocument();
+    await expect(
+      tooltip.querySelector(".nimbus-chart__tooltipLabel")
+    ).toBeNull();
+  },
+};
+
+/** `renderTooltipContent` with units and a total row; a screen reader still hears the default text */
+export const TooltipAdvanced: Story = {
+  render: () =>
+    lateTooltipChart({
+      renderTooltipContent: ({ items }) => (
+        <div>
+          {items.map((item) => (
+            <div key={item.key}>
+              {item.label} {item.value} kcal
+            </div>
+          ))}
+          <div>
+            Total {items.reduce((sum, item) => sum + item.value, 0)} kcal
+          </div>
+        </div>
+      ),
+    }),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Total 800 kcal")
+    );
+    await expect(tooltipText(canvasElement)).toHaveTextContent(
+      "Running 380 kcal"
+    );
+    await expect(
+      canvasElement.querySelector('[role="status"][aria-live="polite"]')
+    ).toHaveTextContent("Tue, Running 380, Swimming 420");
   },
 };
