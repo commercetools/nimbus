@@ -594,3 +594,299 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+// ============================================================
+// Angles, labels, center content and separators
+// ============================================================
+
+const pieLabels = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll(".recharts-pie-label-text")).map(
+    (text) => text.textContent
+  );
+const unionBox = (elements: Element[]) => {
+  const boxes = elements.map((el) => el.getBoundingClientRect());
+  const left = Math.min(...boxes.map((b) => b.left));
+  const right = Math.max(...boxes.map((b) => b.right));
+  const top = Math.min(...boxes.map((b) => b.top));
+  const bottom = Math.max(...boxes.map((b) => b.bottom));
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+};
+
+/** Without angles the pie is drawn as before: 3 o'clock, counterclockwise */
+export const DefaultAnglesUnchanged: Story = {
+  render: () => (
+    <>
+      <SampleChart aria-label="Default" />
+      <SampleChart aria-label="Explicit" startAngle={90} endAngle={-270} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelectorAll(".recharts-pie-sector path")
+      ).toHaveLength(6)
+    );
+    const paths = Array.from(
+      canvasElement.querySelectorAll(".recharts-pie-sector path")
+    ).map((path) => path.getAttribute("d"));
+    await expect(paths.slice(0, 3)).toEqual(paths.slice(3));
+  },
+};
+
+/** `startAngle` and `endAngle` draw a half circle */
+export const HalfCircle: Story = {
+  render: () => <SampleChart startAngle={270} endAngle={450} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    const box = unionBox(slices(canvasElement));
+    // A half circle is about twice as wide as it is high
+    await expect(box.width / box.height).toBeGreaterThan(1.8);
+  },
+};
+
+/** A sweep above 360 degrees is limited to a full circle */
+export const SweepAbove360IsLimited: Story = {
+  render: () => <SampleChart startAngle={0} endAngle={720} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    const box = unionBox(slices(canvasElement));
+    await expect(Math.abs(box.width - box.height)).toBeLessThan(3);
+  },
+};
+
+/** `showLabels` writes the value outside each slice, with leader lines */
+export const LabelsDefault: Story = {
+  render: () => <SampleChart showLabels />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    await expect(pieLabels(canvasElement)).toEqual(["275", "200", "187"]);
+    await expect(
+      canvasElement.querySelectorAll(".recharts-pie-label-line")
+    ).toHaveLength(3);
+  },
+};
+
+/** Without `showLabels` no label is drawn */
+export const NoLabelsByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    await expect(pieLabels(canvasElement)).toHaveLength(0);
+  },
+};
+
+/** `labelContent="name"` shows the label from the config */
+export const LabelsShowName: Story = {
+  render: () => <SampleChart showLabels labelContent="name" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    await expect(pieLabels(canvasElement)).toEqual([
+      "Chrome",
+      "Safari",
+      "Firefox",
+    ]);
+  },
+};
+
+/** `labelContent="percent"` shows the share of the total */
+export const LabelsShowPercent: Story = {
+  render: () => <SampleChart showLabels labelContent="percent" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    // 275 / 662 = 41.5 %
+    await expect(pieLabels(canvasElement)[0]).toMatch(/^4[12]\s?%$/);
+  },
+};
+
+/** The value label uses `valueFormatter` */
+export const LabelsUseValueFormatter: Story = {
+  render: () => (
+    <SampleChart showLabels valueFormatter={(value) => `${value} visits`} />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    await expect(pieLabels(canvasElement)[0]).toBe("275 visits");
+  },
+};
+
+/** `showLabelLines={false}` removes the leader lines */
+export const LabelsWithoutLines: Story = {
+  render: () => <SampleChart showLabels showLabelLines={false} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    await expect(
+      canvasElement.querySelectorAll(".recharts-pie-label-line")
+    ).toHaveLength(0);
+  },
+};
+
+/** `labelPosition="inside"` puts the label inside its slice, without a line */
+export const LabelsInside: Story = {
+  render: () => (
+    <SampleChart showLabels labelPosition="inside" labelContent="name" />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(pieLabels(canvasElement)).toHaveLength(3));
+    await expect(
+      canvasElement.querySelectorAll(".recharts-pie-label-line")
+    ).toHaveLength(0);
+    const label = canvasElement
+      .querySelector(".recharts-pie-label-text")!
+      .getBoundingClientRect();
+    const slice = slices(canvasElement)[0].getBoundingClientRect();
+    await expect(label.left).toBeGreaterThanOrEqual(slice.left);
+    await expect(label.right).toBeLessThanOrEqual(slice.right);
+    await expect(label.top).toBeGreaterThanOrEqual(slice.top);
+    await expect(label.bottom).toBeLessThanOrEqual(slice.bottom);
+    // The text has the contrast color of the palette
+    const text = canvasElement.querySelector(".recharts-pie-label-text")!;
+    await expect(getComputedStyle(text).fill).not.toBe(
+      getComputedStyle(
+        canvasElement.querySelector(".recharts-cartesian-axis-tick-value") ??
+          document.body
+      ).fill
+    );
+  },
+};
+
+/** `centerContent` sits in the middle, hidden from assistive technology */
+export const CenterContent: Story = {
+  render: () => (
+    <SampleChart
+      innerRadius={60}
+      centerContent={<span data-testid="center">662 visitors</span>}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const svg = await findSvg(canvasElement);
+    const center = await within(canvasElement).findByTestId("center");
+    const box = center.getBoundingClientRect();
+    const plot = svg.getBoundingClientRect();
+    await expect(
+      Math.abs(box.left + box.width / 2 - (plot.left + plot.width / 2))
+    ).toBeLessThan(3);
+    await expect(
+      Math.abs(box.top + box.height / 2 - (plot.top + plot.height / 2))
+    ).toBeLessThan(3);
+    await expect(center.closest("[aria-hidden='true']")).not.toBeNull();
+    // It does not block the pointer from reaching the chart
+    await expect(
+      getComputedStyle(center.closest("[aria-hidden='true']")!).pointerEvents
+    ).toBe("none");
+  },
+};
+
+/** Without `centerContent` nothing is drawn in the middle */
+export const NoCenterContentByDefault: Story = {
+  render: () => <SampleChart innerRadius={60} />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await expect(
+      canvasElement.querySelectorAll(".nimbus-chart__center")
+    ).toHaveLength(0);
+  },
+};
+
+/** `centerLabel` is the accessible description of the chart group */
+export const CenterLabel: Story = {
+  render: () => (
+    <SampleChart
+      innerRadius={60}
+      centerContent={<span>662</span>}
+      centerLabel="662 visitors in total"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const group = canvasElement.querySelector<HTMLElement>(
+      "[data-testid='chart']"
+    )!;
+    await expect(group).toHaveAccessibleName("Visitors by browser");
+    await expect(group).toHaveAccessibleDescription("662 visitors in total");
+  },
+};
+
+/** A consumer `aria-describedby` is kept next to the center label */
+export const CenterLabelKeepsConsumerDescription: Story = {
+  render: () => (
+    <>
+      <p id="note">Data from 2024</p>
+      <SampleChart
+        innerRadius={60}
+        aria-describedby="note"
+        centerLabel="662 visitors in total"
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    const group = canvasElement.querySelector<HTMLElement>(
+      "[data-testid='chart']"
+    )!;
+    await expect(group).toHaveAccessibleDescription(
+      "Data from 2024 662 visitors in total"
+    );
+  },
+};
+
+/** The default separator is a 2 px stroke in the background color */
+export const SeparatorStrokeByDefault: Story = {
+  render: () => <SampleChart />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    await expect(slices(canvasElement)[0].getAttribute("stroke")).toBe(
+      "var(--nimbus-colors-bg)"
+    );
+    await expect(slices(canvasElement)[0].getAttribute("stroke-width")).toBe(
+      "2"
+    );
+  },
+};
+
+/** `separator="none"` draws no stroke between the slices */
+export const SeparatorNone: Story = {
+  render: () => <SampleChart separator="none" />,
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(3));
+    await expect(slices(canvasElement)[0].getAttribute("stroke")).toBe("none");
+  },
+};
+
+/** The new props leave the tooltip and the live region as they are */
+export const ShapeOptionsKeepTooltip: Story = {
+  render: () => (
+    <SampleChart
+      showLabels
+      startAngle={270}
+      endAngle={450}
+      separator="none"
+      innerRadius={50}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(liveRegion(canvasElement)).toHaveTextContent("Chrome 275");
+  },
+};

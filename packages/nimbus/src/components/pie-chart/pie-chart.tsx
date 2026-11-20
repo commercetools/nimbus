@@ -1,3 +1,4 @@
+import { useNumberFormatter } from "react-aria";
 import {
   Cell,
   Pie,
@@ -17,12 +18,45 @@ import {
 } from "@/components/chart/utils/chart-categories";
 import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
+import { toRechartsAngles } from "@/components/chart/utils/chart-angles";
+import { getChartContrastColor } from "@/components/chart/utils/chart-config";
 import type { PieChartProps } from "./pie-chart.types";
 
 type PieChartPlotProps = Pick<
   PieChartProps,
-  "data" | "nameKey" | "valueKey" | "innerRadius" | "highlightedIndex"
+  | "data"
+  | "nameKey"
+  | "valueKey"
+  | "innerRadius"
+  | "highlightedIndex"
+  | "startAngle"
+  | "endAngle"
+  | "showLabels"
+  | "labelContent"
+  | "labelPosition"
+  | "showLabelLines"
+  | "separator"
 >;
+
+/** What Recharts passes to the `label` function of a `Pie` */
+type PieLabelProps = {
+  cx: number;
+  cy: number;
+  midAngle: number;
+  innerRadius: number;
+  outerRadius: number;
+  x: number;
+  y: number;
+  textAnchor: "start" | "middle" | "end" | "inherit";
+  percent: number;
+  value: number;
+  fill: string;
+  payload: object;
+};
+
+/** Today's angles: the pie starts at 3 o'clock and runs counterclockwise */
+const DEFAULT_START_ANGLE = 90;
+const DEFAULT_END_ANGLE = -270;
 
 /**
  * Recharts takes both the `innerRadius` and the `outerRadius` of a pie as
@@ -50,9 +84,19 @@ const PieChartPlot = ({
   valueKey,
   innerRadius = MIN_INNER_RADIUS,
   highlightedIndex,
+  startAngle = DEFAULT_START_ANGLE,
+  endAngle = DEFAULT_END_ANGLE,
+  showLabels = false,
+  labelContent = "value",
+  labelPosition = "outside",
+  showLabelLines = true,
+  separator = "stroke",
 }: PieChartPlotProps) => {
-  const { series, isAnimationActive, showTooltip, labelProps } =
+  const { series, isAnimationActive, showTooltip, labelProps, valueFormatter } =
     useChartContext();
+  const numberFormatter = useNumberFormatter();
+  const percentFormatter = useNumberFormatter({ style: "percent" });
+  const angles = toRechartsAngles(startAngle, endAngle);
   const tooltipProps = useChartTooltipProps();
   const handleClick = useChartItemClick((row) =>
     String((row as Record<string, unknown>)[nameKey])
@@ -70,6 +114,50 @@ const PieChartPlot = ({
     return item ? [{ row, item }] : [];
   });
 
+  const labelText = (props: PieLabelProps) => {
+    if (labelContent === "percent")
+      return percentFormatter.format(props.percent);
+    if (labelContent === "name") {
+      const key = getCategory(props.payload, nameKey);
+      return series.find((s) => s.key === key)?.label ?? key;
+    }
+    return valueFormatter
+      ? valueFormatter(props.value)
+      : numberFormatter.format(props.value);
+  };
+
+  // Outside labels sit where Recharts puts them. Inside labels sit halfway
+  // between the hole and the edge, in the text color of the slice color.
+  const renderLabel = (props: PieLabelProps) => {
+    if (labelPosition === "outside") {
+      return (
+        <text
+          x={props.x}
+          y={props.y}
+          textAnchor={props.textAnchor}
+          dominantBaseline="central"
+          className="recharts-label recharts-pie-label-text"
+        >
+          {labelText(props)}
+        </text>
+      );
+    }
+    const radius = (props.innerRadius + props.outerRadius) / 2;
+    const angle = (-props.midAngle * Math.PI) / 180;
+    return (
+      <text
+        x={props.cx + radius * Math.cos(angle)}
+        y={props.cy + radius * Math.sin(angle)}
+        textAnchor="middle"
+        dominantBaseline="central"
+        className="recharts-label recharts-pie-label-text"
+        style={{ fill: getChartContrastColor(props.fill) }}
+      >
+        {labelText(props)}
+      </text>
+    );
+  };
+
   return (
     <RechartsPieChart {...labelProps}>
       {showTooltip && (
@@ -85,6 +173,18 @@ const PieChartPlot = ({
         nameKey={nameKey}
         innerRadius={`${innerRadiusPercent}%`}
         outerRadius="80%"
+        // Angles are set only when the consumer sets one, so that the default
+        // output stays as it was
+        {...(startAngle === DEFAULT_START_ANGLE &&
+        endAngle === DEFAULT_END_ANGLE
+          ? {}
+          : angles)}
+        label={showLabels ? (renderLabel as never) : false}
+        labelLine={
+          showLabels && labelPosition === "outside" && showLabelLines
+            ? { stroke: "var(--nimbus-colors-border-emphasized)" }
+            : false
+        }
         isAnimationActive={isAnimationActive}
         // A highlighted slice is drawn larger. The shape must not set a string
         // `fill`: it would change the tooltip color.
@@ -113,8 +213,8 @@ const PieChartPlot = ({
           <Cell
             key={`${item.key}-${index}`}
             fill={item.color}
-            stroke="var(--nimbus-colors-bg)"
-            strokeWidth={2}
+            stroke={separator === "none" ? "none" : "var(--nimbus-colors-bg)"}
+            strokeWidth={separator === "none" ? 0 : 2}
           />
         ))}
       </Pie>
@@ -154,7 +254,20 @@ const PieChartPlot = ({
  * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const PieChart = (props: PieChartProps) => {
-  const { nameKey, valueKey, innerRadius, highlightedIndex, ...rest } = props;
+  const {
+    nameKey,
+    valueKey,
+    innerRadius,
+    highlightedIndex,
+    startAngle,
+    endAngle,
+    showLabels,
+    labelContent,
+    labelPosition,
+    showLabelLines,
+    separator,
+    ...rest
+  } = props;
   // Each distinct value of `nameKey` is a category, in data order
   const categories = getCategories(rest.data, nameKey);
 
@@ -166,6 +279,13 @@ export const PieChart = (props: PieChartProps) => {
         valueKey={valueKey}
         innerRadius={innerRadius}
         highlightedIndex={highlightedIndex}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        showLabels={showLabels}
+        labelContent={labelContent}
+        labelPosition={labelPosition}
+        showLabelLines={showLabelLines}
+        separator={separator}
       />
     </ChartContainer>
   );
