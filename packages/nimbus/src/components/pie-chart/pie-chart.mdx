@@ -28,13 +28,15 @@ divided by the sum of all values.
 > **Experimental.** `PieChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
 
 A chart is given the rows of data, the field that holds the category name
 (`nameKey`), the field that holds the value (`valueKey`), and a label and color
 for each category. It fills the width of its container and has a default aspect
 ratio. Slices are separated by a 2 px stroke in the page color, and the tooltip
-shows the values of one data point. Use one row per category: a repeated category draws a second mark in the same color, and the legend lists it once.
+shows the values of one data point. Use one row per category: a repeated
+category draws a second mark in the same color, and the legend lists it once.
 
 ### Resources
 
@@ -86,6 +88,40 @@ const App = () => {
       valueKey="visitors"
       showLegend
       config={{ chrome: { label: "Chrome", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Donut
+
+Set `innerRadius` to cut a hole in the middle of the pie, which makes a donut.
+The value is a percent of the outer radius of the pie, from `0` to `95`. The
+default is `0`, which draws a full pie. A value below `0` is set to `0`, and a
+value above `95` is set to `95`. The slices keep their 2 px stroke in the page
+color, and the legend, the tooltip and the keyboard behavior do not change.
+
+`innerRadius` is experimental and may change in a later version.
+
+```jsx live
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, as a donut"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
     />
   );
 };
@@ -182,12 +218,13 @@ name each one.
 
 ### Best practices
 
-- Write an `aria-label` that says what the chart shows and for which period,
-  or point `aria-labelledby` at a visible heading that does.
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
 - Keep the number of categories low. The default order has 11 palettes that are
   easy to tell apart; more categories reuse colors.
 - Use short, clear labels. They appear in the legend and the tooltip.
-- Do not rely on color alone. Keep the legend visible so series are told apart by their labels.
+- Do not rely on color alone. Keep the legend visible so series are told apart
+  by their labels.
 
 ### When to use
 
@@ -207,8 +244,8 @@ name each one.
 - Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
   the data points and show the tooltip. Enter hides the tooltip and shows it
   again.
-- A polite live region announces the values of the active data point to a
-  screen reader.
+- A polite live region announces the values of the active data point to a screen
+  reader.
 - The legend is always shown for two or more categories, so color is never the
   only way to tell categories apart. `showLegend` only matters for a chart with
   one category.

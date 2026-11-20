@@ -10,7 +10,8 @@ tab-order: 3
 > **Experimental.** `PieChart` is experimental in this first release and may
 > change in a later version.
 
-Nimbus installs `recharts` and `react-is` with it. You never import from `recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
+Nimbus installs `recharts` and `react-is` with it. You never import from
+`recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
 
 ### Import
 
@@ -141,6 +142,43 @@ const App = () => {
 Each row of `data` is one slice, and the size of a slice is its value divided by
 the sum of all values. Slices are separated by a 2 px stroke in the `bg` color.
 
+### Donut
+
+`innerRadius` sets the size of the hole in the middle of the pie, as a percent
+of the outer radius. It takes a number from `0` to `95` and defaults to `0`,
+which draws a full pie. A value outside that range is clamped to it. The prop is
+experimental.
+
+Recharts reads `innerRadius` as a percent of half the smaller side of the chart,
+and its default `outerRadius` is 80% of that size. Nimbus therefore passes
+`outerRadius="80%"` and multiplies the prop by 0.8 to get the `innerRadius`
+percent that Recharts needs. Keep this mapping in `pie-chart.tsx` when you
+change the prop.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, as a donut"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
 ### Loading and empty states
 
 `isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
@@ -207,16 +245,16 @@ const App = () => {
 
 ### Accessibility
 
-Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe what the chart shows, for example "Visitors
-by browser".
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors by browser".
 
 - **Legend**: the legend is always shown for two or more categories, so color is
   never the only signal. `showLegend` only matters for one category.
 - **Marks**: slices that touch are separated by a 2 px stroke in the page color,
   so each slice has a visible edge.
-- **Tooltip**: a polite live region (`role="status"`) in the chart root announces
-  the active data point to a screen reader. The visible tooltip is hidden from
-  assistive technology.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
 - **Motion**: `isAnimationActive` defaults to off when the person prefers
   reduced motion.
 

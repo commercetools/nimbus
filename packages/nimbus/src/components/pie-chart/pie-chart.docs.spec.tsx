@@ -185,3 +185,46 @@ describe("PieChart - Config", () => {
     expect(within(legend).queryByText("Firefox")).not.toBeInTheDocument();
   });
 });
+
+/**
+ * @docs-section donut
+ * @docs-title Donut Tests
+ * @docs-description Check that the legend and the labels stay the same when innerRadius is set. The hole needs a browser, because JSDOM has no layout
+ * @docs-order 5
+ */
+describe("PieChart - Donut", () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  } as const;
+
+  it("keeps the legend and the labels when innerRadius is set", () => {
+    render(
+      <NimbusProvider>
+        <PieChart
+          aria-label="Visitors by browser, as a donut"
+          data={data}
+          nameKey="browser"
+          valueKey="visitors"
+          innerRadius={60}
+          config={config}
+        />
+      </NimbusProvider>
+    );
+
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(legend).getByText("Chrome")).toBeInTheDocument();
+    expect(within(legend).getByText("Safari")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Visitors by browser, as a donut" })
+    ).toBeInTheDocument();
+  });
+});
