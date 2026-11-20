@@ -8,5 +8,9 @@ focus), `onDataPointClick` (a click on a data point, or Space for keyboard
 users) and `defaultActiveIndex` (a tooltip that is open at the start). The new
 `ChartDataPoint` type describes the data point that the callbacks receive.
 `BarChart`, `PieChart` and `RadialChart` accept `highlightedIndex` to draw one
-data point with a second signal besides color. Pressing Escape now closes the
-tooltip of a chart. Without these props, the charts look and behave as before.
+data point with a second signal besides color. These props are optional, and
+without them the charts look and behave as before.
+
+Behavior change for all charts: pressing Escape now hides the tooltip, also when
+the focus is not in the chart. The tooltip shows again on the next arrow key or
+pointer move.
