@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useNumberFormatter } from "react-aria";
 import {
   Cell,
@@ -91,6 +92,7 @@ const RadialChartPlot = ({
   const { series, isAnimationActive, showTooltip, labelProps, valueFormatter } =
     useChartContext();
   const numberFormatter = useNumberFormatter();
+  const labelPathId = useId();
   const angles = toRechartsAngles(startAngle, endAngle);
   const clampedInnerRadius = Math.min(
     MAX_INNER_RADIUS,
@@ -139,25 +141,45 @@ const RadialChartPlot = ({
       : numberFormatter.format(value);
   };
 
-  // The label starts at the start of its ring, in the text color of the ring
-  // color. Recharts gives the geometry of the ring in `viewBox`.
+  // The label follows its ring: the text runs along the middle of the ring
+  // from the start of the ring, in the contrast color of the ring color.
+  // Recharts gives the geometry of the ring in `viewBox`.
   const renderRingLabel = (props: RingLabelProps) => {
     const { viewBox, index } = props;
     const ring = index === undefined ? undefined : rings[index];
     if (!viewBox || index === undefined || !ring) return <g />;
     const radius = (viewBox.innerRadius + viewBox.outerRadius) / 2;
     const direction = viewBox.endAngle < viewBox.startAngle ? -1 : 1;
-    const angle = ((viewBox.startAngle + direction * 4) * Math.PI) / 180;
+    // Start a little after the start of the ring: 6 px of arc
+    const pad = (6 / radius) * (180 / Math.PI);
+    const sweep = Math.min(
+      Math.abs(viewBox.endAngle - viewBox.startAngle) - pad,
+      359.9
+    );
+    const point = (degrees: number) => {
+      const radians = (degrees * Math.PI) / 180;
+      return `${viewBox.cx + radius * Math.cos(radians)} ${
+        viewBox.cy - radius * Math.sin(radians)
+      }`;
+    };
+    const from = viewBox.startAngle + direction * pad;
+    const to = from + direction * Math.max(sweep, 0);
+    // A negative direction is clockwise on the screen (SVG sweep flag 1)
+    const path = `M ${point(from)} A ${radius} ${radius} 0 ${
+      sweep > 180 ? 1 : 0
+    } ${direction < 0 ? 1 : 0} ${point(to)}`;
+    const pathId = `${labelPathId}-${index}`;
     return (
-      <text
-        x={viewBox.cx + radius * Math.cos(angle)}
-        y={viewBox.cy - radius * Math.sin(angle)}
-        dominantBaseline="central"
-        className="recharts-label recharts-radial-bar-label-text"
-        style={{ fill: getChartContrastColor(ring.item.color) }}
-      >
-        {ringLabel(index)}
-      </text>
+      <g>
+        <path id={pathId} d={path} fill="none" stroke="none" />
+        <text
+          dominantBaseline="central"
+          className="recharts-label recharts-radial-bar-label-text"
+          style={{ fill: getChartContrastColor(ring.item.color) }}
+        >
+          <textPath href={`#${pathId}`}>{ringLabel(index)}</textPath>
+        </text>
+      </g>
     );
   };
 
