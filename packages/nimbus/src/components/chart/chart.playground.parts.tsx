@@ -1,4 +1,13 @@
-import { Badge, Box, Chart } from "@commercetools/nimbus";
+import type { ReactNode } from "react";
+import {
+  Badge,
+  Box,
+  Chart,
+  Heading,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@commercetools/nimbus";
 import { ArrowDownward, ArrowUpward } from "@commercetools/nimbus-icons";
 
 /** Numbers line up in columns when every digit has the same width */
@@ -56,3 +65,54 @@ export const Sparkline = ({
     </Chart.Root>
   </Box>
 );
+
+/** A group of variants under one heading, separated from the next by a hairline */
+export function VariantGroup({
+  title,
+  lead,
+  children,
+}: {
+  title: string;
+  lead: string;
+  children: ReactNode;
+}) {
+  return (
+    <Stack
+      as="section"
+      gap="600"
+      borderTopWidth="1px"
+      borderColor="neutral.6"
+      paddingTop="600"
+    >
+      <Stack gap="100">
+        <Heading as="h2" size="xl">
+          {title}
+        </Heading>
+        <Text color="fg.subtle" textStyle="md">
+          {lead}
+        </Text>
+      </Stack>
+      <SimpleGrid columns={{ base: 1, lg: 3 }} gap="800">
+        {children}
+      </SimpleGrid>
+    </Stack>
+  );
+}
+
+/** One chart with a caption that names the props that make it different */
+export function Variant({
+  caption,
+  children,
+}: {
+  caption: string;
+  children: ReactNode;
+}) {
+  return (
+    <Stack gap="300" minWidth="0">
+      {children}
+      <Text color="fg.subtle" textStyle="sm" textAlign="center">
+        {caption}
+      </Text>
+    </Stack>
+  );
+}

@@ -1,19 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
 import { expect, within } from "storybook/test";
 import {
   AreaChart,
   BarChart,
   Box,
   Chart,
-  Heading,
   LineChart,
   PieChart,
   RadarChart,
   RadialChart,
-  SimpleGrid,
   Stack,
-  Text,
 } from "@commercetools/nimbus";
 import {
   channelConfig,
@@ -29,6 +25,7 @@ import {
   warehouseConfig,
   warehouses,
 } from "./chart.playground.data";
+import { Variant, VariantGroup } from "./chart.playground.parts";
 
 const meta: Meta = {
   title: "Playground/Charts/Variants",
@@ -206,54 +203,3 @@ export const Variants: Story = {
     await expect(canvas.getByText("No data to display")).toBeInTheDocument();
   },
 };
-
-/** A group of variants under one heading, separated from the next by a hairline */
-function VariantGroup({
-  title,
-  lead,
-  children,
-}: {
-  title: string;
-  lead: string;
-  children: ReactNode;
-}) {
-  return (
-    <Stack
-      as="section"
-      gap="600"
-      borderTopWidth="1px"
-      borderColor="neutral.6"
-      paddingTop="600"
-    >
-      <Stack gap="100">
-        <Heading as="h2" size="xl">
-          {title}
-        </Heading>
-        <Text color="fg.subtle" textStyle="md">
-          {lead}
-        </Text>
-      </Stack>
-      <SimpleGrid columns={{ base: 1, lg: 3 }} gap="800">
-        {children}
-      </SimpleGrid>
-    </Stack>
-  );
-}
-
-/** One chart with a caption that names the props that make it different */
-function Variant({
-  caption,
-  children,
-}: {
-  caption: string;
-  children: ReactNode;
-}) {
-  return (
-    <Stack gap="300" minWidth="0">
-      {children}
-      <Text color="fg.subtle" textStyle="sm" textAlign="center">
-        {caption}
-      </Text>
-    </Stack>
-  );
-}
