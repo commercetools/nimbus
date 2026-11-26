@@ -173,7 +173,7 @@ export const ChartBar = ({
           ? undefined
           : cornerRadius(
               barRadius,
-              stacked,
+              stacked && !colorByCategory,
               position,
               series.length,
               horizontalBars

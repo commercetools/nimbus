@@ -5,14 +5,12 @@ import {
   useChartClick,
   useChartContext,
 } from "@/components/chart/chart.context";
-import {
-  ChartActivePointTracker,
-  ChartArea,
-  ChartGrid,
-  ChartTooltipPart,
-  ChartXAxis,
-  ChartYAxis,
-} from "@/components/chart/components";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
+import { ChartArea } from "@/components/chart/components/chart-area";
+import { ChartGrid } from "@/components/chart/components/chart-grid";
+import { ChartTooltipPart } from "@/components/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/chart/components/chart-y-axis";
 import type { AreaChartProps } from "./area-chart.types";
 
 type AreaChartPlotProps = Pick<
@@ -49,7 +47,7 @@ const AreaChartPlot = ({
       data={data}
       {...labelProps}
       onClick={handleClick}
-      margin={{ left: 12, right: 12 }}
+      margin={{ left: 12, right: 12, top: 5, bottom: 5 }}
       stackOffset={stacked === "percent" ? "expand" : undefined}
     >
       <ChartStackModeProvider

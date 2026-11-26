@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { Box } from "@commercetools/nimbus";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -558,6 +559,75 @@ export const ClickOnSliceReportsCategory: Story = {
     };
     await expect(data[point.index]).toBe(point.datum);
     await expect(point.seriesKey).toBe(point.datum.browser);
+  },
+};
+
+/** The keyboard reports the active slice, and Space clicks it */
+export const ActiveDataPointByKeyboard: Story = {
+  args: { onActiveDataPointChange: fn(), onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const active = args.onActiveDataPointChange as ReturnType<typeof fn>;
+    const click = args.onDataPointClick as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(active).toHaveBeenLastCalledWith({ index: 0, datum: data[0] })
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(active).toHaveBeenLastCalledWith({ index: 1, datum: data[1] })
+    );
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    await expect(click.mock.calls[0][0]).toMatchObject({
+      index: 1,
+      datum: data[1],
+    });
+    await userEvent.tab();
+    await waitFor(() => expect(active).toHaveBeenLastCalledWith(undefined));
+  },
+};
+
+const InlineDataChart = () => {
+  const [point, setPoint] = useState<string>("none");
+  const [renders, setRenders] = useState(0);
+  // `data` is a new array on every render
+  return (
+    <Box width="600px">
+      <PieChart
+        data={data.map((row) => ({ ...row }))}
+        config={config}
+        nameKey="browser"
+        valueKey="visitors"
+        aria-label="Visitors by browser"
+        isAnimationActive={false}
+        onActiveDataPointChange={(p) => {
+          setPoint(p ? String(p.index) : "none");
+          setRenders((n) => n + 1);
+        }}
+      />
+      <output data-testid="active-index">{point}</output>
+      <output data-testid="report-count">{renders}</output>
+    </Box>
+  );
+};
+
+/** A new `data` array on every render, and state set from the callback, does not loop */
+export const InlineDataDoesNotLoop: Story = {
+  render: () => <InlineDataChart />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(canvas.getByTestId("active-index")).toHaveTextContent("0")
+    );
+    // Wait, then check that the callback was not called again and again
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(Number(canvas.getByTestId("report-count").textContent)).toBe(
+      1
+    );
   },
 };
 

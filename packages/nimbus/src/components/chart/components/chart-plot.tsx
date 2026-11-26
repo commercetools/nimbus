@@ -24,9 +24,9 @@ export type ChartPlotProps = {
   stackMode?: ChartStackMode;
   /**
    * Space around the plot, in pixels. Set only the sides you want to change:
-   * they are merged over the default `{ left: 12, right: 12 }`. Make room for
+   * they are merged over the default `{ left: 12, right: 12, top: 5, bottom: 5 }`. Make room for
    * labels at the top, or for a wide axis label.
-   * @default { left: 12, right: 12 }
+   * @default { left: 12, right: 12, top: 5, bottom: 5 }
    * @experimental This prop is experimental and may change or be removed in future versions.
    */
   margin?: Partial<{
@@ -62,7 +62,7 @@ export const ChartPlot = ({
     <ComposedChart
       data={data}
       {...labelProps}
-      margin={{ left: 12, right: 12, ...margin }}
+      margin={{ left: 12, right: 12, top: 5, bottom: 5, ...margin }}
       stackOffset={stackMode === "percent" ? "expand" : undefined}
     >
       <ChartStackModeProvider value={stackMode}>

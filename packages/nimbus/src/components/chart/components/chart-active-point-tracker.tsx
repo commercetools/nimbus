@@ -4,6 +4,22 @@ import { useChartContext } from "../chart.context";
 import type { ChartDataPoint } from "../chart.types";
 
 /**
+ * Finds the row of `data` that an active tooltip payload came from. Cartesian
+ * charts pass the row itself. `Pie` passes a copy that adds fields to the row,
+ * and a payload from an earlier render can hold a row of an earlier `data`
+ * array. So when the row is not found by identity, it is the first row whose
+ * fields all have the same value in the payload.
+ */
+const findRowIndex = (data: readonly object[], datum: object): number => {
+  const byIdentity = data.indexOf(datum);
+  if (byIdentity !== -1) return byIdentity;
+  const payload = datum as Record<string, unknown>;
+  return data.findIndex((row) =>
+    Object.entries(row).every(([key, value]) => Object.is(payload[key], value))
+  );
+};
+
+/**
  * Reports the active data point of the Recharts chart around it to
  * `onActiveDataPointChange`, and keeps it for the Space key. It draws nothing.
  * Place it inside the Recharts chart element.
@@ -17,11 +33,9 @@ export const ChartActivePointTracker = () => {
   const isActive = useIsTooltipActive();
   const datum = useActiveTooltipDataPoints()?.[0];
 
-  // Recharts passes the rows of `data` themselves, so the index is the
-  // position of that object
   const index =
     isActive && !isTooltipHidden && datum !== undefined
-      ? data.indexOf(datum as object)
+      ? findRowIndex(data, datum as object)
       : -1;
 
   // Charts pass a new callback on every render. Keep the latest one in a ref
@@ -30,14 +44,16 @@ export const ChartActivePointTracker = () => {
   useEffect(() => {
     callbackRef.current = onActiveDataPointChange;
   });
-  const reportedDatum = useRef<object | undefined>(undefined);
+  const reportedIndex = useRef(-1);
 
   useEffect(() => {
     const point: ChartDataPoint | undefined =
       index === -1 ? undefined : { index, datum: data[index] };
     activePointRef.current = point;
-    if (reportedDatum.current === point?.datum) return;
-    reportedDatum.current = point?.datum;
+    // Compare the index, not the row: a consumer can pass a new `data` array
+    // on every render, and that must not report the same point again.
+    if (reportedIndex.current === index) return;
+    reportedIndex.current = index;
     callbackRef.current?.(point);
   }, [index, data, activePointRef]);
 

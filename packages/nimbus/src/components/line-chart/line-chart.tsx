@@ -4,14 +4,12 @@ import {
   useChartClick,
   useChartContext,
 } from "@/components/chart/chart.context";
-import {
-  ChartActivePointTracker,
-  ChartGrid,
-  ChartLine,
-  ChartTooltipPart,
-  ChartXAxis,
-  ChartYAxis,
-} from "@/components/chart/components";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
+import { ChartGrid } from "@/components/chart/components/chart-grid";
+import { ChartLine } from "@/components/chart/components/chart-line";
+import { ChartTooltipPart } from "@/components/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/chart/components/chart-y-axis";
 import {
   LINE_DASH_PATTERNS,
   MAX_SOLID_SERIES,
@@ -67,7 +65,8 @@ const LineChartPlot = ({
       margin={{
         left: 12,
         right: 12,
-        top: showValueLabels || showCategoryLabels ? 28 : undefined,
+        top: showValueLabels || showCategoryLabels ? 28 : 5,
+        bottom: 5,
       }}
     >
       {showGrid && <ChartGrid />}

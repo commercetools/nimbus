@@ -13,14 +13,12 @@ import {
 import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
 import { getCategories } from "@/components/chart/utils/chart-categories";
 import { remapVerticalArrowKeys } from "@/components/chart/utils/chart-keys";
-import {
-  ChartActivePointTracker,
-  ChartBar,
-  ChartGrid,
-  ChartTooltipPart,
-  ChartXAxis,
-  ChartYAxis,
-} from "@/components/chart/components";
+import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
+import { ChartBar } from "@/components/chart/components/chart-bar";
+import { ChartGrid } from "@/components/chart/components/chart-grid";
+import { ChartTooltipPart } from "@/components/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/chart/components/chart-y-axis";
 import type { BarChartProps } from "./bar-chart.types";
 
 type BarChartPlotProps = Pick<

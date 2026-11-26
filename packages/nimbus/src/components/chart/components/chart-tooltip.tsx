@@ -198,12 +198,15 @@ export const ChartTooltip = (props: ChartTooltipProps) => {
       <ChartTooltipSlot aria-hidden="true">
         {renderContent({
           label: visibleLabel,
-          items: rows.map(({ item, value }) => ({
-            key: item.key,
-            label: item.label,
-            color: item.color,
-            value: Number(value),
-          })),
+          // Rows without a number (null, text) are left out
+          items: rows
+            .filter(({ value }) => typeof value === "number")
+            .map(({ item, value }) => ({
+              key: item.key,
+              label: item.label,
+              color: item.color,
+              value: value as number,
+            })),
         })}
       </ChartTooltipSlot>
     );

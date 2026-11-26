@@ -460,6 +460,12 @@ export const RadialChart = (props: RadialChartProps) => {
     ...rest
   } = props;
   const valueKeys = typeof valueKey === "string" ? [valueKey] : [...valueKey];
+  if (valueKeys.length === 0) {
+    console.warn(
+      "RadialChart: `valueKey` is an empty array. Nothing is drawn."
+    );
+    return null;
+  }
 
   // Several value keys: the colors come from the value keys
   if (valueKeys.length >= 2) {
