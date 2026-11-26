@@ -198,10 +198,13 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
         `BarChart` can pass it down and useful for composed charts), 10 (rows that
         share one object reference get the first index; unlikely), 6 (the docs already
         say a click must not be the only way to an action).
-      - Open, not verified: 8 (Escape is not stopped, so inside a dialog the same key
-        may also close the dialog; I did not test how the Nimbus dialog reacts) and
-        the pie `HighlightedIndex` story compares radii while Recharts may still animate
-        (animation is off in the stories; no flake seen in repeated runs)
+      - Resolved 2026-11-26 (user decision): 8. Escape closes the tooltip only while the
+        chart has focus and a tooltip is shown, and the event stops there, so a dialog
+        stays open (story `EscapeInDialogClosesTooltipFirst`). A tooltip opened by the
+        pointer alone does not close on Escape.
+      - Open, not verified: the pie `HighlightedIndex` story compares radii while
+        Recharts may still animate (animation is off in the stories; no flake seen in
+        repeated runs)
 - [x] A4.2 Run `pnpm test`, `pnpm typecheck:strict`, `pnpm check:package-shape`,
       `pnpm check:bundler-compat`, `pnpm check:bundle-size`
       Result (2026-11-20): `pnpm test` 311 files, 3956 tests, all passed (against the
