@@ -15,9 +15,9 @@ import { findSvg, tooltipText } from "./chart.test-utils";
 import type { ChartConfig, ChartTooltipOptionProps } from "./chart.types";
 
 /**
- * One story for each variant of the charts .com/charts)
- * that Nimbus can draw, built with Nimbus props only. They show that the props
- * cover the variants. All 70 variants are here. Not snapshotted by Chromatic: the
+ * One story for each of the 70 chart variants (area, bar, line, pie, radar and
+ * radial), built with Nimbus props only. They show that the props cover the
+ * variants. Not snapshotted by Chromatic: the
  * charts are baselined in their own story files.
  */
 const meta: Meta = {

@@ -32,14 +32,12 @@ import { still, Variant, VariantGroup } from "./chart.playground.parts";
 
 /**
  * Every chart type with its options. `Overview` shows the options side by side
- * in groups. One page for each chart type then shows the 70 variants of the
- * charts .com/charts) that Nimbus can draw, built with
- * Nimbus props only. Those charts are the stories of
- * `chart.variants-coverage.stories.tsx`, so the pages and the tests always show
- * the same charts.
+ * in groups. One page for each chart type then shows the 70 variants that
+ * Nimbus can draw, built with Nimbus props only. Those charts are the stories
+ * of `chart.variants-coverage.stories.tsx`, so the pages and the tests always
+ * show the same charts.
  *
- * Where Nimbus differs from on purpose: area charts keep the `monotone`
- * curve where uses `natural`, and series colors that are not palette
+ * Area charts use the `monotone` curve, and series colors that are not palette
  * names are not supported.
  */
 const meta: Meta = {
