@@ -462,7 +462,7 @@ export const RadialChart = (props: RadialChartProps) => {
   const valueKeys = typeof valueKey === "string" ? [valueKey] : [...valueKey];
   if (valueKeys.length === 0) {
     console.warn(
-      "RadialChart: `valueKey` is an empty array. Nothing is drawn."
+      "Nimbus RadialChart: `valueKey` is an empty array. Nothing is drawn."
     );
     return null;
   }

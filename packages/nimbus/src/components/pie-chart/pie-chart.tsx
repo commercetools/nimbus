@@ -310,7 +310,9 @@ export const PieChart = (props: PieChartProps) => {
   } = props;
   // An empty `valueKey` array has nothing to draw
   if (typeof valueKey !== "string" && valueKey.length === 0) {
-    console.warn("PieChart: `valueKey` is an empty array. Nothing is drawn.");
+    console.warn(
+      "Nimbus PieChart: `valueKey` is an empty array. Nothing is drawn."
+    );
     return null;
   }
   // Each distinct value of `nameKey` is a category, in data order
