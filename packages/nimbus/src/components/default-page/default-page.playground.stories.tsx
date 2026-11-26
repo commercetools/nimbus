@@ -263,6 +263,8 @@ const Stat = ({
 
 const StoreDashboard = () => {
   const [period, setPeriod] = useState<PeriodKey>("30");
+  // The weekday of the bar that was clicked, drawn with a second signal
+  const [pickedDay, setPickedDay] = useState<number | undefined>();
   const { label, count, figures: stats } = periods[period];
   const { rows, trends } = useMemo(() => buildPeriod(count), [count]);
 
@@ -443,7 +445,11 @@ const StoreDashboard = () => {
           <SimpleGrid columns={{ base: 1, xl: 2 }} gap="600">
             <Widget
               title="Orders by device"
-              description="This week, per weekday"
+              description={
+                pickedDay === undefined
+                  ? "This week, per weekday. Click a bar to mark its day."
+                  : `${ordersByDay[pickedDay].day} is marked. Click the bar again to clear it.`
+              }
             >
               <BarChart
                 aria-label="Orders per weekday by device"
@@ -451,6 +457,11 @@ const StoreDashboard = () => {
                 xAxisKey="day"
                 series={["desktop", "mobile", "tablet"]}
                 config={ordersConfig}
+                legendPosition="top"
+                highlightedIndex={pickedDay}
+                onDataPointClick={({ index }) =>
+                  setPickedDay((day) => (day === index ? undefined : index))
+                }
                 {...still}
               />
             </Widget>
@@ -523,6 +534,7 @@ const StoreDashboard = () => {
                     <Chart.Tooltip />
                     <Chart.Bar dataKey="orders" />
                     <Chart.Line dataKey="forecast" />
+                    <Chart.ReferenceLine y={5000} label="Capacity" />
                   </Chart.Plot>
                 </Chart.Root>
               </Box>
@@ -642,5 +654,11 @@ export const Dashboard: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "7 days" }));
     await expect(canvas.getByText("€184k")).toBeInTheDocument();
     await expect(canvas.queryByText("€742k")).not.toBeInTheDocument();
+
+    // A click on a bar marks its day, and a second click clears it
+    const bars = canvasElement.querySelectorAll(".recharts-bar-rectangle");
+    await userEvent.click(bars[0]);
+    await expect(canvas.getByText(/is marked/)).toBeInTheDocument();
+    await expect(canvasElement.textContent).toContain("Capacity");
   },
 };
