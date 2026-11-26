@@ -475,6 +475,8 @@ const StoreDashboard = () => {
                 xAxisKey="week"
                 series={["search", "email", "social", "direct"]}
                 config={conversionConfig}
+                showDots
+                tooltipIndicator="line"
                 {...still}
               />
             </Widget>
@@ -488,6 +490,8 @@ const StoreDashboard = () => {
                 nameKey="channel"
                 valueKey="share"
                 config={channelConfig}
+                innerRadius={60}
+                showLabels
                 {...still}
               />
             </Widget>
@@ -498,6 +502,7 @@ const StoreDashboard = () => {
                 xAxisKey="topic"
                 series={["store", "market"]}
                 config={satisfactionConfig}
+                gridShape="circle"
                 {...still}
               />
             </Widget>
@@ -511,6 +516,7 @@ const StoreDashboard = () => {
                 nameKey="warehouse"
                 valueKey="shipped"
                 config={warehouseConfig}
+                showLabels
                 {...still}
               />
             </Widget>
@@ -534,6 +540,11 @@ const StoreDashboard = () => {
                     <Chart.Tooltip />
                     <Chart.Bar dataKey="orders" />
                     <Chart.Line dataKey="forecast" />
+                    <Chart.ReferenceArea
+                      x1="Nov"
+                      x2="Dec"
+                      label="Black Friday"
+                    />
                     <Chart.ReferenceLine y={5000} label="Capacity" />
                   </Chart.Plot>
                 </Chart.Root>

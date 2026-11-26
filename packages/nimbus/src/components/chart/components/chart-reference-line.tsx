@@ -1,4 +1,5 @@
 import { ReferenceLine } from "recharts";
+import { chartLabelHalo } from "../utils/chart-label-halo";
 
 /** Props of `Chart.ReferenceLine` */
 export type ChartReferenceLineProps = {
@@ -41,7 +42,7 @@ export const ChartReferenceLine = ({
     x={x}
     stroke="var(--nimbus-colors-neutral-9)"
     strokeDasharray="4 4"
-    label={{ value: label, position: "insideTopRight" }}
+    label={{ value: label, position: "insideTopRight", ...chartLabelHalo }}
   />
 );
 

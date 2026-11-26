@@ -341,6 +341,7 @@ export const Report: Story = {
                   xAxisKey="day"
                   series={["desktop", "mobile", "tablet"]}
                   config={ordersConfig}
+                  highlightedIndex={5}
                 />
               </TextAndChart>
               <TextAndChart
@@ -388,6 +389,11 @@ export const Report: Story = {
                     <Chart.Tooltip />
                     <Chart.Bar dataKey="orders" />
                     <Chart.Line dataKey="forecast" />
+                    <Chart.ReferenceArea
+                      x1="Sep"
+                      x2="Dec"
+                      label="Ahead of forecast"
+                    />
                   </Chart.Plot>
                 </Chart.Root>
               </TextAndChart>
@@ -416,6 +422,13 @@ export const Report: Story = {
                   nameKey="channel"
                   valueKey="share"
                   config={channelConfig}
+                  innerRadius={60}
+                  centerContent={
+                    <Box as="span" display="block" {...figures}>
+                      66%
+                    </Box>
+                  }
+                  centerLabel="66% of revenue come from the web shop and the app"
                 />
               </Stack>
               <Stack gap="600">
@@ -433,6 +446,7 @@ export const Report: Story = {
                   xAxisKey="topic"
                   series={["store", "market"]}
                   config={satisfactionConfig}
+                  gridShape="circle"
                 />
               </Stack>
               <Stack gap="600">

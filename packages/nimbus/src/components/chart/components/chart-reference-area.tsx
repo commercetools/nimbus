@@ -1,4 +1,5 @@
 import { ReferenceArea } from "recharts";
+import { chartLabelHalo } from "../utils/chart-label-halo";
 
 /** Props of `Chart.ReferenceArea` */
 export type ChartReferenceAreaProps = {
@@ -46,7 +47,7 @@ export const ChartReferenceArea = ({
     fill="var(--nimbus-colors-neutral-9)"
     fillOpacity={0.12}
     stroke="none"
-    label={{ value: label, position: "insideTop" }}
+    label={{ value: label, position: "insideTop", ...chartLabelHalo }}
   />
 );
 
