@@ -70,10 +70,13 @@ export const Sparkline = ({
 export function VariantGroup({
   title,
   lead,
+  minChildWidth,
   children,
 }: {
   title: string;
   lead: string;
+  /** Fixed minimum width of a cell, for charts with a set width; default is three columns */
+  minChildWidth?: string;
   children: ReactNode;
 }) {
   return (
@@ -92,7 +95,12 @@ export function VariantGroup({
           {lead}
         </Text>
       </Stack>
-      <SimpleGrid columns={{ base: 1, lg: 3 }} gap="800">
+      <SimpleGrid
+        {...(minChildWidth
+          ? { minChildWidth }
+          : { columns: { base: 1, lg: 3 } })}
+        gap="800"
+      >
         {children}
       </SimpleGrid>
     </Stack>
