@@ -16,7 +16,7 @@ This is change 1 of 3. The complete plan (all 70 chart variants) is in `design.m
 ## What Changes
 
 All additions are optional and non-breaking: existing defaults and output stay
-the same. Everything is `@experimental`. Nothing from `recharts` is exported.
+the same. The charts are in Beta, so new props need no extra label. Nothing from `recharts` is exported.
 
 - **Phase 1:** `PieChart` `innerRadius` (donut, default `0`). `RadialChart`
   `maxValue` (fixed full-circle value, for example a progress ring at 100; a
@@ -54,7 +54,7 @@ None.
   `packages/nimbus/src/components/chart/*` (new `Chart.YAxis`, context,
   container, tooltip).
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
-  gets a new prop, and one changeset per phase (minor, experimental).
+  gets a new prop, and one changeset per phase (minor, Beta).
 - No new dependency. Recharts stays at `^3.10.1`. All props were checked against
   the Recharts 3.10.1 types and source (see `design.md`).
 - `pnpm check:bundle-size` must be run per phase. I don't know the size effect.

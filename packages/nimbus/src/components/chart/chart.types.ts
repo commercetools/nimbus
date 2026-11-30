@@ -35,8 +35,6 @@ export type { ChartPalette };
 /**
  * A data point of a chart, as passed to `onActiveDataPointChange` and
  * `onDataPointClick`.
- *
- * @experimental This type is experimental and may change or be removed in future versions.
  */
 export type ChartDataPoint<TDatum extends object = object> = {
   /** Position of the row in the `data` array of the chart */
@@ -71,7 +69,6 @@ export type ChartConfigEntry = {
    * color swatch, in the series color. The text label always stays, so the
    * icon is never the only signal. The icon is hidden from assistive
    * technology. Use an icon that inherits the text color (`currentColor`).
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   icon?: ReactNode;
 };
@@ -151,7 +148,6 @@ export type ChartTooltipOptionProps = {
    * rows. Screen readers still hear the default text for the active data
    * point, and your content is hidden from assistive technology. So do not put
    * anything in it that is not also in the data.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   renderTooltipContent?: (props: ChartTooltipContentProps) => ReactElement;
   /**
@@ -160,27 +156,23 @@ export type ChartTooltipOptionProps = {
    * not the only signal. An `icon` in `config` replaces the mark, unless it is
    * `"none"`. The text that a screen reader announces does not change.
    * @default "swatch"
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   tooltipIndicator?: ChartTooltipIndicator;
   /**
    * Shows the label (the category) at the top of the tooltip. With `false` the
    * label is hidden, but a screen reader still announces it.
    * @default true
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showTooltipLabel?: boolean;
   /**
    * Shows the cursor (the highlight of the active category) while the tooltip
    * is active.
    * @default true
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showTooltipCursor?: boolean;
   /**
    * Puts the legend above or below the plot.
    * @default "bottom"
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   legendPosition?: ChartLegendPosition;
 };
@@ -232,7 +224,6 @@ export type ChartBaseProps = Omit<
    * Y axis, and the text that a screen reader announces. Without it, the
    * tooltip and the announced text use the default number format of the user's
    * locale, and the Y axis shows the plain number.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    * @example
    * ```tsx
    * valueFormatter={(value) => `$${value}`}
@@ -243,21 +234,18 @@ export type ChartBaseProps = Omit<
    * Called when the active data point changes, by pointer or keyboard
    * (ArrowLeft and ArrowRight). It is called with `undefined` when the pointer
    * or focus leaves the chart, or the tooltip is closed with Enter or Escape.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   onActiveDataPointChange?: (point: ChartDataPoint | undefined) => void;
   /**
    * Called when the user clicks a data point, or presses Space while a data
    * point is active. Enter keeps showing and hiding the tooltip. Space only
    * calls `preventDefault` when this prop is set.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   onDataPointClick?: (point: ChartDataPoint) => void;
   /**
    * Index (in `data`) of the data point whose tooltip is open before any
    * interaction. It is announced to screen readers. Without it, the tooltip
    * starts closed.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   defaultActiveIndex?: number;
 } & ChartTooltipOptionProps &
@@ -275,7 +263,6 @@ export type ChartCategoryFormatterProps = {
    * key into a readable date. It also changes the label in the text that a
    * screen reader announces. It does not change the labels of the axes; use
    * `categoryFormatter` for those.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   tooltipLabelFormatter?: (label: string) => string;
 
@@ -283,7 +270,6 @@ export type ChartCategoryFormatterProps = {
    * Formats the category labels on the X axis (or on the spokes of a radar
    * chart). The first and last label are still always drawn. It does not
    * change the tooltip label; use `tooltipLabelFormatter` for that.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   categoryFormatter?: (value: string) => string;
 };
@@ -301,14 +287,12 @@ export type ChartCenterProps = {
    * `PieChart` it needs `innerRadius`, so there is a hole to show it in. Text
    * in it takes the Nimbus text color. It is hidden from assistive technology:
    * set `centerLabel` for a text that a screen reader announces.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   centerContent?: ReactNode;
   /**
    * A text that describes the content in the middle, for example
    * `"1,125 visitors in total"`. It is added to the accessible description of
    * the chart group, so a screen reader announces it with the chart name.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   centerLabel?: string;
 };

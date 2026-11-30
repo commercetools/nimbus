@@ -2,7 +2,7 @@
 "@commercetools/nimbus": minor
 ---
 
-Experimental: new options for charts.
+All charts and `Chart` (Beta): new options for charts.
 
 - `Chart.ReferenceLine` and `Chart.ReferenceArea` draw a target line or a shaded
   range. Each needs a text `label`.

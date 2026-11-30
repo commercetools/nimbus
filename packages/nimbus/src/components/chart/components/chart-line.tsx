@@ -36,18 +36,15 @@ export type ChartLineProps = {
    * How the line connects its points: smooth (`"monotone"`, which never
    * overshoots the data), straight (`"linear"`) or as steps (`"step"`).
    * @default "monotone"
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   curve?: "monotone" | "linear" | "step";
   /**
    * Draws a dot at each data point.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showDots?: boolean;
   /**
    * Radius of the dots in px. Used with `showDots`.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   dotSize?: number;
   /**
@@ -56,41 +53,34 @@ export type ChartLineProps = {
    * gives it no pointer events and no focus. Do not use color as the only
    * signal, and show any information of the mark in the tooltip or the legend
    * too. Return `null` to draw nothing at a point.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   renderDot?: (point: ChartDotPoint) => ReactElement | null;
   /**
    * Joins the line across missing values (`null` or `undefined`) instead of
    * leaving a gap.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   connectNulls?: boolean;
   /**
    * Writes the value above each point, formatted with `valueFormatter` of
    * `Chart.Root` when it is set.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showValueLabels?: boolean;
   /**
    * Writes the category name above each point. Set `categoryKey` too.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showCategoryLabels?: boolean;
   /**
    * Key of the data field that holds the category name, for example `"month"`.
    * Used by `showCategoryLabels`.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   categoryKey?: string;
 };
 
 /**
  * What `renderDot` receives for one data point.
- *
- * @experimental This type is experimental and may change or be removed in future versions.
  */
 export type ChartDotPoint = {
   /** Horizontal position of the point in the chart, in px */

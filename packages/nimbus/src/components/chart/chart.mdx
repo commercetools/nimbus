@@ -4,7 +4,7 @@ title: Chart
 exportName: Chart
 description:
   Parts to build a custom chart, for example bars and a line in one chart.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -25,9 +25,8 @@ bars and a line in one chart. `Chart` is a set of parts that you put together.
 Colors, labels, tooltip, legend, and the loading and empty states are the same
 as in the other charts.
 
-> [!WARNING]\
-> **Experimental.** `Chart` is experimental in this first release and may change
-> in a later version.
+> [!NOTE]\
+> `Chart` is in **beta**. The API is stable and ready to use.
 
 For one bar, line or area chart, use `BarChart`, `LineChart` or `AreaChart`.
 They are simpler. Pie, radar and radial charts cannot be composed.
@@ -40,14 +39,14 @@ Nimbus installs `recharts` and `react-is` with it. You never import from
 - `Chart.Root`: the container. It takes the rows, the label and color of each
   series, and the accessible name.
 - `Chart.Plot`: the drawing area inside the root. It can show stacked series as
-  100 percent (experimental).
+  100 percent.
 - `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and
   the tooltip.
-- `Chart.YAxis` (experimental): the value labels of the y axis.
-- `Chart.ReferenceLine` and `Chart.ReferenceArea` (experimental): a line or a
+- `Chart.YAxis`: the value labels of the y axis.
+- `Chart.ReferenceLine` and `Chart.ReferenceArea`: a line or a
   shaded range at a fixed value. Each one has a label.
 - `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix. Each
-  part has options for its shape, its labels and its colors (experimental).
+  part has options for its shape, its labels and its colors.
 
 ### Resources
 
@@ -127,15 +126,13 @@ const App = () => {
 ### Y axis and number formats
 
 `Chart.YAxis` shows the value labels of the y axis. The axis is not drawn unless
-the developer adds it inside the plot. The part and the formats in this section
-are experimental and may change in a later version.
+the developer adds it inside the plot.
 
 The developer can set how many labels the axis aims for. The axis may draw a
 slightly different number, so that the labels are round numbers. The width of
 the axis follows the longest label, so no label is cut off.
 
-The developer can also set number formats for the whole chart. These formats are
-experimental:
+The developer can also set number formats for the whole chart:
 
 - **Value format**: the numbers in the tooltip, the y axis labels, and the text
   that a screen reader announces. For example, a currency sign and no decimals.
@@ -150,8 +147,6 @@ locale.
 
 ### 100 percent stacks
 
-These options are experimental and may change in a later version.
-
 With `stackMode` set to `"percent"` on `Chart.Plot`, each category adds up to
 the full height of the chart. The chart then shows how each category is split
 between its series. The y axis shows percent labels, so add `Chart.YAxis` to
@@ -160,15 +155,11 @@ stack.
 
 ### Bar size and corners
 
-These options are experimental and may change in a later version.
-
 `barSize` sets the thickness of each bar. `barRadius` rounds the corners of the
 bars. In a stack, only the outer ends of the stack are rounded. This assumes
 that the stacked bars are the first and the last series of the chart.
 
 ### Value and category labels
-
-These options are experimental and may change in a later version.
 
 `showValueLabels` writes the value on each bar, or above each point of a line.
 `showCategoryLabels` writes the category name in the same place. Set
@@ -176,8 +167,6 @@ These options are experimental and may change in a later version.
 value format of the chart formats the values.
 
 ### Colors by category and negative values
-
-These options are experimental and may change in a later version.
 
 `colorByCategory` colors each bar with the color of its category, instead of one
 color for the series. The `series` of the chart then list the categories, so the
@@ -189,8 +178,6 @@ color. The bar also sits below the zero line, so color is not the only signal.
 
 ### Line curves and dots
 
-These options are experimental and may change in a later version.
-
 `curve` sets how the line joins its points. `"monotone"` is smooth and does not
 go past the data values. It is the default. `"linear"` joins the points with
 straight lines, and `"step"` draws steps. `showDots` draws a dot at each point,
@@ -198,8 +185,6 @@ and `dotSize` sets the radius of the dots. `connectNulls` joins the line across
 missing values, instead of leaving a gap.
 
 ### Custom marks on a line
-
-These options are experimental and may change in a later version.
 
 `renderDot` draws your own mark at each point of a line, instead of the default
 dot. Return `null` to draw nothing at a point. The mark is decorative. Assistive
@@ -209,8 +194,6 @@ tooltip or the legend too.
 
 ### Area fill
 
-These options are experimental and may change in a later version.
-
 `areaFill` sets the fill of an area. The default is a gradient. It fades from
 the series color at the line to almost transparent at the baseline. `"solid"` is
 one flat, lighter color of the series. `curve` and `connectNulls` on
@@ -218,15 +201,11 @@ one flat, lighter color of the series. `curve` and `connectNulls` on
 
 ### Legend icons
 
-These options are experimental and may change in a later version.
-
 Set `icon` on a series in `config` to show an icon in the legend and the
 tooltip, in place of the color swatch. The icon takes the series color. The text
 label stays, so the icon is never the only signal.
 
 ### Reference marks
-
-These options are experimental and may change in a later version.
 
 `Chart.ReferenceLine` draws a dashed line at one value, for example a target. Set
 `y` for a horizontal line at a value of the y axis. Set `x` for a vertical line at
@@ -242,8 +221,6 @@ dash or a color.
 
 ### Plot margin, grid and axis lines
 
-These options are experimental and may change in a later version.
-
 `margin` on `Chart.Plot` sets the space around the plot, in pixels. The left and
 right sides have 12 px by default. Leave space for labels at the top, or for a
 wide axis label.
@@ -257,16 +234,12 @@ marks. Both are off by default on `Chart.XAxis` and `Chart.YAxis`.
 
 ### Legend position
 
-These options are experimental and may change in a later version.
-
 `legendPosition` puts the legend above the plot with `"top"`, or below it with
 `"bottom"`. The default is `"bottom"`. Every chart accepts this option too. The
 legend is shown for two or more series. With one series, set `showLegend` to show
 it. The position applies only when the legend is shown.
 
 ### Tooltip content and appearance
-
-These options are experimental and may change in a later version.
 
 `tooltipIndicator` sets the mark in front of each row of the tooltip. The mark is
 a color `"swatch"` (the default), a `"line"`, a `"dashed"` line, or `"none"`. An
@@ -300,7 +273,7 @@ People can use the chart with a pointer or with a keyboard.
   tooltip. Escape hides the tooltip. The next arrow key or pointer move shows it
   again.
 
-These interactions are experimental. A developer sets them up:
+A developer sets them up:
 
 - **Click action**: A click on a bar, line or area can start an action. Space
   does the same for the active data point, so keyboard users can start it too.

@@ -6,9 +6,8 @@ tab-order: 3
 
 ## Getting started
 
-> [!WARNING]\
-> **Experimental.** `PieChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `PieChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
@@ -139,8 +138,6 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These props are experimental and may change in a later version.
-
 - `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
   above or below the plot. It has an effect only when the legend is shown.
 - `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
@@ -215,8 +212,7 @@ const App = () => {
 `valueFormatter` formats each number that the tooltip shows, each value label
 (`showLabels`), and the text that a screen reader announces. It takes the number
 and returns the text to show. The legend and the slices do not change. Without
-it, numbers use the default number format of the user's language and region. The
-prop is experimental.
+it, numbers use the default number format of the user's language and region.
 
 ```jsx live-dev
 const App = () => {
@@ -253,8 +249,7 @@ between slices.
 
 `innerRadius` sets the size of the hole in the middle of the pie, as a percent
 of the outer radius. It takes a number from `0` to `95` and defaults to `0`,
-which draws a full pie. A value outside that range is clamped to it. The prop is
-experimental.
+which draws a full pie. A value outside that range is clamped to it.
 
 Recharts reads `innerRadius` as a percent of half the smaller side of the chart,
 and its default `outerRadius` is 80% of that size. Nimbus therefore passes
@@ -293,7 +288,7 @@ the pie runs counterclockwise. `startAngle` and `endAngle` set where the first
 slice starts and where the last slice ends. Both are degrees, clockwise from 12
 o'clock. If you set only one of them, the other keeps its default. A sweep
 (`endAngle` minus `startAngle`) larger than 360 degrees is limited to 360
-degrees. The props are experimental and may change in a later version.
+degrees.
 
 The example draws a half circle. `startAngle={270}` is 9 o'clock and
 `endAngle={450}` is 3 o'clock. The sweep is 180 degrees, and the arc is on top.
@@ -327,8 +322,7 @@ const App = () => {
 
 `showLabels` (default `false`) writes a label on each slice. Without the other
 label props, the label shows the value, outside the slice, with a leader line.
-The props below change the label. They are experimental and may change in a
-later version.
+The props below change the label.
 
 - `labelContent` (default `"value"`): `"value"` shows the value, formatted with
   `valueFormatter`. `"name"` shows the category label from `config`. `"percent"`
@@ -421,12 +415,12 @@ const App = () => {
 
 ### Content in the middle of a donut
 
-`centerContent` (experimental) shows content in the middle of the chart, for
+`centerContent` shows content in the middle of the chart, for
 example a total. It needs `innerRadius`, so that there is a hole to show it in.
 The text takes the Nimbus text color. The content is hidden from assistive
 technology, and it does not block the pointer from reaching the chart.
 
-`centerLabel` (experimental) adds a text that a screen reader announces. It is
+`centerLabel` adds a text that a screen reader announces. It is
 added to the accessible description of the chart group, after any
 `aria-describedby` that you set. The example sets both.
 
@@ -466,7 +460,7 @@ const App = () => {
 
 ### Separators between slices
 
-`separator` (experimental, default `"stroke"`) sets how neighboring slices are
+`separator` (default `"stroke"`) sets how neighboring slices are
 set apart. `"stroke"` draws a 2 px line in the `bg` color between them. `"none"`
 draws no line, so the colors of neighboring slices touch. Check that the colors
 stay apart, and let the labels or the legend carry the meaning. The example uses
@@ -498,12 +492,11 @@ const App = () => {
 
 ### Several values per category (rings)
 
-`valueKey` takes an array of two or more keys to draw one ring per key
-(experimental). The first key is the inner ring, and the last key is the outer
+`valueKey` takes an array of two or more keys to draw one ring per key. The first key is the inner ring, and the last key is the outer
 ring. Each ring is sized by its own key. Slices keep the color of their
 category, and the legend lists the categories, not the rings.
 
-`valueLabels` (experimental) names the rings, for example
+`valueLabels` names the rings, for example
 `{ desktop: "Desktop", mobile: "Mobile" }`. The tooltip shows one row per ring.
 A ring without a name shows its key. Labels from `showLabels` are drawn on the
 outer ring only. The keyboard has one stop per category, so the arrow keys move
@@ -572,21 +565,20 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a
-later version. Without them, the chart works as before.
+These props are optional. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point
+- `onActiveDataPointChange` is called with the active data point
   when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
   is called with `undefined` when the pointer or focus leaves the chart, or when
   Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks a slice, or
+- `onDataPointClick` is called when the person clicks a slice, or
   presses Space while a data point is active. Enter still shows and hides the
   tooltip. The chart calls `preventDefault` for Space only when this prop is
   set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+- `defaultActiveIndex` (a number) is the index in `data` of the
   data point whose tooltip is open when the chart first renders. Screen readers
   announce it. Without it, the tooltip starts closed.
-- `highlightedIndex` (experimental, a number) highlights one slice. See
+- `highlightedIndex` (a number) highlights one slice. See
   Highlighted slice below.
 
 Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
@@ -635,7 +627,7 @@ const App = () => {
 
 ### Highlighted slice
 
-`highlightedIndex` (experimental) draws the slice at that index in `data` 10 px
+`highlightedIndex` draws the slice at that index in `data` 10 px
 larger. Use it to link the chart to a control outside the chart. It is a visual
 hint only: it does not open the tooltip, and screen readers do not announce it.
 So the control must show the choice as text. The example uses a Nimbus `Select`,

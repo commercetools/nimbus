@@ -3,7 +3,7 @@ id: Components-RadarChart
 title: Radar chart
 exportName: RadarChart
 description: Compares measures of one or more series as polygons on spokes.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -25,9 +25,8 @@ Use `RadarChart` to compare several measures of one or more series, for example
 the skills of two players. Each measure is a spoke around the center, and each
 series is a polygon that connects its values on the spokes.
 
-> [!WARNING]\
-> **Experimental.** `RadarChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `RadarChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `RadarChart` and the chart types come from `@commercetools/nimbus`.
@@ -133,7 +132,7 @@ const App = () => {
 
 ### Grid options
 
-These props are experimental and may change in a later version. The grid options
+The grid options
 apply only when the grid is shown, so `showGrid` must be `true`.
 
 Set `gridShape` to change the shape of the rings. The default, `"polygon"`,
@@ -154,8 +153,6 @@ when the chart is resized, so use this when the rings need fixed sizes.
 
 ### Dots and polygon fill
 
-These props are experimental and may change in a later version.
-
 Set `showDots` to `true` to draw a dot at each corner of each polygon. Each dot
 has the color of its series. Use dots when the reader must see where each value
 sits on its spoke.
@@ -169,8 +166,6 @@ polygons overlap and their outlines must stay easy to see.
 
 ### Radius axis
 
-These props are experimental and may change in a later version.
-
 Set `showRadiusAxis` to show value labels along one spoke. Use it when the
 reader needs the size of the values, not only the shape. The labels use the
 value format of the chart, which is set with `valueFormatter`.
@@ -181,8 +176,6 @@ default is `60`. At `0` the axis runs flat to the right. Change the angle when
 the labels overlap the data.
 
 ### Custom spoke labels
-
-These props are experimental and may change in a later version.
 
 Set `renderCategoryLabel` to draw your own label for each spoke. Your label
 replaces the default spoke text. Use it, for example, to show the spoke names in
@@ -195,8 +188,7 @@ the tooltip or the legend.
 
 ### Tooltip and legend options
 
-These options are experimental and may change in a later version. Every chart
-accepts them.
+Every chart accepts these options.
 
 - `legendPosition` puts the legend above the plot (`"top"`) or below it
   (`"bottom"`, the default). It has an effect only when the legend is shown.
@@ -257,8 +249,6 @@ and in the text that a screen reader announces. `tooltipLabelFormatter` changes
 the label at the top of the tooltip and the label in the text that a screen
 reader announces. It does not change the spoke labels; use `categoryFormatter`
 for those. The legend shows only the series names, so it does not change.
-
-These props are experimental and may change in a later version.
 
 ## Colors
 

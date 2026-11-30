@@ -24,10 +24,10 @@ type or default is missing, stop and ask; do not invent one.
 - composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
   `chart/chart.docs.spec.tsx`
 - changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
-  "Experimental"; follow `docs/changeset-conventions.md`)
+  "Beta"; follow `docs/changeset-conventions.md`)
 
 **Definition of done for every feature task (checklist):**
-1. Types in `*.types.ts` with JSDoc and `@experimental` on every new prop or part.
+1. Types in `*.types.ts` with JSDoc on every new prop or part.
 2. Story with play function written first (failing), then passing; stories without
    the new prop stay unchanged.
 3. Designer docs `<x>-chart.mdx` (and `chart.mdx` when a `Chart.*` part changes).
@@ -49,7 +49,7 @@ one `<x>-chart/` folder can run in parallel with tasks of other folders.
 
 ## Prop table (names, types, defaults)
 
-All props are optional and `@experimental`. "All charts" means the six charts
+All props are optional. "All charts" means the six charts
 and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 | Prop | On | Type | Default | Mapping | Spec requirement |
@@ -99,8 +99,7 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 - [x] A1.1 Failing stories in `pie-chart/pie-chart.stories.tsx`: with `innerRadius`
       (hole drawn, 2 px `bg` stroke, legend, tooltip, keyboard) and without it
       (output as before). Files: that file only
-- [x] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc,
-      `@experimental`), `pie-chart/pie-chart.tsx` (`Pie innerRadius`)
+- [x] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc), `pie-chart/pie-chart.tsx` (`Pie innerRadius`)
 - [x] A1.3 Failing stories in `radial-chart/radial-chart.stories.tsx`:
       `maxValue={100}` with value 25 (quarter ring), value 150 (full ring, tooltip
       shows 150), no `maxValue` (largest value is a full circle)

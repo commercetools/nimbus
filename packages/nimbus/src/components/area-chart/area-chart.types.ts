@@ -40,28 +40,24 @@ export type AreaChartProps = ChartBaseProps &
      * Shows an axis with value labels on the left. The labels use the value
      * formatting of the chart.
      * @default false
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     showYAxis?: boolean;
     /**
      * How the lines connect their points: smooth (`"monotone"`, which never
      * overshoots the data), straight (`"linear"`) or as steps (`"step"`).
      * @default "monotone"
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     curve?: "monotone" | "linear" | "step";
     /**
      * The fill of the areas: a gradient that fades from the series color at the
      * line to almost transparent at the baseline, or one flat, lighter color.
      * @default "gradient"
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     areaFill?: "gradient" | "solid";
     /**
      * Joins the lines across missing values (`null` or `undefined`) instead of
      * leaving a gap.
      * @default false
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     connectNulls?: boolean;
   };

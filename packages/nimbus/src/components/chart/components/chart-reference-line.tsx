@@ -29,8 +29,6 @@ export type ChartReferenceLineProps = {
  * ```tsx
  * <Chart.ReferenceLine y={250} label="Target" />
  * ```
- *
- * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const ChartReferenceLine = ({
   y,

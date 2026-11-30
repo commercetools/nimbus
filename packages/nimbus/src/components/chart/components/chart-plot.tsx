@@ -19,7 +19,6 @@ export type ChartPlotProps = {
    * the full height, and a `Chart.YAxis` shows percent labels. Stack series
    * with the `stacked` prop of `Chart.Area` or `Chart.Bar`.
    * @default "none"
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   stackMode?: ChartStackMode;
   /**
@@ -27,7 +26,6 @@ export type ChartPlotProps = {
    * they are merged over the default `{ left: 12, right: 12, top: 5, bottom: 5 }`. Make room for
    * labels at the top, or for a wide axis label.
    * @default { left: 12, right: 12, top: 5, bottom: 5 }
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   margin?: Partial<{
     top: number;

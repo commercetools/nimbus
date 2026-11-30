@@ -27,10 +27,10 @@ type or default is missing, stop and ask; do not invent one.
 - composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
   `chart/chart.docs.spec.tsx`
 - changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
-  "Experimental"; follow `docs/changeset-conventions.md`)
+  "Beta"; follow `docs/changeset-conventions.md`)
 
 **Definition of done for every feature task (checklist):**
-1. Types in `*.types.ts` with JSDoc and `@experimental` on every new prop or part.
+1. Types in `*.types.ts` with JSDoc on every new prop or part.
 2. Story with play function written first (failing), then passing; stories without
    the new prop stay unchanged.
 3. Designer docs `<x>-chart.mdx` (and `chart.mdx` when a `Chart.*` part changes).
@@ -52,7 +52,7 @@ one `<x>-chart/` folder can run in parallel with tasks of other folders.
 
 ## Prop table (names, types, defaults)
 
-All props are optional and `@experimental`. Angles are degrees, clockwise from
+All props are optional. Angles are degrees, clockwise from
 12 o'clock; Nimbus converts (`recharts = 90 - nimbus`).
 
 | Prop | On | Type | Default | Mapping | Spec requirement |

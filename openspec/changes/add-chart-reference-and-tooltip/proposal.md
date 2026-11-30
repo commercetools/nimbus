@@ -9,7 +9,7 @@ This is change 3 of 3. It runs after `add-chart-customization` and
 
 ## What Changes
 
-All additions are optional, non-breaking and `@experimental`.
+All additions are optional and non-breaking.
 
 - **Phase 6:** `Chart.ReferenceLine` and `Chart.ReferenceArea` (`label` required).
   `margin` on `Chart.Plot`. `legendPosition`. `Chart.Grid` `vertical` and
@@ -38,7 +38,7 @@ None.
 - `packages/nimbus/src/components/chart/*` (new parts, container, tooltip,
   grid, axes) and the six chart folders for the shared props.
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
-  gets a new prop, and one changeset per phase (minor, experimental).
+  gets a new prop, and one changeset per phase (minor, Beta).
 - No new dependency. Recharts stays at `^3.10.1`. All props were checked against
   the Recharts 3.10.1 types and source (see `design.md`).
 - `pnpm check:bundle-size` must be run per phase. I don't know the size effect.

@@ -5,13 +5,11 @@ export type ChartGridProps = {
   /**
    * Shows vertical grid lines.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   vertical?: boolean;
   /**
    * Shows horizontal grid lines.
    * @default true
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   horizontal?: boolean;
 };

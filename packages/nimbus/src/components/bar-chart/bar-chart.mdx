@@ -5,7 +5,7 @@ exportName: BarChart
 description:
   Compares values across categories with vertical or horizontal bars, side by
   side or stacked.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -26,9 +26,8 @@ Use `BarChart` to compare values across categories, for example visitors per
 month or orders per channel. Bars are easy to read and compare, because the eye
 compares their lengths.
 
-> [!WARNING]\
-> **Experimental.** `BarChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `BarChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `BarChart` and the chart types come from `@commercetools/nimbus`.
@@ -164,8 +163,6 @@ const App = () => {
 
 ### Y axis and number formats
 
-These options are experimental and may change in a later version.
-
 Set `showYAxis` to show value labels on the left side of the chart. Use it when
 the reader needs the size of the values, not only the order of the bars. The
 labels use the subtle text color. The axis is as wide as its longest label, so
@@ -179,8 +176,6 @@ shown. A tooltip label format changes the label at the top of the tooltip and
 the text that a screen reader announces. It does not change the X axis.
 
 ### Horizontal bars
-
-These options are experimental and may change in a later version.
 
 Set `orientation` to `"horizontal"` to draw the bars from left to right. The
 category names are then on the left, and the grid lines are vertical. The value
@@ -211,8 +206,6 @@ const App = () => {
 ```
 
 ### Bar size, gap and rounded corners
-
-These options are experimental and may change in a later version.
 
 - `barSize` sets the thickness of each bar, in px. Without it, the chart chooses
   the thickness.
@@ -254,8 +247,6 @@ const App = () => {
 
 ### Labels on bars
 
-These options are experimental and may change in a later version.
-
 - `showValueLabels` writes the value on each bar. The value uses the value
   format of the chart. Without a value format, it uses the default number format
   of the user's locale.
@@ -290,8 +281,6 @@ const App = () => {
 ```
 
 ### Colors by category and by sign
-
-These options are experimental and may change in a later version.
 
 - `colorByCategory` gives each bar the color of its category, instead of one
   color for the whole series. The category is the value of `xAxisKey`. Use it
@@ -336,8 +325,6 @@ const App = () => {
 
 ### Icons in the legend and tooltip
 
-These options are experimental and may change in a later version.
-
 An entry in `config` can have an `icon`. The icon replaces the color swatch of
 that series in the legend and in the tooltip. The icon has the color of the
 series. The label stays, so the icon is never the only signal. A series without
@@ -376,8 +363,7 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These options are experimental and may change in a later version. Every chart
-accepts them.
+Every chart accepts these options.
 
 - `legendPosition` puts the legend above the plot (`"top"`) or below it
   (`"bottom"`, the default). It has an effect only when the legend is shown.

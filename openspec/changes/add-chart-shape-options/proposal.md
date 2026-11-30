@@ -10,7 +10,7 @@ This is change 2 of 3. It runs after `add-chart-customization`.
 
 ## What Changes
 
-All additions are optional, non-breaking and `@experimental`.
+All additions are optional and non-breaking.
 
 - **Phase 4:** Bar: `orientation`, `barSize`, `barGap`, `barRadius`,
   `showValueLabels`, `showCategoryLabels`. Line: `curve`, `showDots`, `dotSize`,
@@ -49,7 +49,7 @@ None.
   `packages/nimbus/src/components/chart/*` (parts, legend, tooltip, config types,
   a decorative wrapper).
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
-  gets a new prop, and one changeset per phase (minor, experimental).
+  gets a new prop, and one changeset per phase (minor, Beta).
 - No new dependency. Recharts stays at `^3.10.1`. All props were checked against
   the Recharts 3.10.1 types and source (see `design.md`).
 - `pnpm check:bundle-size` must be run per phase. I don't know the size effect.

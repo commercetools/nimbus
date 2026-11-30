@@ -66,7 +66,7 @@ A `RadialChart` SHALL draw one ring for each category.
 ### Requirement: Chart Compatibility of Additions
 
 Every prop and part that this capability adds after the first release SHALL be
-optional, SHALL be labeled `@experimental`, and SHALL NOT change the output of a
+optional and SHALL NOT change the output of a
 chart that does not use it.
 
 #### Scenario: Existing usage is unchanged

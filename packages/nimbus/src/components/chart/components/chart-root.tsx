@@ -34,8 +34,6 @@ import type { ChartRootProps } from "../chart.types";
  * ```
  *
  * @supportsStyleProps
- *
- * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const ChartRoot = ({ series, config, ...rest }: ChartRootProps) => (
   <ChartContainer

@@ -5,7 +5,7 @@ exportName: LineChart
 description:
   Shows how values change along an ordered horizontal axis, with one smooth line
   for each series.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -25,9 +25,8 @@ tags:
 Use `LineChart` to show how values change over an ordered axis, most often time.
 A line shows the direction of change and works well with many points.
 
-> [!WARNING]\
-> **Experimental.** `LineChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `LineChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `LineChart` and the chart types come from `@commercetools/nimbus`.
@@ -166,8 +165,6 @@ const App = () => {
 
 ### Y axis and number formats
 
-These options are experimental and may change in a later version.
-
 Set `showYAxis` to show value labels on the left side of the chart. Use it when
 the reader needs the size of the values, not only the direction of change. The
 labels use the subtle text color. The axis is as wide as its longest label, so
@@ -182,8 +179,6 @@ the text that a screen reader announces. It does not change the X axis.
 
 ### Curve types
 
-These options are experimental and may change in a later version.
-
 Set `curve` to change how the line joins the points. The default, `"monotone"`,
 draws a smooth line that never overshoots the data, so the line never shows a
 value that is not in the data. `"linear"` joins the points with straight
@@ -192,15 +187,11 @@ values that change in sudden jumps.
 
 ### Dots
 
-These options are experimental and may change in a later version.
-
 Set `showDots` to draw a dot at each data point. Use dots when the reader needs
 to see where each measured value is. `dotSize` sets the radius of the dots in
 pixels. It has no effect unless dots are shown.
 
 ### Custom dots
-
-These options are experimental and may change in a later version.
 
 Set `renderDot` to draw your own mark at each data point, for example a square.
 The mark replaces the default dot. It is decorative: Nimbus hides it from
@@ -210,16 +201,12 @@ legend too. Return `null` to draw nothing at a point.
 
 ### Missing values
 
-These options are experimental and may change in a later version.
-
 A missing value leaves a gap in the line by default. Set `connectNulls` to join
 the line across the gap. Use it when the gap would break the trend and the
 missing value is not important to the reader. Joining the points hides the gap,
 so do not use it when the reader must see that a value is missing.
 
 ### Labels
-
-These options are experimental and may change in a later version.
 
 Set `showValueLabels` to write the value above each point, in the value format
 of the chart. Set `showCategoryLabels` to write the category name above each
@@ -230,8 +217,7 @@ real data.
 
 ### Tooltip and legend options
 
-These options are experimental and may change in a later version. Every chart
-accepts them.
+Every chart accepts these options.
 
 - `legendPosition` puts the legend above the plot (`"top"`) or below it
   (`"bottom"`, the default). It has an effect only when the legend is shown.

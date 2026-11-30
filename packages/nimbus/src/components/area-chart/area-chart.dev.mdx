@@ -6,9 +6,8 @@ tab-order: 3
 
 ## Getting started
 
-> [!WARNING]\
-> **Experimental.** `AreaChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `AreaChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `AreaChart` and the chart types come from `@commercetools/nimbus`.
@@ -150,7 +149,7 @@ const App = () => {
 
 ### Curve types
 
-- `curve` (default `"monotone"`, experimental): how the lines join the points.
+- `curve` (default `"monotone"`): how the lines join the points.
   - `"monotone"`: a smooth line that never overshoots the data.
   - `"linear"`: straight lines between the points.
   - `"step"`: horizontal and vertical lines only.
@@ -184,7 +183,7 @@ const App = () => {
 
 ### Fill: gradient or solid
 
-- `areaFill` (default `"gradient"`, experimental): the fill of each area.
+- `areaFill` (default `"gradient"`): the fill of each area.
   - `"gradient"`: fades from the series color at the line to almost transparent
     at the baseline.
   - `"solid"`: one flat, lighter color of the series.
@@ -218,7 +217,7 @@ const App = () => {
 
 ### Missing values
 
-- `connectNulls` (default `false`, experimental): joins the lines across missing
+- `connectNulls` (default `false`): joins the lines across missing
   values (`null` or `undefined`). By default the line stops at a missing value
   and leaves a gap.
 
@@ -316,8 +315,6 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These props are experimental and may change in a later version.
-
 - `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
   above or below the plot. It has an effect only when the legend is shown.
 - `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
@@ -390,22 +387,19 @@ const App = () => {
 
 ### Y axis and number formats
 
-These props are experimental and may change in a later version. Each prop is
-marked below.
-
-- `showYAxis` (default `false`, experimental): shows an axis with value labels
+- `showYAxis` (default `false`): shows an axis with value labels
   on the left. The labels use the value format of the chart. The axis is as wide
   as its longest label, so no label is partly hidden.
-- `valueFormatter` (experimental): `(value: number) => string`. Formats every
+- `valueFormatter`: `(value: number) => string`. Formats every
   number that the chart shows: the tooltip values, the Y axis labels and the
   text that a screen reader announces. Without it, the tooltip and the screen
   reader text use the default number format of the user's locale, and the Y axis
   labels show the plain numbers. With `stacked="percent"`, the Y axis labels
   stay percents and this prop does not change them.
-- `categoryFormatter` (experimental): `(value: string) => string`. Formats the
+- `categoryFormatter`: `(value: string) => string`. Formats the
   labels on the X axis. The first and last label are still drawn. It does not
   change the tooltip label.
-- `tooltipLabelFormatter` (experimental): `(label: string) => string`. Formats
+- `tooltipLabelFormatter`: `(label: string) => string`. Formats
   the label at the top of the tooltip and the text that a screen reader
   announces. It does not change the X axis labels.
 
@@ -442,19 +436,18 @@ For an example of `tooltipLabelFormatter` with a date, see the
 
 ### Events and default point
 
-These props are experimental and may change in a later version. All of them are
-optional.
+These props are optional.
 
-- `onActiveDataPointChange` (experimental):
+- `onActiveDataPointChange`:
   `(point: ChartDataPoint | undefined) => void`. It is called when the active
   data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
   with `undefined` when the pointer or focus leaves the chart, or when Enter or
   Escape closes the tooltip.
-- `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
+- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is
   called when the user clicks the chart, and when the user presses Space while a
   data point is active. Enter still shows and hides the tooltip. Space calls
   `preventDefault` only when this prop is set and a data point is active.
-- `defaultActiveIndex` (experimental): `number`, the position of a row in
+- `defaultActiveIndex`: `number`, the position of a row in
   `data`. The tooltip of that row is open when the chart first appears, and
   screen readers announce it. Without this prop, the tooltip starts closed.
 

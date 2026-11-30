@@ -29,8 +29,6 @@ export type ChartReferenceAreaProps = {
  * ```tsx
  * <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
  * ```
- *
- * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const ChartReferenceArea = ({
   y1,

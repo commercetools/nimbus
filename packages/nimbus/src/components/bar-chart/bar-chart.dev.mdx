@@ -6,9 +6,8 @@ tab-order: 3
 
 ## Getting started
 
-> [!WARNING]\
-> **Experimental.** `BarChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `BarChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `BarChart` and the chart types come from `@commercetools/nimbus`.
@@ -176,8 +175,6 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These props are experimental and may change in a later version.
-
 - `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
   above or below the plot. It has an effect only when the legend is shown.
 - `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
@@ -250,21 +247,18 @@ const App = () => {
 
 ### Y axis and number formats
 
-These props are experimental and may change in a later version. Each prop is
-marked below.
-
-- `showYAxis` (default `false`, experimental): shows an axis with value labels
+- `showYAxis` (default `false`): shows an axis with value labels
   on the left. The labels use the value format of the chart. The axis is as wide
   as its longest label, so no label is partly hidden.
-- `valueFormatter` (experimental): `(value: number) => string`. Formats every
+- `valueFormatter`: `(value: number) => string`. Formats every
   number that the chart shows: the tooltip values, the Y axis labels and the
   text that a screen reader announces. Without it, the tooltip and the screen
   reader text use the default number format of the user's locale, and the Y axis
   labels show the plain numbers.
-- `categoryFormatter` (experimental): `(value: string) => string`. Formats the
+- `categoryFormatter`: `(value: string) => string`. Formats the
   labels on the X axis. The first and last label are still drawn. It does not
   change the tooltip label.
-- `tooltipLabelFormatter` (experimental): `(label: string) => string`. Formats
+- `tooltipLabelFormatter`: `(label: string) => string`. Formats
   the label at the top of the tooltip and the text that a screen reader
   announces. It does not change the X axis labels.
 
@@ -330,8 +324,6 @@ const App = () => {
 
 ### Horizontal bars
 
-These props are experimental and may change in a later version.
-
 - `orientation` (default `"vertical"`): `"vertical" | "horizontal"`. With
   `"horizontal"`, the bars grow from left to right, the category names are on
   the left, and the grid lines are vertical. The value axis is hidden unless
@@ -365,8 +357,6 @@ const App = () => {
 ```
 
 ### Bar size, gap and radius
-
-These props are experimental and may change in a later version.
 
 - `barSize` (number): the thickness of each bar, in px. Recharts chooses the
   size when it is not set.
@@ -406,8 +396,6 @@ const App = () => {
 
 ### Labels on bars
 
-These props are experimental and may change in a later version.
-
 - `showValueLabels` (default `false`): writes each value on its bar, formatted
   with `valueFormatter`. Without `valueFormatter`, the value uses the default
   number format of the user's locale. The label sits above a vertical bar, at
@@ -442,8 +430,6 @@ const App = () => {
 ```
 
 ### Colors by category and by sign
-
-These props are experimental and may change in a later version.
 
 - `colorByCategory` (default `false`): colors each bar with the `config` color
   of its category, the value of `xAxisKey`, instead of one color for the series.
@@ -484,8 +470,6 @@ const App = () => {
 
 ### Icons in the legend and tooltip
 
-These props are experimental and may change in a later version.
-
 - `icon` (`ReactNode`, on a `ChartConfigEntry`): an icon for the series. It is
   shown in the legend and in the tooltip, instead of the color swatch, in the
   series color. The `label` stays. The icon is hidden from assistive technology.
@@ -524,19 +508,18 @@ const App = () => {
 
 ### Events and default point
 
-These props are experimental and may change in a later version. All of them are
-optional.
+These props are optional.
 
-- `onActiveDataPointChange` (experimental):
+- `onActiveDataPointChange`:
   `(point: ChartDataPoint | undefined) => void`. It is called when the active
   data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
   with `undefined` when the pointer or focus leaves the chart, or when Enter or
   Escape closes the tooltip.
-- `onDataPointClick` (experimental): `(point: ChartDataPoint) => void`. It is
+- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is
   called when the user clicks a bar, and when the user presses Space while a
   data point is active. Enter still shows and hides the tooltip. Space calls
   `preventDefault` only when this prop is set and a data point is active.
-- `defaultActiveIndex` (experimental): `number`, the position of a row in
+- `defaultActiveIndex`: `number`, the position of a row in
   `data`. The tooltip of that row is open when the chart first appears, and
   screen readers announce it. Without this prop, the tooltip starts closed.
 
@@ -586,7 +569,7 @@ const App = () => {
 
 ### Highlight a bar
 
-`highlightedIndex` (experimental) takes the position of a row in `data`. The
+`highlightedIndex` takes the position of a row in `data`. The
 bars of that row get a dashed outline and a slightly lighter fill. It is a
 visual hint only. It does not open the tooltip, and screen readers do not
 announce it. Set it from a control outside the chart, as the example does with a

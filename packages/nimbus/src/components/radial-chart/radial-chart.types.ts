@@ -34,14 +34,12 @@ export type RadialChartProps = ChartBaseProps &
      * ring next to the others. Labels (`showLabels`) and clamping with
      * `maxValue` work with a single `valueKey` only. In this form `maxValue`
      * only sets the end of the scale.
-     * @experimental The array form is experimental and may change or be removed in future versions.
      */
     valueKey: string | readonly string[];
     /**
      * Names of the value keys when `valueKey` is an array, by value key, for
      * example `{ desktop: "Desktop", mobile: "Mobile" }`. They replace the
      * labels from `config` in the tooltip.
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     valueLabels?: Record<string, string>;
     /**
@@ -50,7 +48,6 @@ export type RadialChartProps = ChartBaseProps &
      * circle is then the largest row total. Without it, each value key draws
      * its own ring next to the others.
      * @default false
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     stacked?: boolean;
     /**
@@ -59,8 +56,6 @@ export type RadialChartProps = ChartBaseProps &
      * drawn as a full circle, and the tooltip and the live region still show its
      * real value. The value must be a number greater than 0. Any other value is
      * ignored, and the largest value is the full circle.
-     *
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     maxValue?: number;
     /**
@@ -68,7 +63,6 @@ export type RadialChartProps = ChartBaseProps &
      * outside the chart. The point gets a second signal besides color: a dashed outline.
      * It is a visual hint only; it does not open the tooltip and is not announced
      * to screen readers.
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     highlightedIndex?: number;
     /**
@@ -76,13 +70,11 @@ export type RadialChartProps = ChartBaseProps &
      * value from `0` to `95`. Values outside that range are set to the nearest
      * limit.
      * @default 20
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     innerRadius?: number;
     /**
      * Where the rings start, in degrees clockwise from 12 o'clock.
      * @default 0
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     startAngle?: number;
     /**
@@ -91,33 +83,28 @@ export type RadialChartProps = ChartBaseProps &
      * degrees. A smaller sweep draws partial rings, for example `startAngle` 270
      * and `endAngle` 450 for half circles that open downwards.
      * @default 360
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     endAngle?: number;
     /**
      * Corner radius of the ring ends in px. Without it the ends are square.
      * @default 0
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     cornerRadius?: number;
     /**
      * Draws circle grid lines behind the rings.
      * @default false
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     showGrid?: boolean;
     /**
      * Writes a label at the start of each ring, in the text color of the ring
      * color.
      * @default false
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     showLabels?: boolean;
     /**
      * What the label shows: the value (formatted with `valueFormatter`) or the
      * category name.
      * @default "value"
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     labelContent?: "value" | "name";
     /**
@@ -126,7 +113,6 @@ export type RadialChartProps = ChartBaseProps &
      * neighboring ring colors touch: check that they stay apart, and let labels
      * or the legend carry the meaning.
      * @default "stroke"
-     * @experimental This prop is experimental and may change or be removed in future versions.
      */
     separator?: "stroke" | "none";
   };

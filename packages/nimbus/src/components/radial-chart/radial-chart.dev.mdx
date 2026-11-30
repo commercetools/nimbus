@@ -6,9 +6,8 @@ tab-order: 3
 
 ## Getting started
 
-> [!WARNING]\
-> **Experimental.** `RadialChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `RadialChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
@@ -139,8 +138,6 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These props are experimental and may change in a later version.
-
 - `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
   above or below the plot. It has an effect only when the legend is shown.
 - `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
@@ -215,7 +212,7 @@ const App = () => {
 `valueFormatter` formats each number that the tooltip shows and the text that a
 screen reader announces. It takes the number and returns the text to show. The
 legend and the rings do not change. Without it, numbers use the default number
-format of the user's language and region. The prop is experimental.
+format of the user's language and region.
 
 ```jsx live-dev
 const App = () => {
@@ -251,7 +248,7 @@ shows the full circle, or the sweep when `startAngle` and `endAngle` are set.
 ### Progress ring
 
 `maxValue` sets the value of the full circle, for example `100` for a progress
-ring. The prop is experimental and may change in a later version. It must be a
+ring. It must be a
 number greater than 0. Any other value, such as `0`, a negative number, `NaN` or
 `Infinity`, is ignored, and the chart behaves as if `maxValue` is not set.
 
@@ -299,8 +296,7 @@ change the angles.
 `cornerRadius` is passed to the `RadialBar` in px. Without it the ends are
 square.
 
-These props are optional and experimental. They may change or be removed in a
-later version.
+These props are optional.
 
 ```jsx live-dev
 const App = () => {
@@ -403,8 +399,6 @@ in a `ChartCenterSlot` with `aria-hidden="true"`. `centerLabel` goes in a
 visually hidden element. The id of that element is added to the
 `aria-describedby` of the chart group.
 
-These props are experimental and may change in a later version.
-
 ```jsx live-dev
 const App = () => {
   const data = [
@@ -442,8 +436,6 @@ the code sets `stroke="none"` and `strokeWidth={0}`. Otherwise it sets the
 background color and `2`. The same rule applies to the single-key `Cell` and to
 the `RadialSegment` of the array form.
 
-This prop is experimental and may change in a later version.
-
 ```jsx live-dev
 const App = () => {
   const data = [
@@ -480,9 +472,6 @@ lists them, and `config` is keyed by value key. The tooltip uses `ChartTooltip`
 with `labelKey={nameKey}` and `valueLabels`. A click reports the value key in
 `seriesKey`, see Events and default point. `highlightedIndex` outlines every
 ring of that row. With `stacked`, the keyboard has one stop per row.
-
-The array form, `stacked` and `valueLabels` are experimental and may change or
-be removed in future versions.
 
 The example draws the top half of a circle, with `startAngle` 270 and
 `endAngle` 450. Each row is one ring, and its two values are put one after the
@@ -572,21 +561,20 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a
-later version. Without them, the chart works as before.
+These props are optional. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point
+- `onActiveDataPointChange` is called with the active data point
   when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
   is called with `undefined` when the pointer or focus leaves the chart, or when
   Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks a ring, or
+- `onDataPointClick` is called when the person clicks a ring, or
   presses Space while a data point is active. Enter still shows and hides the
   tooltip. The chart calls `preventDefault` for Space only when this prop is
   set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+- `defaultActiveIndex` (a number) is the index in `data` of the
   data point whose tooltip is open when the chart first renders. Screen readers
   announce it. Without it, the tooltip starts closed.
-- `highlightedIndex` (experimental, a number) highlights one ring. See
+- `highlightedIndex` (a number) highlights one ring. See
   Highlighted ring below.
 
 Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
@@ -637,7 +625,7 @@ const App = () => {
 
 ### Highlighted ring
 
-`highlightedIndex` (experimental) draws the ring at that index in `data` with a
+`highlightedIndex` draws the ring at that index in `data` with a
 dashed outline. Use it to link the chart to a control outside the chart. It is a
 visual hint only: it does not open the tooltip, and screen readers do not
 announce it. So the control must show the choice as text. The example uses a

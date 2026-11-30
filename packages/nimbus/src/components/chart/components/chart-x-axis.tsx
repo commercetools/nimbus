@@ -8,13 +8,11 @@ export type ChartXAxisProps = {
   /**
    * Shows the axis line.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showAxisLine?: boolean;
   /**
    * Shows the tick marks.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showTickLine?: boolean;
 };

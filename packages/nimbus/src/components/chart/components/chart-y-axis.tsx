@@ -8,20 +8,16 @@ export type ChartYAxisProps = {
   /**
    * The number of value labels to aim for. The axis may draw a slightly
    * different number so that the labels are round numbers.
-   *
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   tickCount?: number;
   /**
    * Shows the axis line.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showAxisLine?: boolean;
   /**
    * Shows the tick marks.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showTickLine?: boolean;
 };
@@ -37,8 +33,6 @@ export type ChartYAxisProps = {
  * ```tsx
  * <Chart.YAxis tickCount={4} />
  * ```
- *
- * @experimental This component is experimental and may change or be removed in future versions.
  */
 export const ChartYAxis = ({
   tickCount,

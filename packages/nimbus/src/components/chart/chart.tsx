@@ -20,7 +20,7 @@ import {
  * legend, loading and empty states are the same as in the six charts.
  * `PieChart`, `RadarChart` and `RadialChart` are not composable.
  *
- * @experimental This component is experimental and may change or be removed in future versions.
+ * @beta This component is in beta and may change in future minor versions.
  */
 export const Chart = {
   /**
@@ -86,7 +86,6 @@ export const Chart = {
    * The y axis with value labels. It is not drawn unless you add it. Set
    * `tickCount` to aim for a number of labels.
    *
-   * @experimental This part is experimental and may change or be removed in future versions.
    *
    * @example
    * ```tsx
@@ -113,7 +112,6 @@ export const Chart = {
    *
    * A dashed line at a fixed value, with a required text label.
    *
-   * @experimental This part is experimental and may change or be removed in future versions.
    *
    * @example
    * ```tsx
@@ -127,7 +125,6 @@ export const Chart = {
    *
    * A shaded range behind the series, with a required text label.
    *
-   * @experimental This part is experimental and may change or be removed in future versions.
    *
    * @example
    * ```tsx

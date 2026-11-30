@@ -3,7 +3,7 @@ id: Components-RadialChart
 title: Radial chart
 exportName: RadialChart
 description: Compares categories with concentric rings on light gray tracks.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -25,9 +25,8 @@ Use `RadialChart` to compare a few categories with concentric rings, for example
 visitors by browser. Each category is one ring. The longer the ring, the larger
 the value.
 
-> [!WARNING]\
-> **Experimental.** `RadialChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `RadialChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
@@ -132,12 +131,9 @@ screen reader announces. The legend and the size of the rings do not change.
 Without it, numbers use the default number format of the user's language and
 region.
 
-`valueFormatter` is experimental and may change in a later version.
-
 ### Tooltip and legend options
 
-These options are experimental and may change in a later version. Every chart
-accepts them.
+Every chart accepts these options.
 
 - `legendPosition` puts the legend above the plot (`"top"`) or below it
   (`"bottom"`, the default). It has an effect only when the legend is shown.
@@ -214,8 +210,6 @@ value, for example 150, not the maximum.
 
 Without `maxValue`, the largest value is the full circle.
 
-`maxValue` is experimental and may change in a later version.
-
 ```jsx live
 const App = () => {
   const data = [{ step: "uploaded", progress: 25 }];
@@ -248,8 +242,6 @@ circle, for example a half circle.
 
 `cornerRadius` rounds the ends of the rings, in px. The default is `0`, which
 keeps the ends square. Use it when the ends should look round.
-
-These options are experimental and may change in a later version.
 
 The example draws three quarters of a circle, from 12 o'clock to 9 o'clock.
 
@@ -285,8 +277,6 @@ const App = () => {
 `showGrid` draws circle grid lines behind the rings. It is off by default. Use
 it when the circle lines help the reader see the rings.
 
-This option is experimental and may change in a later version.
-
 ```jsx live
 const App = () => {
   const data = [
@@ -321,8 +311,6 @@ real value, not the clamped one. Labels work with a single `valueKey` only.
 
 Use labels when the reader should read the value or the name on the ring itself,
 without the tooltip. Use short names.
-
-These options are experimental and may change in a later version.
 
 The example writes the category name on each ring.
 
@@ -360,8 +348,6 @@ for the text that a screen reader announces, for example "662 visitors in
 total". It is added to the accessible description of the chart. If the content
 shows information, set `centerLabel` too. A bigger hole, set with `innerRadius`,
 gives the content more room.
-
-These options are experimental and may change in a later version.
 
 The example shows a total in the middle. It uses `innerRadius` to make the hole
 bigger.
@@ -402,8 +388,6 @@ const App = () => {
 draws a 2 px line in the page color between them. `"none"` draws no line, so the
 colors of neighboring rings touch. With `"none"`, check that the two colors stay
 apart. Let labels or the legend show which ring is which.
-
-This option is experimental and may change in a later version.
 
 The example removes the line between the rings.
 
@@ -450,9 +434,6 @@ takes its label and color from `config`, and the legend lists the value keys.
 `stacked` and `valueLabels` only apply to an array `valueKey`. `showLabels`
 works with a single `valueKey` only. With an array, `maxValue` only sets the end
 of the scale.
-
-The array form, `stacked` and `valueLabels` are experimental and may change or
-be removed in future versions.
 
 The example draws the top half of a circle, with `startAngle` 270 and
 `endAngle` 450. Each row is one ring, and its two values are put one after the

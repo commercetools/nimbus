@@ -183,7 +183,7 @@ const RadarChartPlot = ({
  *
  * @supportsStyleProps
  *
- * @experimental This component is experimental and may change or be removed in future versions.
+ * @beta This component is in beta and may change in future minor versions.
  */
 export const RadarChart = (props: RadarChartProps) => {
   const {

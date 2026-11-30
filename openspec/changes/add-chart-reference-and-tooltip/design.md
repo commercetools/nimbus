@@ -10,8 +10,7 @@ charting. So: prefer optional props with Nimbus styling as the default, over
 hard-coded Recharts values. Keep fixed only the accessibility rules. Consumers
 never import from `recharts` (archived `design.md:144` decision 2, and
 `design.md:155` decision 2a). All additions are non-breaking: existing defaults
-and output stay the same. Everything is labeled Experimental, as in
-`add-charts`.
+and output stay the same. The charts are in Beta, so new props need no extra label.
 
 ### What is fixed today (verified in code)
 

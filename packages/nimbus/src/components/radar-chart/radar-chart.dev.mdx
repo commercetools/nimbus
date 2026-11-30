@@ -6,9 +6,8 @@ tab-order: 3
 
 ## Getting started
 
-> [!WARNING]\
-> **Experimental.** `RadarChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `RadarChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `RadarChart` and the chart types come from `@commercetools/nimbus`.
@@ -114,8 +113,6 @@ const App = () => {
 
 ### Tooltip and legend options
 
-These props are experimental and may change in a later version.
-
 - `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
   above or below the plot. It has an effect only when the legend is shown.
 - `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
@@ -219,16 +216,15 @@ const App = () => {
 
 ### Grid options
 
-These props are experimental and may change in a later version. Each prop is
-marked below. They apply only when `showGrid` is `true`.
+These props apply only when `showGrid` is `true`.
 
-- `gridShape` (default `"polygon"`, experimental): `"polygon" | "circle"`. Draws
+- `gridShape` (default `"polygon"`): `"polygon" | "circle"`. Draws
   the rings as polygons that follow the spokes, or as circles.
-- `showRadialLines` (default `true`, experimental): `boolean`. Shows the lines
+- `showRadialLines` (default `true`): `boolean`. Shows the lines
   from the center to each spoke label.
-- `gridFill` (default `false`, experimental): `boolean`. Fills the area inside
+- `gridFill` (default `false`): `boolean`. Fills the area inside
   the grid with the color of the first series, at a low opacity.
-- `gridRadii` (experimental): `readonly number[]`, the radii of the rings in px,
+- `gridRadii`: `readonly number[]`, the radii of the rings in px,
   for example `[40, 90]`. Without it, the grid draws its default rings. The
   radii do not change when the chart is resized.
 
@@ -266,14 +262,11 @@ const App = () => {
 
 ### Dots and polygon fill
 
-These props are experimental and may change in a later version. Each prop is
-marked below.
-
-- `showDots` (default `false`, experimental): `boolean`. Draws a dot at each
+- `showDots` (default `false`): `boolean`. Draws a dot at each
   corner of each polygon, in the color of its series.
-- `dotSize` (experimental): `number`, the radius of the dots in px. Used with
+- `dotSize`: `number`, the radius of the dots in px. Used with
   `showDots`.
-- `polygonFillOpacity` (default `0.3`, experimental): `number` from `0` to `1`.
+- `polygonFillOpacity` (default `0.3`): `number` from `0` to `1`.
   Sets the fill of the polygons. `0` draws the outline only. A value below `0`
   or above `1` is set to the nearest limit.
 
@@ -308,12 +301,9 @@ const App = () => {
 
 ### Radius axis
 
-These props are experimental and may change in a later version. Each prop is
-marked below.
-
-- `showRadiusAxis` (default `false`, experimental): `boolean`. Shows value
+- `showRadiusAxis` (default `false`): `boolean`. Shows value
   labels along one spoke. The labels use `valueFormatter` when you set it.
-- `radiusAxisAngle` (default `60`, experimental): `number`, in degrees. It is
+- `radiusAxisAngle` (default `60`): `number`, in degrees. It is
   measured counterclockwise from the horizontal line to the right of the center.
   Used with `showRadiusAxis`. At `0` the axis runs flat to the right.
 
@@ -349,10 +339,7 @@ const App = () => {
 
 ### Custom spoke labels
 
-These props are experimental and may change in a later version. Each prop is
-marked below.
-
-- `renderCategoryLabel` (experimental):
+- `renderCategoryLabel`:
   `(point: RadarCategoryLabelPoint) => ReactElement | null`. Draws the label of
   one spoke. Your element replaces the default spoke text. Return `null` to draw
   nothing for that spoke.
@@ -412,7 +399,7 @@ const App = () => {
 `categoryFormatter`, `valueFormatter` and `tooltipLabelFormatter` change the
 text that the chart shows. Without them, the chart shows the labels and values
 from the data as they are, and numbers use the default number format of the
-user's language and region. The props are experimental.
+user's language and region.
 
 - `categoryFormatter: (value: string) => string` formats the spoke labels.
 - `valueFormatter: (value: number) => string` formats the numbers in the
@@ -483,18 +470,17 @@ the animation is off if the person prefers reduced motion, and on otherwise.
 
 ### Events and default point
 
-These props are optional and experimental. They may change or be removed in a
-later version. Without them, the chart works as before.
+These props are optional. Without them, the chart works as before.
 
-- `onActiveDataPointChange` (experimental) is called with the active data point
+- `onActiveDataPointChange` is called with the active data point
   when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
   is called with `undefined` when the pointer or focus leaves the chart, or when
   Enter or Escape closes the tooltip.
-- `onDataPointClick` (experimental) is called when the person clicks the chart,
+- `onDataPointClick` is called when the person clicks the chart,
   or presses Space while a data point is active. Enter still shows and hides the
   tooltip. The chart calls `preventDefault` for Space only when this prop is
   set.
-- `defaultActiveIndex` (experimental, a number) is the index in `data` of the
+- `defaultActiveIndex` (a number) is the index in `data` of the
   data point whose tooltip is open when the chart first renders. Screen readers
   announce it. Without it, the tooltip starts closed.
 

@@ -3,7 +3,7 @@ id: Components-PieChart
 title: Pie chart
 exportName: PieChart
 description: Shows how the total is split into categories, one slice for each.
-lifecycleState: Experimental
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -24,9 +24,8 @@ Use `PieChart` to show how the total is split into a few categories, for example
 visitors by browser. Each slice is one category, and its size is its value
 divided by the sum of all values.
 
-> [!WARNING]\
-> **Experimental.** `PieChart` is experimental in this first release and may
-> change in a later version.
+> [!NOTE]\
+> `PieChart` is in **beta**. The API is stable and ready to use.
 
 Nimbus installs `recharts` and `react-is` with it. You never import from
 `recharts`: `PieChart` and the chart types come from `@commercetools/nimbus`.
@@ -102,8 +101,6 @@ default is `0`, which draws a full pie. A value below `0` is set to `0`, and a
 value above `95` is set to `95`. The slices keep their 2 px stroke in the page
 color, and the legend, the tooltip and the keyboard behavior do not change.
 
-`innerRadius` is experimental and may change in a later version.
-
 ```jsx live
 const App = () => {
   const data = [
@@ -137,8 +134,6 @@ of the pie. Both are angles in degrees, clockwise from 12 o'clock. For example,
 the flat side is at the bottom. A sweep (`endAngle` minus `startAngle`) larger
 than 360 degrees is limited to a full circle. If you set only one of the two
 angles, the other keeps its default.
-
-`startAngle` and `endAngle` are experimental and may change in a later version.
 
 ```jsx live
 const App = () => {
@@ -175,9 +170,6 @@ put the label inside its slice. Labels inside narrow slices can overlap. Set
 `showLabelLines` to `false` to remove the leader lines. The lines are on by
 default, and they have no effect on labels inside the slices.
 
-`showLabels`, `labelContent`, `labelPosition` and `showLabelLines` are
-experimental and may change in a later version.
-
 ```jsx live
 const App = () => {
   const data = [
@@ -212,9 +204,6 @@ the Nimbus text color. The content does not block the pointer from reaching the
 chart. It is hidden from assistive technology, so set `centerLabel` to give a
 screen reader the same information. `centerLabel` is added to the accessible
 description of the chart.
-
-`centerContent` and `centerLabel` are experimental and may change in a later
-version.
 
 ```jsx live
 const App = () => {
@@ -257,8 +246,6 @@ By default, a 2 px stroke in the page color separates neighboring slices. Set
 touch. Check that the colors stay apart, and let the labels or the legend carry
 the meaning.
 
-`separator` is experimental and may change in a later version.
-
 ```jsx live
 const App = () => {
   const data = [
@@ -296,9 +283,6 @@ example `{ desktop: "Desktop", mobile: "Mobile" }`. A ring without a name shows
 its key. Labels from `showLabels` are drawn on the outer ring only. The keyboard
 has one stop per category, not one per ring. An array with one key draws a plain
 pie.
-
-`valueKey` as an array and `valueLabels` are experimental and may change in a
-later version.
 
 ```jsx live
 const App = () => {
@@ -363,12 +347,9 @@ unit such as "visits". It changes the values in the tooltip, the value labels
 size of the slices do not change. Without it, numbers use the default number
 format of the user's language and region.
 
-`valueFormatter` is experimental and may change in a later version.
-
 ### Tooltip and legend options
 
-These options are experimental and may change in a later version. Every chart
-accepts them.
+Every chart accepts these options.
 
 - `legendPosition` puts the legend above the plot (`"top"`) or below it
   (`"bottom"`, the default). It has an effect only when the legend is shown.

@@ -20,12 +20,10 @@ export type ChartBarProps = {
    * Index (in `data`) of a row to highlight with a dashed outline and a
    * slightly lighter fill. Visual only: it does not open the tooltip and is
    * not announced.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   highlightedIndex?: number;
   /**
    * Thickness of each bar in px. Recharts chooses the size when it is not set.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   barSize?: number;
   /**
@@ -33,26 +31,22 @@ export type ChartBarProps = {
    * stack are rounded (this assumes that the stacked bars are the first and
    * the last of `series`).
    * @default 0
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   barRadius?: number;
   /**
    * Writes the value on each bar, formatted with `valueFormatter` of
    * `Chart.Root` when it is set.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showValueLabels?: boolean;
   /**
    * Writes the category name on each bar. Set `categoryKey` too.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   showCategoryLabels?: boolean;
   /**
    * Key of the data field that holds the category name, for example `"month"`.
    * Used by `showCategoryLabels`.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   categoryKey?: string;
   /**
@@ -61,14 +55,12 @@ export type ChartBarProps = {
    * `Chart.Root` must then list the categories (not the data key), so the
    * legend shows them. Use it with a single series. Set `categoryKey` too.
    * @default false
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   colorByCategory?: boolean;
   /**
    * Color of the bars whose value is below 0. The bar position below the zero
    * line shows the sign too, so color is not the only signal. The legend does
    * not list this color. It wins over `colorByCategory` for negative values.
-   * @experimental This prop is experimental and may change or be removed in future versions.
    */
   negativePalette?: ChartPalette;
 };
