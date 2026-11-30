@@ -21,10 +21,14 @@ const CHROME =
  * high. The table starts at the top of the content, so row `n` starts at
  * `HEADER_HEIGHT + n * ROW_HEIGHT`.
  */
-const setup = (stickyIndexes: number[]) => {
+const setup = (stickyIndexes: number[], scrollTop = 0) => {
   const root = document.createElement("div");
   Object.defineProperty(root, "clientHeight", { value: 400 });
   Object.defineProperty(root, "scrollHeight", { value: CONTENT_HEIGHT });
+  Object.defineProperty(root, "scrollTop", {
+    value: scrollTop,
+    writable: true,
+  });
   root.getBoundingClientRect = () => ({ top: 0, height: 400 }) as DOMRect;
 
   const table = document.createElement("table");
@@ -138,5 +142,56 @@ describe("useStickyStacks: the reach of sticky rows in Firefox", () => {
     expect(rows[25].style.getPropertyValue(REACH)).toBe("");
     expect(rows[3].style.getPropertyValue(REACH_BELOW)).toBe("");
     expect(rows[25].style.getPropertyValue(REACH_BELOW)).toBe("");
+  });
+});
+
+describe("useStickyStacks: the scroll padding of the root", () => {
+  let current: ReturnType<typeof setup> | undefined;
+
+  afterEach(() => {
+    current?.unmount();
+    current = undefined;
+    vi.restoreAllMocks();
+  });
+
+  // Row 3 starts at 190, so it is stuck at the top once the table is scrolled
+  // past 150. Its stack is the 40px header and the 50px row.
+  const STUCK_SCROLL_TOP = 1000;
+
+  it("covers the header and the rows that are stuck", () => {
+    pretendUserAgent(CHROME);
+    current = setup([3], STUCK_SCROLL_TOP);
+    expect(document.querySelector("div")?.style.scrollPaddingTop).toBe(
+      `${HEADER_HEIGHT + ROW_HEIGHT}px`
+    );
+  });
+
+  it("does not count the stuck row that holds focus, until focus leaves it", () => {
+    // The browser scrolls a focused control into view with every keystroke
+    // when it counts as covered by its own row.
+    pretendUserAgent(CHROME);
+    current = setup([3], STUCK_SCROLL_TOP);
+    const { rows } = current;
+    const root = document.querySelector("div") as HTMLElement;
+    const input = document.createElement("input");
+    rows[3].append(input);
+
+    input.focus();
+    expect(root.style.scrollPaddingTop).toBe(`${HEADER_HEIGHT}px`);
+
+    input.blur();
+    expect(root.style.scrollPaddingTop).toBe(`${HEADER_HEIGHT + ROW_HEIGHT}px`);
+  });
+
+  it("still counts a stuck row when focus is in another row", () => {
+    pretendUserAgent(CHROME);
+    current = setup([3], STUCK_SCROLL_TOP);
+    const { rows } = current;
+    const root = document.querySelector("div") as HTMLElement;
+    const input = document.createElement("input");
+    rows[10].append(input);
+
+    input.focus();
+    expect(root.style.scrollPaddingTop).toBe(`${HEADER_HEIGHT + ROW_HEIGHT}px`);
   });
 });
