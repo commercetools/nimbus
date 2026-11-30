@@ -41,13 +41,8 @@ import {
   toShape,
   warehouseConfig,
   warehouses,
-} from "../charts/chart/chart.playground.data";
-import {
-  Delta,
-  figures,
-  Sparkline,
-  still,
-} from "../charts/chart/chart.playground.parts";
+} from "./chart.playground.data";
+import { Delta, figures, Sparkline, still } from "./chart.playground.parts";
 
 const meta: Meta<typeof DefaultPage.Root> = {
   title: "Playground/Charts/Dashboard",
