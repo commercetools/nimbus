@@ -35,7 +35,7 @@ None.
 
 ## Impact
 
-- `packages/nimbus/src/components/chart/*` (new parts, container, tooltip,
+- `packages/nimbus/src/components/charts/chart/*` (new parts, container, tooltip,
   grid, axes) and the six chart folders for the shared props.
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
   gets a new prop, and one changeset per phase (minor, Beta).

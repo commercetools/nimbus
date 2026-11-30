@@ -1,19 +1,19 @@
 import { LineChart as RechartsLineChart } from "recharts";
-import { ChartContainer } from "@/components/chart/chart-container";
+import { ChartContainer } from "@/components/charts/chart/chart-container";
 import {
   useChartClick,
   useChartContext,
-} from "@/components/chart/chart.context";
-import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
-import { ChartGrid } from "@/components/chart/components/chart-grid";
-import { ChartLine } from "@/components/chart/components/chart-line";
-import { ChartTooltipPart } from "@/components/chart/components/chart-tooltip-part";
-import { ChartXAxis } from "@/components/chart/components/chart-x-axis";
-import { ChartYAxis } from "@/components/chart/components/chart-y-axis";
+} from "@/components/charts/chart/chart.context";
+import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
+import { ChartGrid } from "@/components/charts/chart/components/chart-grid";
+import { ChartLine } from "@/components/charts/chart/components/chart-line";
+import { ChartTooltipPart } from "@/components/charts/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/charts/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/charts/chart/components/chart-y-axis";
 import {
   LINE_DASH_PATTERNS,
   MAX_SOLID_SERIES,
-} from "@/components/chart/components/chart-line";
+} from "@/components/charts/chart/components/chart-line";
 import type { LineChartProps } from "./line-chart.types";
 
 type LineChartPlotProps = Pick<

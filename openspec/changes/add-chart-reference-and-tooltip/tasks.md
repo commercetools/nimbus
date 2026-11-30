@@ -15,17 +15,17 @@ then docs. Use the prop table below for names, types and defaults. If a name,
 type or default is missing, stop and ask; do not invent one.
 
 **Paths** (all under `packages/nimbus/src/components/`):
-- shared: `chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
-  `chart/chart-container.tsx`, `chart/chart.context.tsx`, `chart/chart.tsx`
-  (the `Chart` namespace), `chart/components/*.tsx` and `chart/components/index.ts`,
-  `chart/chart.slots.tsx`, `chart/chart.recipe.ts`, `chart/chart.i18n.ts`,
-  `chart/utils/`
+- shared: `charts/chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
+  `charts/chart/chart-container.tsx`, `charts/chart/chart.context.tsx`, `charts/chart/chart.tsx`
+  (the `Chart` namespace), `charts/chart/components/*.tsx` and `charts/chart/components/index.ts`,
+  `charts/chart/chart.slots.tsx`, `charts/chart/chart.recipe.ts`, `charts/chart/chart.i18n.ts`,
+  `charts/chart/utils/`
 - per chart `<x>-chart/` with `<x>-chart.tsx`, `<x>-chart.types.ts`,
   `<x>-chart.stories.tsx`, `<x>-chart.mdx` (designer), `<x>-chart.dev.mdx`,
   `<x>-chart.docs.spec.tsx`, `index.ts`; `x` is bar, line, area, pie, radar,
   radial
-- composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
-  `chart/chart.docs.spec.tsx`
+- composition docs: `charts/chart/chart.mdx`, `charts/chart/chart.dev.mdx`,
+  `charts/chart/chart.docs.spec.tsx`
 - changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
   "Beta"; follow `docs/changeset-conventions.md`)
 
@@ -46,8 +46,8 @@ type or default is missing, stop and ask; do not invent one.
     `pnpm test <file>`, and at the end of a phase `pnpm check:bundle-size`.
 
 **Parallel plan.** Tasks that change the same file must run in sequence:
-`chart/chart.types.ts`, `chart/chart.context.tsx`, `chart/chart-container.tsx`,
-`chart/chart.tsx`, `chart/components/chart-tooltip.tsx`. Tasks that change only
+`charts/chart/chart.types.ts`, `charts/chart/chart.context.tsx`, `charts/chart/chart-container.tsx`,
+`charts/chart/chart.tsx`, `charts/chart/components/chart-tooltip.tsx`. Tasks that change only
 one `<x>-chart/` folder can run in parallel with tasks of other folders.
 
 ## Prop table (names, types, defaults)
@@ -78,19 +78,19 @@ All props are optional.
 ## 2. Phase 6: reference marks, layout, tooltip
 
 - [x] C1.1 Failing stories and implement `Chart.ReferenceLine` and
-      `Chart.ReferenceArea` (new files in `chart/components/`, export in
-      `chart/components/index.ts` and `chart/chart.tsx`, `label` required)
-- [x] C1.2 `margin` on `Chart.Plot` (`chart/components/chart-plot.tsx`)
-- [x] C1.3 `legendPosition` on all charts (`chart/chart.types.ts`,
-      `chart/chart-container.tsx`, `chart/chart.recipe.ts` if the layout needs it)
+      `Chart.ReferenceArea` (new files in `charts/chart/components/`, export in
+      `charts/chart/components/index.ts` and `charts/chart/chart.tsx`, `label` required)
+- [x] C1.2 `margin` on `Chart.Plot` (`charts/chart/components/chart-plot.tsx`)
+- [x] C1.3 `legendPosition` on all charts (`charts/chart/chart.types.ts`,
+      `charts/chart/chart-container.tsx`, `charts/chart/chart.recipe.ts` if the layout needs it)
 - [x] C1.4 `Chart.Grid` `vertical`, `horizontal`; axis `showAxisLine`,
-      `showTickLine` (`chart/components/chart-grid.tsx`, `chart-x-axis.tsx`,
+      `showTickLine` (`charts/chart/components/chart-grid.tsx`, `chart-x-axis.tsx`,
       `chart-y-axis.tsx`); `interval="preserveStartEnd"` stays fixed
-- [x] C1.5 `renderTooltipContent` in `chart/components/chart-tooltip.tsx` and
+- [x] C1.5 `renderTooltipContent` in `charts/chart/components/chart-tooltip.tsx` and
       `chart-tooltip-part.tsx`; test that the live region text and `aria-hidden`
       stay as before
 - [x] C1.6 `tooltipIndicator`, `showTooltipLabel`, `showTooltipCursor` in
-      `chart/components/chart-tooltip.tsx` and the tooltip part; test the live
+      `charts/chart/components/chart-tooltip.tsx` and the tooltip part; test the live
       region text does not change
 - [x] C1.7 Wire the shared props through the six charts (types and component each)
 - [x] C1.8 Docs, docs specs, changeset

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BarChartProps } from "@/components/bar-chart/bar-chart.types";
-import type { PieChartProps } from "@/components/pie-chart/pie-chart.types";
+import type { BarChartProps } from "@/components/charts/bar-chart/bar-chart.types";
+import type { PieChartProps } from "@/components/charts/pie-chart/pie-chart.types";
 import type { ChartConfig, ChartRootProps } from "./chart.types";
 import type { ChartBarProps } from "./components/chart-bar";
 import type { ReactElement } from "react";

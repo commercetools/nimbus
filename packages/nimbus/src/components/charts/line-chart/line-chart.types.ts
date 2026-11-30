@@ -1,8 +1,8 @@
-import type { ChartLineProps } from "@/components/chart/components/chart-line";
+import type { ChartLineProps } from "@/components/charts/chart/components/chart-line";
 import type {
   ChartBaseProps,
   ChartCategoryFormatterProps,
-} from "@/components/chart/chart.types";
+} from "@/components/charts/chart/chart.types";
 
 // ============================================================
 // MAIN PROPS

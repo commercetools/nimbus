@@ -15,17 +15,17 @@ then docs. Use the prop table below for names, types and defaults. If a name,
 type or default is missing, stop and ask; do not invent one.
 
 **Paths** (all under `packages/nimbus/src/components/`):
-- shared: `chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
-  `chart/chart-container.tsx`, `chart/chart.context.tsx`, `chart/chart.tsx`
-  (the `Chart` namespace), `chart/components/*.tsx` and `chart/components/index.ts`,
-  `chart/chart.slots.tsx`, `chart/chart.recipe.ts`, `chart/chart.i18n.ts`,
-  `chart/utils/`
+- shared: `charts/chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
+  `charts/chart/chart-container.tsx`, `charts/chart/chart.context.tsx`, `charts/chart/chart.tsx`
+  (the `Chart` namespace), `charts/chart/components/*.tsx` and `charts/chart/components/index.ts`,
+  `charts/chart/chart.slots.tsx`, `charts/chart/chart.recipe.ts`, `charts/chart/chart.i18n.ts`,
+  `charts/chart/utils/`
 - per chart `<x>-chart/` with `<x>-chart.tsx`, `<x>-chart.types.ts`,
   `<x>-chart.stories.tsx`, `<x>-chart.mdx` (designer), `<x>-chart.dev.mdx`,
   `<x>-chart.docs.spec.tsx`, `index.ts`; `x` is bar, line, area, pie, radar,
   radial
-- composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
-  `chart/chart.docs.spec.tsx`
+- composition docs: `charts/chart/chart.mdx`, `charts/chart/chart.dev.mdx`,
+  `charts/chart/chart.docs.spec.tsx`
 - changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
   "Beta"; follow `docs/changeset-conventions.md`)
 
@@ -46,8 +46,8 @@ type or default is missing, stop and ask; do not invent one.
     `pnpm test <file>`, and at the end of a phase `pnpm check:bundle-size`.
 
 **Parallel plan.** Tasks that change the same file must run in sequence:
-`chart/chart.types.ts`, `chart/chart.context.tsx`, `chart/chart-container.tsx`,
-`chart/chart.tsx`, `chart/components/chart-tooltip.tsx`. Tasks that change only
+`charts/chart/chart.types.ts`, `charts/chart/chart.context.tsx`, `charts/chart/chart-container.tsx`,
+`charts/chart/chart.tsx`, `charts/chart/components/chart-tooltip.tsx`. Tasks that change only
 one `<x>-chart/` folder can run in parallel with tasks of other folders.
 
 ## Prop table (names, types, defaults)
@@ -119,8 +119,8 @@ Every task: failing stories first, implement, docs (`.mdx`, `.dev.mdx`,
 `.docs.spec.tsx`), changeset, checks. Files: only that chart's folder, plus the
 shared files named in the task.
 
-- [x] B1.1 Shared: `chart/chart.types.ts` and `chart/chart.context.tsx` for the
-      shared label helpers; `chart/components/chart-bar.tsx`,
+- [x] B1.1 Shared: `charts/chart/chart.types.ts` and `charts/chart/chart.context.tsx` for the
+      shared label helpers; `charts/chart/components/chart-bar.tsx`,
       `chart-line.tsx`, `chart-area.tsx` for the part props (`orientation`,
       `barSize`, `barGap`, `barRadius`, `curve`, `showDots`, `dotSize`,
       `renderDot`, `connectNulls`, `areaFill`, labels). Sequential, before B1.2 to B1.4
@@ -135,7 +135,7 @@ shared files named in the task.
 - [x] B1.7 Radial: `radial-chart/*` for `innerRadius`, angles, `cornerRadius`,
       `showGrid`, labels, `centerContent`, `centerLabel`, `separator`
 - [x] B1.8 Decorative wrapper helper for render functions in
-      `chart/components/chart-decorative.tsx` (`g aria-hidden pointer-events=none
+      `charts/chart/components/chart-decorative.tsx` (`g aria-hidden pointer-events=none
       focusable=false`; no `tabIndex` or `role`); used by `renderDot` and
       `renderCategoryLabel`. Do this before B1.3 and B1.6
 
@@ -147,20 +147,20 @@ shared files named in the task.
 
 ## 4. Phase 5: config-driven options
 
-- [x] B3.1 `icon` in `ChartConfigEntry`: `chart/chart.types.ts`,
-      `chart/components/chart-legend.tsx`, `chart-tooltip.tsx` (`aria-hidden`,
+- [x] B3.1 `icon` in `ChartConfigEntry`: `charts/chart/chart.types.ts`,
+      `charts/chart/components/chart-legend.tsx`, `chart-tooltip.tsx` (`aria-hidden`,
       text label stays). Sequential
 - [x] B3.2 `colorByCategory` and `negativePalette` for `bar-chart/*` and
-      `chart/components/chart-bar.tsx` (uses B0.5)
+      `charts/chart/components/chart-bar.tsx` (uses B0.5)
 - [x] B3.3 Docs, docs specs and changeset
 
 ## 5. The 70-variant coverage check
 
-- [x] B4.1 Add `chart/chart.variants-coverage.stories.tsx`: one story per variant of the table in `design.md` (70), each built with Nimbus props
+- [x] B4.1 Add `charts/chart/chart.variants-coverage.stories.tsx`: one story per variant of the table in `design.md` (70), each built with Nimbus props
       only. Add each story in the task that makes it possible; stories for
       variants of other changes are added when those changes are done
       Done for this change 2026-11-20: 54 of the 70 stories are in
-      `chart/chart.variants-coverage.stories.tsx` and pass. The 16 that still need
+      `charts/chart/chart.variants-coverage.stories.tsx` and pass. The 16 that still need
       props of `add-chart-reference-and-tooltip` are: area step, area icons, bar
       multiple, bar mixed, pie simple, radar multiple, radar legend, radar icons,
       and the tooltip variants default, formatter, label-custom, label-none,

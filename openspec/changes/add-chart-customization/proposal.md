@@ -51,7 +51,7 @@ None.
 ## Impact
 
 - `packages/nimbus/src/components/{bar,line,area,pie,radial,radar}-chart/*` and
-  `packages/nimbus/src/components/chart/*` (new `Chart.YAxis`, context,
+  `packages/nimbus/src/components/charts/chart/*` (new `Chart.YAxis`, context,
   container, tooltip).
 - Designer and developer docs, stories and `*.docs.spec.tsx` of each chart that
   gets a new prop, and one changeset per phase (minor, Beta).

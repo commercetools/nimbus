@@ -1,8 +1,8 @@
-import type { ChartPalette } from "@/components/chart/chart.palettes";
+import type { ChartPalette } from "@/components/charts/chart/chart.palettes";
 import type {
   ChartBaseProps,
   ChartCategoryFormatterProps,
-} from "@/components/chart/chart.types";
+} from "@/components/charts/chart/chart.types";
 
 // ============================================================
 // MAIN PROPS

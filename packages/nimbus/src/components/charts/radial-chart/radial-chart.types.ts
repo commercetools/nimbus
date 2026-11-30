@@ -1,7 +1,7 @@
 import type {
   ChartBaseProps,
   ChartCenterProps,
-} from "@/components/chart/chart.types";
+} from "@/components/charts/chart/chart.types";
 
 // ============================================================
 // MAIN PROPS

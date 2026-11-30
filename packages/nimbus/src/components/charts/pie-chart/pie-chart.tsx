@@ -6,20 +6,20 @@ import {
   Sector,
   Tooltip,
 } from "recharts";
-import { ChartContainer } from "@/components/chart/chart-container";
+import { ChartContainer } from "@/components/charts/chart/chart-container";
 import {
   useChartContext,
   useChartItemClick,
   useChartTooltipProps,
-} from "@/components/chart/chart.context";
+} from "@/components/charts/chart/chart.context";
 import {
   getCategories,
   getCategory,
-} from "@/components/chart/utils/chart-categories";
-import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
-import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
-import { toRechartsAngles } from "@/components/chart/utils/chart-angles";
-import { getChartContrastColor } from "@/components/chart/utils/chart-config";
+} from "@/components/charts/chart/utils/chart-categories";
+import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
+import { ChartTooltip } from "@/components/charts/chart/components/chart-tooltip";
+import { toRechartsAngles } from "@/components/charts/chart/utils/chart-angles";
+import { getChartContrastColor } from "@/components/charts/chart/utils/chart-config";
 import type { PieChartProps } from "./pie-chart.types";
 
 type PieChartPlotProps = Pick<

@@ -12,17 +12,17 @@ then docs. Use the prop table below for names, types and defaults. If a name,
 type or default is missing, stop and ask; do not invent one.
 
 **Paths** (all under `packages/nimbus/src/components/`):
-- shared: `chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
-  `chart/chart-container.tsx`, `chart/chart.context.tsx`, `chart/chart.tsx`
-  (the `Chart` namespace), `chart/components/*.tsx` and `chart/components/index.ts`,
-  `chart/chart.slots.tsx`, `chart/chart.recipe.ts`, `chart/chart.i18n.ts`,
-  `chart/utils/`
+- shared: `charts/chart/chart.types.ts` (`ChartBaseProps`, `ChartConfigEntry`),
+  `charts/chart/chart-container.tsx`, `charts/chart/chart.context.tsx`, `charts/chart/chart.tsx`
+  (the `Chart` namespace), `charts/chart/components/*.tsx` and `charts/chart/components/index.ts`,
+  `charts/chart/chart.slots.tsx`, `charts/chart/chart.recipe.ts`, `charts/chart/chart.i18n.ts`,
+  `charts/chart/utils/`
 - per chart `<x>-chart/` with `<x>-chart.tsx`, `<x>-chart.types.ts`,
   `<x>-chart.stories.tsx`, `<x>-chart.mdx` (designer), `<x>-chart.dev.mdx`,
   `<x>-chart.docs.spec.tsx`, `index.ts`; `x` is bar, line, area, pie, radar,
   radial
-- composition docs: `chart/chart.mdx`, `chart/chart.dev.mdx`,
-  `chart/chart.docs.spec.tsx`
+- composition docs: `charts/chart/chart.mdx`, `charts/chart/chart.dev.mdx`,
+  `charts/chart/chart.docs.spec.tsx`
 - changeset: `.changeset/<kebab-name>.md` (minor, `@commercetools/nimbus`, say
   "Beta"; follow `docs/changeset-conventions.md`)
 
@@ -43,8 +43,8 @@ type or default is missing, stop and ask; do not invent one.
     `pnpm test <file>`, and at the end of a phase `pnpm check:bundle-size`.
 
 **Parallel plan.** Tasks that change the same file must run in sequence:
-`chart/chart.types.ts`, `chart/chart.context.tsx`, `chart/chart-container.tsx`,
-`chart/chart.tsx`, `chart/components/chart-tooltip.tsx`. Tasks that change only
+`charts/chart/chart.types.ts`, `charts/chart/chart.context.tsx`, `charts/chart/chart-container.tsx`,
+`charts/chart/chart.tsx`, `charts/chart/components/chart-tooltip.tsx`. Tasks that change only
 one `<x>-chart/` folder can run in parallel with tasks of other folders.
 
 ## Prop table (names, types, defaults)
@@ -96,15 +96,15 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 2. Phase 1: donut pie and radial fixed maximum
 
-- [x] A1.1 Failing stories in `pie-chart/pie-chart.stories.tsx`: with `innerRadius`
+- [x] A1.1 Failing stories in `charts/pie-chart/pie-chart.stories.tsx`: with `innerRadius`
       (hole drawn, 2 px `bg` stroke, legend, tooltip, keyboard) and without it
       (output as before). Files: that file only
-- [x] A1.2 Implement `innerRadius`: `pie-chart/pie-chart.types.ts` (JSDoc), `pie-chart/pie-chart.tsx` (`Pie innerRadius`)
-- [x] A1.3 Failing stories in `radial-chart/radial-chart.stories.tsx`:
+- [x] A1.2 Implement `innerRadius`: `charts/pie-chart/pie-chart.types.ts` (JSDoc), `charts/pie-chart/pie-chart.tsx` (`Pie innerRadius`)
+- [x] A1.3 Failing stories in `charts/radial-chart/radial-chart.stories.tsx`:
       `maxValue={100}` with value 25 (quarter ring), value 150 (full ring, tooltip
       shows 150), no `maxValue` (largest value is a full circle)
-- [x] A1.4 Implement `maxValue`: `radial-chart/radial-chart.types.ts`,
-      `radial-chart/radial-chart.tsx` (domain `[0, maxValue]`, plot
+- [x] A1.4 Implement `maxValue`: `charts/radial-chart/radial-chart.types.ts`,
+      `charts/radial-chart/radial-chart.tsx` (domain `[0, maxValue]`, plot
       `min(value, maxValue)`; the tooltip reads the real row)
 - [x] A1.5 Docs for both charts: `.mdx`, `.dev.mdx`, `.docs.spec.tsx` (a donut
       example and a progress ring example)
@@ -117,15 +117,15 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 3. Phase 2: Y axis and value formatting
 
-- [x] A2.1 Failing stories (`chart/chart-composition.stories.tsx` and the three
+- [x] A2.1 Failing stories (`charts/chart/chart-composition.stories.tsx` and the three
       cartesian chart story files): Y axis off by default (output as before),
       `showYAxis`, `Chart.YAxis` in a composed chart, `tickCount`, long labels
       (checked by eye or Chromatic, not jsdom), light and dark mode
-- [x] A2.2 New `chart/components/chart-y-axis.tsx` (`Chart.YAxis`, `tickCount`),
-      export in `chart/components/index.ts` and `chart/chart.tsx` with JSDoc
+- [x] A2.2 New `charts/chart/components/chart-y-axis.tsx` (`Chart.YAxis`, `tickCount`),
+      export in `charts/chart/components/index.ts` and `charts/chart/chart.tsx` with JSDoc
 - [x] A2.3 Wire `showYAxis` in `bar-chart`, `line-chart`, `area-chart` (types and
       component each; these three can run in parallel)
-- [x] A2.4 Extend `chart/utils/chart-text-contrast.spec.ts` for Y axis text (4.5:1
+- [x] A2.4 Extend `charts/chart/utils/chart-text-contrast.spec.ts` for Y axis text (4.5:1
       against `bg`, both modes).
       Done without a new token test: the existing spec already checks `fg.subtle`
       (4.5:1, both modes), and the Y axis uses the same recipe selector. The
@@ -136,8 +136,8 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       function is inside `ChartTooltip`, so no separate unit test; stories that check tooltip text, Y axis labels and live region text are
       equal)
 - [x] A2.6 Implement `valueFormatter`, `categoryFormatter`, `tooltipLabelFormatter`
-      in `chart/chart.types.ts` (`ChartBaseProps`), `chart/chart.context.tsx`,
-      `chart/chart-container.tsx`, `chart/components/chart-tooltip.tsx` (one
+      in `charts/chart/chart.types.ts` (`ChartBaseProps`), `charts/chart/chart.context.tsx`,
+      `charts/chart/chart-container.tsx`, `charts/chart/components/chart-tooltip.tsx` (one
       function builds the visible text and the live region text, lines 66-73),
       and the X axis and angle axis parts. Sequential, same files
 - [x] A2.7 Docs and docs specs (a currency example; a date example for
@@ -149,12 +149,12 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
 
 ## 4. Phase 3: events, highlight and default active point
 
-- [x] A3.1 Add and export `ChartDataPoint` in `chart/chart.types.ts`
+- [x] A3.1 Add and export `ChartDataPoint` in `charts/chart/chart.types.ts`
 - [x] A3.2 Failing stories: `onActiveDataPointChange` by pointer, by ArrowLeft and
       ArrowRight, and with `undefined` on pointer leave, focus leave and Enter;
       `onDataPointClick` by pointer for all six charts; by Space; Enter still
       toggles; root `onClick` still works; `preventDefault` only with the callback
-- [x] A3.3 Implement the shared handler in `chart/chart-container.tsx` and the
+- [x] A3.3 Implement the shared handler in `charts/chart/chart-container.tsx` and the
       context (uses the result of A0.4)
 - [x] A3.4 One task per chart: wire item-level or chart-level click and the
       active point in `bar-chart`, `pie-chart`, `radial-chart` (item `onClick`,

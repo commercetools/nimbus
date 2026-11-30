@@ -6,15 +6,15 @@ import {
   RadarChart as RechartsRadarChart,
   Tooltip,
 } from "recharts";
-import { ChartContainer } from "@/components/chart/chart-container";
+import { ChartContainer } from "@/components/charts/chart/chart-container";
 import {
   useChartContext,
   useChartClick,
   useChartTooltipProps,
-} from "@/components/chart/chart.context";
-import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
-import { ChartDecorative } from "@/components/chart/components/chart-decorative";
-import { ChartTooltip } from "@/components/chart/components/chart-tooltip";
+} from "@/components/charts/chart/chart.context";
+import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
+import { ChartDecorative } from "@/components/charts/chart/components/chart-decorative";
+import { ChartTooltip } from "@/components/charts/chart/components/chart-tooltip";
 import type { RadarChartProps } from "./radar-chart.types";
 
 /** Opacity of the polygon fill. The outline uses the full series color. */

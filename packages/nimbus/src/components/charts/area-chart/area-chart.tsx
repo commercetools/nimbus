@@ -1,16 +1,16 @@
 import { AreaChart as RechartsAreaChart } from "recharts";
-import { ChartStackModeProvider } from "@/components/chart/components/chart-stack-mode";
-import { ChartContainer } from "@/components/chart/chart-container";
+import { ChartStackModeProvider } from "@/components/charts/chart/components/chart-stack-mode";
+import { ChartContainer } from "@/components/charts/chart/chart-container";
 import {
   useChartClick,
   useChartContext,
-} from "@/components/chart/chart.context";
-import { ChartActivePointTracker } from "@/components/chart/components/chart-active-point-tracker";
-import { ChartArea } from "@/components/chart/components/chart-area";
-import { ChartGrid } from "@/components/chart/components/chart-grid";
-import { ChartTooltipPart } from "@/components/chart/components/chart-tooltip-part";
-import { ChartXAxis } from "@/components/chart/components/chart-x-axis";
-import { ChartYAxis } from "@/components/chart/components/chart-y-axis";
+} from "@/components/charts/chart/chart.context";
+import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
+import { ChartArea } from "@/components/charts/chart/components/chart-area";
+import { ChartGrid } from "@/components/charts/chart/components/chart-grid";
+import { ChartTooltipPart } from "@/components/charts/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/charts/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/charts/chart/components/chart-y-axis";
 import type { AreaChartProps } from "./area-chart.types";
 
 type AreaChartPlotProps = Pick<
