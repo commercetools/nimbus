@@ -7,10 +7,7 @@ tab-order: 3
 ## Getting started
 
 > [!NOTE]\
-> `RadialChart` is in **beta**. The API is stable and ready to use.
-
-Nimbus installs `recharts` and `react-is` with it. You never import from
-`recharts`: `RadialChart` and the chart types come from `@commercetools/nimbus`.
+> `RadialChart` is in **beta**. Its API may still change in future minor versions.
 
 ### Import
 
@@ -288,7 +285,7 @@ to Recharts as `innerRadius="<value>%"`, with `outerRadius="100%"`.
 
 `startAngle` and `endAngle` take degrees clockwise from 12 o'clock. They default
 to `0` and `360`. Recharts measures angles counterclockwise from 3 o'clock, so
-`toRechartsAngles` in `chart/utils/chart-angles.ts` converts them
+`toRechartsAngles` in `charts/chart/utils/chart-angles.ts` converts them
 (`recharts = 90 - nimbus`). It also limits a sweep above 360 degrees to 360. The
 gray track uses the same angles. Keep the conversion in that function when you
 change the angles.
@@ -394,7 +391,7 @@ const App = () => {
 ### Content in the middle
 
 `centerContent` and `centerLabel` are part of `ChartCenterProps` in
-`chart/chart.types.ts`, and `ChartContainer` renders them. `centerContent` goes
+`charts/chart/chart.types.ts`, and `ChartContainer` renders them. `centerContent` goes
 in a `ChartCenterSlot` with `aria-hidden="true"`. `centerLabel` goes in a
 visually hidden element. The id of that element is added to the
 `aria-describedby` of the chart group.
