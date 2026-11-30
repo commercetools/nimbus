@@ -12,7 +12,7 @@ import {
   type Ref,
 } from "react";
 import { within, expect, waitFor, userEvent, fn, mocked } from "storybook/test";
-import { Button, DataTable, Stack } from "@/components";
+import { Button, DataTable, NumberInput, Stack } from "@/components";
 import { useDragAndDrop, createArrayHandlers } from "@commercetools/nimbus";
 import type {
   DataTableApi,
@@ -1705,6 +1705,107 @@ export const StickyRowsNewDiscountFromTop: Story = {
       expect(positionOf(canvasElement, "Birthday offer")).toBe("14");
     });
   },
+};
+
+/**
+ * The position of a discount as a number input. It looks like plain text
+ * (`ghost`) until it is focused, then it shows as an input (`solid`). Entering
+ * a number commits on blur or Enter and moves the row there.
+ */
+const PositionInput = ({
+  position,
+  count,
+  onMove,
+}: {
+  position: number;
+  count: number;
+  onMove: (position: number) => void;
+}) => {
+  const [isActive, setIsActive] = useState(false);
+  return (
+    <NumberInput
+      aria-label="Position"
+      size="sm"
+      variant={isActive ? "solid" : "ghost"}
+      value={position}
+      minValue={1}
+      maxValue={count}
+      onFocus={() => setIsActive(true)}
+      onBlur={() => setIsActive(false)}
+      onChange={(value) => {
+        if (!Number.isNaN(value)) onMove(value);
+      }}
+    />
+  );
+};
+
+/** `DiscountsTable` with the position column as a number input that reorders. */
+const DiscountsTableWithPositionInput = ({
+  draftPosition,
+  rowCount,
+}: {
+  draftPosition: number;
+  rowCount: number;
+}) => {
+  const [rows, setRows] = useState(() => {
+    const [draft, ...existing] = discountRows("start", rowCount);
+    return existing.toSpliced(draftPosition - 1, 0, draft);
+  });
+  const { dragAndDropHooks } = useDragAndDrop({
+    ...createArrayHandlers(setRows, (row) => row.id),
+  });
+  const columns = useMemo(() => {
+    const moveTo = (id: string, position: number) =>
+      setRows((current) => {
+        const from = current.findIndex((item) => item.id === id);
+        const to = Math.min(Math.max(position, 1), current.length) - 1;
+        if (from === -1 || from === to) return current;
+        const next = [...current];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next;
+      });
+    return discountColumns(rows).map((column) =>
+      column.id === "position"
+        ? {
+            ...column,
+            width: 112,
+            minWidth: 112,
+            maxWidth: 112,
+            accessor: (row: Record<string, unknown>) => (
+              <PositionInput
+                position={rows.findIndex((item) => item.id === row.id) + 1}
+                count={rows.length}
+                onMove={(position) => moveTo(row.id as string, position)}
+              />
+            ),
+          }
+        : column
+    );
+  }, [rows]);
+  return (
+    <DataTable
+      aria-label="Discounts"
+      columns={columns}
+      rows={rows}
+      stickyRows={newDiscountOnly}
+      draggableKeys={newDiscountOnly}
+      dragAndDropHooks={dragAndDropHooks}
+      maxHeight="400px"
+      size="md"
+    />
+  );
+};
+
+/**
+ * Like `StickyRowsNewDiscountFromTop`, but the position is a number input.
+ * Typing a number moves the draft there, so the sticky row changes its place
+ * in the list without a drag.
+ */
+export const StickyRowsNewDiscountPositionInput: Story = {
+  render: () => (
+    <DiscountsTableWithPositionInput draftPosition={51} rowCount={100} />
+  ),
 };
 
 /**

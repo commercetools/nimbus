@@ -155,8 +155,30 @@ export const useStickyStacks = ({
         scrollTop: root.scrollTop,
         viewportHeight: root.clientHeight,
       });
-      root.style.scrollPaddingTop = `${measurement.headerInset + stacks.top}px`;
-      root.style.scrollPaddingBottom = `${stacks.bottom}px`;
+      // The stuck row that holds focus does not cover itself. Counting it makes
+      // the browser think that its focused control is hidden: it scrolls to
+      // reveal the control with every keystroke, towards the place where the
+      // row would be if it was not stuck, and the row follows along. Only the
+      // header and the rows between the row and the edge cover it.
+      const { elements, layouts } = measurement;
+      const focusedIndex = elements.findIndex((row) =>
+        row.contains(document.activeElement)
+      );
+      let top = measurement.headerInset + stacks.top;
+      let bottom = stacks.bottom;
+      if (focusedIndex !== -1) {
+        const offsets = computeStickyOffsets({
+          headerHeight: measurement.headerInset,
+          layouts,
+        })[focusedIndex];
+        if (focusedIndex < stacks.topCount) {
+          top = offsets.top;
+        } else if (focusedIndex >= layouts.length - stacks.bottomCount) {
+          bottom = offsets.bottom;
+        }
+      }
+      root.style.scrollPaddingTop = `${top}px`;
+      root.style.scrollPaddingBottom = `${bottom}px`;
       // The last sticky row is at the bottom edge when any row is stuck there.
       markBottomEdge(
         stacks.bottomCount > 0
@@ -331,6 +353,10 @@ export const useStickyStacks = ({
 
     root.addEventListener("scroll", onScroll, { passive: true });
     root.addEventListener("focusin", onFocusIn);
+    // The padding depends on which row holds focus. The browser reveals a
+    // focused control right after `focusin`, so this runs before it.
+    root.addEventListener("focusin", applyPadding);
+    root.addEventListener("focusout", applyPadding);
 
     // Rows come and go and move (sort, drag and drop, pinning, expanding), and a
     // row becomes sticky or stops being sticky, without any size changing. Only
@@ -358,6 +384,8 @@ export const useStickyStacks = ({
     return () => {
       root.removeEventListener("scroll", onScroll);
       root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusin", applyPadding);
+      root.removeEventListener("focusout", applyPadding);
       if (focusFrame !== undefined) cancelAnimationFrame(focusFrame);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
