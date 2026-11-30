@@ -30,6 +30,21 @@ const BOTTOM_PROPERTY = "--data-table-sticky-bottom";
  */
 const REACH_PROPERTY = "--data-table-sticky-reach";
 /**
+ * Firefox only: how far below itself a sticky row draws, as an invisible
+ * shadow. The distance from the row's natural place to the end of the content:
+ * a row stuck at the top edge is never further below its natural place.
+ *
+ * The same row cursor has a second end. To find the first row to draw, Firefox
+ * starts at a remembered row and walks back only while a row, plus the most any
+ * row draws below itself, still reaches the visible area. A row stuck at the
+ * top edge is far below its natural place, so once its natural place is above
+ * that, the walk stops before it: the row is neither drawn nor clickable, and
+ * it comes back for a moment while the table scrolls. What a row draws below
+ * itself moves that stop further up.
+ * (`GetFirstRowContaining` and `FrameCursorData::AppendFrame`, in the same file)
+ */
+const REACH_BELOW_PROPERTY = "--data-table-sticky-reach-below";
+/**
  * Set on the last sticky row while rows are stuck at the bottom edge. The row's
  * bottom border is hidden then, because the border of the scroll area is
  * already the line there.
@@ -67,7 +82,8 @@ type UseStickyStacksParams = {
  *
  * - `--data-table-sticky-top` and `--data-table-sticky-bottom` on each sticky
  *   row. The row's styles read them for `top` and `bottom`. In Firefox also
- *   `--data-table-sticky-reach`, for the row's `box-shadow`.
+ *   `--data-table-sticky-reach` and `--data-table-sticky-reach-below`, for the
+ *   row's `box-shadow`.
  * - `scroll-padding-top` and `scroll-padding-bottom` on the root: the height
  *   the header and the rows that are stuck right now cover. React Aria reads
  *   them when it scrolls a focused row into view.
@@ -102,6 +118,7 @@ export const useStickyStacks = ({
       row.style.removeProperty(TOP_PROPERTY);
       row.style.removeProperty(BOTTOM_PROPERTY);
       row.style.removeProperty(REACH_PROPERTY);
+      row.style.removeProperty(REACH_BELOW_PROPERTY);
       row.removeAttribute(BOTTOM_EDGE_ATTRIBUTE);
       row.removeAttribute(BOTTOM_START_ATTRIBUTE);
     };
@@ -178,6 +195,8 @@ export const useStickyStacks = ({
       const nextRows = new Set<HTMLElement>();
       if (measurement) {
         const { layouts } = measurement;
+        // Read once: it is a layout read.
+        const contentHeight = needsReach ? root.scrollHeight : 0;
         const offsets = computeStickyOffsets({
           headerHeight: measurement.headerInset,
           layouts,
@@ -186,9 +205,11 @@ export const useStickyStacks = ({
           row.style.setProperty(TOP_PROPERTY, `${offsets[index].top}px`);
           row.style.setProperty(BOTTOM_PROPERTY, `${offsets[index].bottom}px`);
           if (needsReach) {
+            const { naturalTop } = layouts[index];
+            row.style.setProperty(REACH_PROPERTY, `${Math.ceil(naturalTop)}px`);
             row.style.setProperty(
-              REACH_PROPERTY,
-              `${Math.ceil(layouts[index].naturalTop)}px`
+              REACH_BELOW_PROPERTY,
+              `${Math.ceil(Math.max(0, contentHeight - naturalTop))}px`
             );
           }
           nextRows.add(row);

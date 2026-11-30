@@ -7,6 +7,9 @@ import type { DataTableRegistry } from "../utils/registry.types";
 const ROW_HEIGHT = 50;
 const HEADER_HEIGHT = 40;
 const REACH = "--data-table-sticky-reach";
+const REACH_BELOW = "--data-table-sticky-reach-below";
+const ROW_COUNT = 30;
+const CONTENT_HEIGHT = HEADER_HEIGHT + ROW_COUNT * ROW_HEIGHT;
 
 const FIREFOX =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0";
@@ -21,17 +24,18 @@ const CHROME =
 const setup = (stickyIndexes: number[]) => {
   const root = document.createElement("div");
   Object.defineProperty(root, "clientHeight", { value: 400 });
+  Object.defineProperty(root, "scrollHeight", { value: CONTENT_HEIGHT });
   root.getBoundingClientRect = () => ({ top: 0, height: 400 }) as DOMRect;
 
   const table = document.createElement("table");
   table.getBoundingClientRect = () =>
-    ({ top: -root.scrollTop, height: 1540 }) as DOMRect;
+    ({ top: -root.scrollTop, height: CONTENT_HEIGHT }) as DOMRect;
   const header = table.createTHead();
   header.style.position = "sticky";
   header.getBoundingClientRect = () =>
     ({ top: 0, height: HEADER_HEIGHT }) as DOMRect;
   const body = table.createTBody();
-  const rows = Array.from({ length: 30 }, (_, index) => {
+  const rows = Array.from({ length: ROW_COUNT }, (_, index) => {
     const row = body.insertRow();
     row.getBoundingClientRect = () => ({ height: ROW_HEIGHT }) as DOMRect;
     if (stickyIndexes.includes(index)) row.setAttribute("data-sticky-row", "");
@@ -90,19 +94,37 @@ describe("useStickyStacks: the reach of sticky rows in Firefox", () => {
     expect(rows[4].style.getPropertyValue(REACH)).toBe("");
   });
 
-  it("removes it when a row stops being sticky, and on unmount", async () => {
+  it("sets the distance from the natural place to the end of the content on each sticky row", () => {
+    // A row stuck at the top edge is never further below its natural place
+    // than this.
+    pretendUserAgent(FIREFOX);
+    current = setup([3, 25]);
+    const { rows } = current;
+    expect(rows[3].style.getPropertyValue(REACH_BELOW)).toBe(
+      `${CONTENT_HEIGHT - (HEADER_HEIGHT + 3 * ROW_HEIGHT)}px`
+    );
+    expect(rows[25].style.getPropertyValue(REACH_BELOW)).toBe(
+      `${CONTENT_HEIGHT - (HEADER_HEIGHT + 25 * ROW_HEIGHT)}px`
+    );
+    expect(rows[4].style.getPropertyValue(REACH_BELOW)).toBe("");
+  });
+
+  it("removes both when a row stops being sticky, and on unmount", async () => {
     pretendUserAgent(FIREFOX);
     current = setup([3, 25]);
     const { rows } = current;
     rows[25].removeAttribute("data-sticky-row");
     await waitFor(() => {
       expect(rows[25].style.getPropertyValue(REACH)).toBe("");
+      expect(rows[25].style.getPropertyValue(REACH_BELOW)).toBe("");
     });
     expect(rows[3].style.getPropertyValue(REACH)).not.toBe("");
+    expect(rows[3].style.getPropertyValue(REACH_BELOW)).not.toBe("");
 
     current.unmount();
     current = undefined;
     expect(rows[3].style.getPropertyValue(REACH)).toBe("");
+    expect(rows[3].style.getPropertyValue(REACH_BELOW)).toBe("");
   });
 
   it("does not set it in other browsers", () => {
@@ -114,5 +136,7 @@ describe("useStickyStacks: the reach of sticky rows in Firefox", () => {
     );
     expect(rows[3].style.getPropertyValue(REACH)).toBe("");
     expect(rows[25].style.getPropertyValue(REACH)).toBe("");
+    expect(rows[3].style.getPropertyValue(REACH_BELOW)).toBe("");
+    expect(rows[25].style.getPropertyValue(REACH_BELOW)).toBe("");
   });
 });
