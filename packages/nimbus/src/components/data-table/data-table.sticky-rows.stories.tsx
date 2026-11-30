@@ -2249,3 +2249,55 @@ export const StickyRowsTallPanelFocus: Story = {
     });
   },
 };
+
+/**
+ * Firefox builds the drag image of a row from the area the row paints, shadows
+ * included, and scales it down when that is taller than half of the screen. A
+ * sticky row draws invisible shadows as tall as the table in Firefox (see
+ * `useStickyStacks`), so its drag image shrank to a tenth of the row. The row
+ * takes its shadows off from `dragstart` until the browser has taken the image.
+ * A play cannot start a real drag, so it checks the hand-over: the shadows are
+ * off as soon as `dragstart` has run, and they are back before the next frame
+ * and at `dragend`.
+ */
+export const StickyRowDragImageHasNoShadow: Story = {
+  render: () => <DiscountsTable newAt="start" rowCount={30} />,
+  play: async ({ canvasElement, step }) => {
+    const draft = bodyRow(canvasElement, "New discount");
+    const finishDrag = async (
+      dataTransfer: ReturnType<typeof createDataTransfer>
+    ) => {
+      dispatchDragEvent(draft, "dragend", dataTransfer);
+      await waitFor(() =>
+        expect(canvasElement.querySelector("[data-dragging='true']")).toBeNull()
+      );
+    };
+
+    await step(
+      "The shadows are off as soon as dragstart has run, and back before the next frame",
+      async () => {
+        const dataTransfer = createDataTransfer();
+        expect(draft).not.toHaveAttribute("data-drag-snapshot");
+        dispatchDragEvent(draft, "dragstart", dataTransfer);
+        // The browser takes the drag image here, right after the handlers.
+        expect(draft).toHaveAttribute("data-drag-snapshot");
+        expect(getComputedStyle(draft).boxShadow).toBe("none");
+        await waitFor(() => {
+          expect(draft).not.toHaveAttribute("data-drag-snapshot");
+        });
+        await finishDrag(dataTransfer);
+      }
+    );
+
+    await step("dragend brings the shadows back at once", async () => {
+      const dataTransfer = createDataTransfer();
+      dispatchDragEvent(draft, "dragstart", dataTransfer);
+      expect(draft).toHaveAttribute("data-drag-snapshot");
+      dispatchDragEvent(draft, "dragend", dataTransfer);
+      expect(draft).not.toHaveAttribute("data-drag-snapshot");
+      await waitFor(() =>
+        expect(canvasElement.querySelector("[data-dragging='true']")).toBeNull()
+      );
+    });
+  },
+};
