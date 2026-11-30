@@ -190,4 +190,5 @@ shared files named in the task.
       change, so about +0.9 point comes from it), status ok
 - [ ] B5.3 Check that the Chromatic snapshots of existing chart stories are
       unchanged
+      Open at archive time (2026-11-30): Chromatic had not run on the PR yet.
 - [x] B5.4 Run `pnpm openspec validate add-chart-shape-options --strict`

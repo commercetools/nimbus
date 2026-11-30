@@ -84,6 +84,7 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       is the chart name announced twice (group with `aria-label` plus the Recharts
       `role="application"`)? Write the result into `design.md`; "not tested" is
       an allowed result
+      Open at archive time (2026-11-30): this needs a human with VoiceOver and was not tested.
 - [x] A0.4 Spike Space handler: can a Nimbus child component read the active data
       point index with the read-only Recharts hooks (`useActiveTooltipDataPoints`,
       `useIsTooltipActive`, `recharts/es6/index.js:70`) and handle `keydown` for
@@ -213,4 +214,5 @@ and `Chart.Root` (shared props go into `ChartBaseProps`).
       baseline)
 - [ ] A4.3 Check the Chromatic snapshots of existing chart stories are unchanged
       (`docs/chromatic-visual-testing.md`)
+      Open at archive time (2026-11-30): Chromatic had not run on the PR yet.
 - [x] A4.4 Run `pnpm openspec validate add-chart-customization --strict`
