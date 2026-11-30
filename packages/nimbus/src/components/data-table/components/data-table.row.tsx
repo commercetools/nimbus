@@ -32,6 +32,40 @@ import { useLocalizedStringFormatter } from "@/hooks";
 import { dataTableMessagesStrings } from "../data-table.messages";
 
 /**
+ * Set on a sticky row from `dragstart` until the browser has taken the drag
+ * image. The row recipe draws no shadow while it is set.
+ *
+ * Firefox builds the drag image from the area a row paints, including its
+ * invisible box-shadows, and scales it down when it is taller than half of the
+ * screen. The shadows of a sticky row (see `useStickyStacks`) are as tall as
+ * the table, so the drag image shrank to a tenth of the row.
+ */
+const DRAG_SNAPSHOT_ATTRIBUTE = "data-drag-snapshot";
+
+/**
+ * Takes the shadows off a sticky row for the drag image. The browser takes the
+ * image when the `dragstart` handlers have returned, after it has updated the
+ * layout, so a change made here is in the image. The shadows come back before
+ * the next frame is painted, so the row is never drawn without them, and at
+ * `dragend` at the latest.
+ *
+ * @param e - The DOM Event from the dragstart listener on the row element
+ */
+function hideShadowsForDragImage(e: Event) {
+  const row = e.currentTarget as HTMLElement | null;
+  if (!row?.hasAttribute("data-sticky-row")) return;
+
+  row.setAttribute(DRAG_SNAPSHOT_ATTRIBUTE, "");
+  const restore = () => {
+    cancelAnimationFrame(frame);
+    row.removeEventListener("dragend", restore, { capture: true });
+    row.removeAttribute(DRAG_SNAPSHOT_ATTRIBUTE);
+  };
+  const frame = requestAnimationFrame(restore);
+  row.addEventListener("dragend", restore, { capture: true });
+}
+
+/**
  * Finds the control from a fixed list (buttons, inputs, checkboxes, the
  * selection and drag handles) that an event came from.
  *
@@ -468,7 +502,8 @@ const DataTableRowInner = <T extends DataTableRowItem = DataTableRowItem>({
   // Native DOM listeners are used instead of React events because React Aria's
   // row-level press handling conflicts with custom click behavior (e.g. it
   // disables row actions when selection is enabled). Four capture-phase
-  // listeners on the row element handle this:
+  // listeners on the row element handle this (a fifth one, dragstart, only
+  // prepares the drag image of a sticky row, see hideShadowsForDragImage):
   //
   //   pointerdown (capture) — stops propagation for non-interactive targets,
   //     preventing React Aria from triggering selection on empty row areas,
@@ -531,6 +566,9 @@ const DataTableRowInner = <T extends DataTableRowItem = DataTableRowItem>({
         capture: true,
       });
       prev.removeEventListener("keydown", stableRowKeyDown, { capture: true });
+      prev.removeEventListener("dragstart", hideShadowsForDragImage, {
+        capture: true,
+      });
     }
 
     rowNodeRef.current = node;
@@ -542,6 +580,9 @@ const DataTableRowInner = <T extends DataTableRowItem = DataTableRowItem>({
       node.addEventListener("mouseup", stableRowClick, { capture: true });
       node.addEventListener("dblclick", stableRowDblClick, { capture: true });
       node.addEventListener("keydown", stableRowKeyDown, { capture: true });
+      node.addEventListener("dragstart", hideShadowsForDragImage, {
+        capture: true,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -567,6 +608,9 @@ const DataTableRowInner = <T extends DataTableRowItem = DataTableRowItem>({
           capture: true,
         });
         node.removeEventListener("keydown", stableRowKeyDown, {
+          capture: true,
+        });
+        node.removeEventListener("dragstart", hideShadowsForDragImage, {
           capture: true,
         });
       }

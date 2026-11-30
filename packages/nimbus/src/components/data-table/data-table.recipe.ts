@@ -469,6 +469,12 @@ export const dataTableSlotRecipe = defineSlotRecipe({
           "0 var(--data-table-sticky-reach-below, 0px) transparent",
         ].join(", "),
       },
+      // The drag image of a sticky row. Firefox builds it from the area the row
+      // paints, shadows included, so the shadows are off from `dragstart` until
+      // the image is taken (see `DataTable.Row`).
+      "&[data-sticky-row][data-drag-snapshot]": {
+        boxShadow: "none",
+      },
       // The highlight. It is opaque, so rows that scroll under a stuck row stay
       // hidden. A row with a background from the consumer keeps it. `:where`
       // adds no specificity, so the selected rule below, which is as specific
