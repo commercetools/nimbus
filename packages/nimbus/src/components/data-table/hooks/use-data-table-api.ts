@@ -142,7 +142,7 @@ export const useDataTableApi = <T extends object>({
             if (!registry.tableState) {
               if (isDevelopment()) {
                 console.warn(
-                  "[Nimbus] DataTable: scrollToRow needs DataTable.Table inside DataTable.Root. Render DataTable.Table, or use the DataTable component."
+                  "[Nimbus] DataTable: scrollToRow could not read the table state. Render DataTable.Table inside DataTable.Root, with at least one visible column, or use the DataTable component."
                 );
               }
               return resolveWith(false);

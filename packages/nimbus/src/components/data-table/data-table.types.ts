@@ -138,7 +138,8 @@ export type DataTableScrollToRowOptions = {
    * Where the row ends up in the visible area, which starts below the header.
    * `"nearest"` does not scroll when the row is already fully visible, and
    * otherwise scrolls the shortest distance. The first and last rows stop at
-   * the edges of the scroll range.
+   * the edges of the scroll range. A sticky row that is stuck at an edge never
+   * scrolls, whatever `align` is, because it is already in view.
    *
    * @default "nearest"
    */

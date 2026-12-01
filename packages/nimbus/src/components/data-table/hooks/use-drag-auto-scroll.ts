@@ -33,7 +33,10 @@ type UseDroppableCollection = NonNullable<
  * faster and faster and never up
  * (https://github.com/adobe/react-spectrum/issues/9421). It starts from the
  * `dragover` handler, by requesting an animation frame, so the handler runs
- * here without animation frames. Nothing else in the handler requests one.
+ * here without animation frames. Nothing else in React Aria's handler requests
+ * one. The consumer's `getDropOperation`, `shouldAcceptItemDrop`, `onDropEnter`
+ * and `onDropExit` also run inside it, so they must not request one: the
+ * request is dropped and returns 0.
  */
 export const withoutReactAriaAutoScroll =
   (useDroppableCollection: UseDroppableCollection): UseDroppableCollection =>
