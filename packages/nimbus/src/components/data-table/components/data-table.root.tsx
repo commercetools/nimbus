@@ -576,7 +576,7 @@ export const DataTableRoot = function DataTableRoot<
 
   useDataTableApi({
     apiRef,
-    rootRef: ref,
+    rootRef: localRef,
     registry,
     sortedRows,
     getRowKey,
@@ -586,7 +586,7 @@ export const DataTableRoot = function DataTableRoot<
   // Rows only stick in a scroll area with a sticky header, which needs
   // `maxHeight` (see `DataTable.Body`).
   useStickyStacks({
-    rootRef: ref,
+    rootRef: localRef,
     registry,
     isEnabled: hasMaxHeight && hasStickyRows,
     stickyRows,
