@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   findActiveSection,
-  firstPageRoute,
   shapeNavigation,
   type MenuTreeItem,
   type NavigationConfig,
@@ -106,14 +105,6 @@ const config: NavigationConfig = {
   hidden: ["home/playground"],
   merged: ["home/design-tokens/other"],
   labels: { "components/inputs/range-slider": "RangeSlider" },
-  sections: [
-    {
-      id: "styling",
-      label: "Styling",
-      order: 2,
-      groups: ["home/style-props", "home/design-tokens"],
-    },
-  ],
 };
 
 const nav = shapeNavigation(menu, pageRoutes, config);
@@ -122,8 +113,8 @@ const section = (id: string) => nav.find((s) => s.id === id)!;
 const labels = (items: NavigationItem[]) => items.map((i) => i.label);
 
 describe("shapeNavigation", () => {
-  it("orders the top-level sections, with the built section in its place", () => {
-    expect(labels(nav)).toEqual(["Home", "Styling", "Components", "Hooks"]);
+  it("orders the top-level sections by `order`", () => {
+    expect(labels(nav)).toEqual(["Home", "Components", "Hooks"]);
   });
 
   it("marks groups that have no page of their own", () => {
@@ -138,23 +129,21 @@ describe("shapeNavigation", () => {
     expect(labels(gettingStarted.children)).toEqual(["Install", "Setup"]);
   });
 
-  it("leaves out hidden routes and the groups moved to another section", () => {
-    expect(labels(section("home").children)).toEqual(["Getting Started"]);
-  });
-
-  it("builds a section from groups of other sections, in the configured order", () => {
-    const styling = section("styling");
-    expect(labels(styling.children)).toEqual(["Style Props", "Design Tokens"]);
-    expect(styling.hasPage).toBe(false);
+  it("leaves out hidden routes, together with the pages below them", () => {
+    expect(labels(section("home").children)).toEqual([
+      "Getting Started",
+      "Design Tokens",
+      "Style Props",
+    ]);
   });
 
   it("moves the pages of a merged group up one level, sorted with the others", () => {
-    const designTokens = section("styling").children[1];
+    const designTokens = section("home").children[1];
     expect(labels(designTokens.children)).toEqual(["Blurs", "Colors", "Sizes"]);
   });
 
   it("sorts labels without regard to case", () => {
-    const styleProps = section("styling").children[0];
+    const styleProps = section("home").children[2];
     expect(labels(styleProps.children)).toEqual(["Sizing", "SVG"]);
   });
 
@@ -183,9 +172,8 @@ describe("findActiveSection", () => {
     ["home/getting-started/install", "home"],
     // Hidden pages still belong to the section whose route contains them.
     ["home/playground/toc", "home"],
-    // Pages moved to a built section belong to that section.
-    ["home/design-tokens", "styling"],
-    ["home/design-tokens/other/blurs", "styling"],
+    // Pages of a merged group still belong to their section.
+    ["home/design-tokens/other/blurs", "home"],
     // Category pages belong to their section.
     ["components/layout", "components"],
     ["components/inputs/checkbox", "components"],
@@ -195,64 +183,5 @@ describe("findActiveSection", () => {
 
   it("finds nothing for an unknown route", () => {
     expect(findActiveSection(nav, "unknown/page")).toBeUndefined();
-  });
-});
-
-describe("firstPageRoute", () => {
-  it("uses the item's own page when it has one", () => {
-    expect(firstPageRoute(section("home"))).toBe("home");
-  });
-
-  it("uses the first page below an item without a page", () => {
-    expect(firstPageRoute(section("styling"))).toBe("home/style-props");
-  });
-});
-
-describe("shapeNavigation with a section page", () => {
-  const withPage = shapeNavigation(
-    [
-      ...menu,
-      item("styling", "Styling", [
-        item("styling/theming", "Theming"),
-        item("styling/approaches", "Approaches", [], 1),
-      ]),
-    ],
-    new Set([
-      ...pageRoutes,
-      "styling",
-      "styling/theming",
-      "styling/approaches",
-    ]),
-    {
-      ...config,
-      sections: [{ ...config.sections[0], page: "styling" }],
-    }
-  );
-  const styling = withPage.find((s) => s.id === "styling")!;
-
-  it("makes the page the section's own page", () => {
-    expect(styling.route).toBe("styling");
-    expect(styling.hasPage).toBe(true);
-    expect(firstPageRoute(styling)).toBe("styling");
-  });
-
-  it("lists the pages below it before the groups", () => {
-    expect(labels(styling.children)).toEqual([
-      "Approaches",
-      "Theming",
-      "Style Props",
-      "Design Tokens",
-    ]);
-  });
-
-  it("keeps the page's own section active for its guides", () => {
-    expect(findActiveSection(withPage, "styling/theming")?.id).toBe("styling");
-    expect(findActiveSection(withPage, "home/design-tokens")?.id).toBe(
-      "styling"
-    );
-  });
-
-  it("does not leave the page as a separate top-level section", () => {
-    expect(withPage.filter((s) => s.route === "styling")).toHaveLength(1);
   });
 });

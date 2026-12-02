@@ -14,7 +14,4 @@ export const navigationConfig: NavigationConfig = {
     "components/inputs/select-input": "Select",
     "components/inputs/range-slider": "RangeSlider",
   },
-  // Every top-level section comes from the first entry of a page's `menu`, so
-  // no section is built from groups of other sections.
-  sections: [],
 };
