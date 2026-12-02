@@ -10,11 +10,11 @@ import { getRelatedRoutes } from "./get-related-routes";
 const TEXT_HEIGHT = "calc({lineHeights.600} * 3)";
 
 /**
- * "Related content" carousel for the top of a page, below the header. Each
+ * "Related content" carousel for the end of a page, after the content. Each
  * card has an illustration, a one-line title and a description of up to two
  * lines. It shows the documents listed in the `related` list of the route
- * manifest, in that order, so a reader sees similar components before choosing
- * one. Renders nothing when the active document has no related documents.
+ * manifest, in that order. Renders nothing when the active document has no
+ * related documents.
  */
 export const RelatedDocuments: FC = () => {
   const { routeManifest } = useManifest();

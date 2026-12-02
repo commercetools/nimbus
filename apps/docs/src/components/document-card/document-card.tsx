@@ -36,7 +36,8 @@ const CardIcon: FC<{ id?: string; fallback: string }> = ({ id, fallback }) => {
 
 /**
  * Card that links to a document: illustration (or icon), title and
- * description. Used by the category overview and the related documents.
+ * description. Used by the category overview and the start page section
+ * cards.
  */
 export const DocumentCard: FC<DocumentCardProps> = ({
   doc,

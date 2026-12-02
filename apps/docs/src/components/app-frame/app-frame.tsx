@@ -23,9 +23,9 @@ export interface AppFrameMainContentProps {
   children: ReactNode;
   viewportRef?: RefObject<HTMLDivElement | null>;
   /**
-   * Max width of the centered content column. Defaults to `80ch` — the reading
-   * measure used by documentation pages. The home route passes a wider value so
-   * its full-bleed layout can use the available space on large screens.
+   * Max width of the content column. Without it, the column fills the space
+   * next to the aside; paragraphs and lists limit their own width to `80ch`.
+   * The home route and `wide` pages pass `1280px`.
    */
   contentMaxWidth?: string;
   /**
