@@ -95,17 +95,28 @@ by route only (`MenuItem` has no toggle). `Accordion` triggers only toggle, so
 parents could not stay links. `Tree` supports `href` rows, but it would make the
 site navigation a `treegrid` with its own keyboard model, and the scroll
 restoration and current-route highlight would need rework. That is a large
-change on every page only to use one more component. The sidebar is unchanged.
+change on every page only to use one more component. The sidebar stays a list
+of links. How its entries are chosen and labeled (hidden, merged and relabeled
+groups) is part of the change `improve-docs-app-pages`.
 
 ### 6. Drawer below the `lg` breakpoint
 
 `AppFrameRoot` was a fixed three-column grid that needs about 1,100px (256px
 sidebar, an 80ch main column and the table of contents), so it overflowed on
 narrow screens. Below `lg` (1024px) the grid now has one column, the sidebar and
-the table of contents are hidden, and `MobileNav` shows a menu button in the main
-column. The button opens the same `Menu` in a left `Drawer`, which closes when
-the route changes. The top bar itself is still cut off at narrow widths. That is
-not part of this change.
+the table of contents are hidden, and `MobileNav` shows a menu button in the top
+bar, left of the logo. The button opens a left `Drawer`, which closes when the
+route changes.
+
+The section tabs of the top bar (`TabNav`) are also hidden below `lg`, because
+the top bar has no room for them. The drawer shows them instead: the same
+`SectionTabs` component, wrapped onto more lines, above the `Menu` of the
+current section. So a reader on a phone can still change sections. The menu
+button is on every page, also on pages without a sidebar (the Icons page),
+because the drawer is the only place for the section tabs there.
+
+The top bar itself is still cut off at narrow widths (search, color mode and
+theme menu). That is not part of this change.
 
 Alternative: a breakpoint at `md` (768px). Rejected, because the grid is already
 too wide at that size.
@@ -116,7 +127,7 @@ The icon explorer used a plain `<input type="range">` for the icon size and a
 React Aria `ListBox` with hand-written row styles for categories. These are
 exactly what Nimbus `Slider` and `ListBox` (`variant="plain"`, `size="sm"`)
 provide, and they remove the custom styles. A `ComboBox` filter was not added:
-search, the category list and the tag bar already cover filtering. `ListBox` is
+search, the category list and the keyword list already cover filtering. `ListBox` is
 marked experimental in Nimbus, so its API may change.
 
 ### 8. Popover and Steps: not used
@@ -144,6 +155,6 @@ is a stateful progress component, so it does not fit.
 - ~~Is there a narrow-screen layout for the docs app?~~ Resolved: no.
   `AppFrameRoot` uses a fixed grid (`minmax(200px, 256px) minmax(80ch, 1fr) ...`)
   with no breakpoints, so the sidebar is always visible. Decision 6 applies
-  (checked in code, not yet in a browser).
+  (checked in the browser at 700px, task 7.4).
 - ~~Does `ProgressBar` support an indeterminate state?~~ Resolved: yes, through
   the `isIndeterminate` prop (`progress-bar.types.ts:29`).

@@ -29,10 +29,11 @@
 
 - [x] 6.1 Add a `Drawer` for narrow-screen navigation (`components/navigation/mobile-nav`). Below the `lg` breakpoint the app frame hides the sidebar and the table of contents and shows a menu button that opens the sidebar in a drawer
 - [x] 6.2 Popover for the Nimbus version: skipped. The badge shows only the version, so a popover would have nothing to show
-- [x] 6.3 ComboBox for the icon explorer: skipped. Search, the category list and the tag bar already cover filtering
+- [x] 6.3 ComboBox for the icon explorer: skipped. Search, the category list and the keyword list already cover filtering
 - [x] 6.4 Steps: skipped. The only step-by-step page is the static Installation page, and `Steps` is a stateful progress component
 - [x] 6.5 Use `Slider` for the icon size control in the icon explorer (`icon-display-controls.tsx`), replacing a plain range input
 - [x] 6.6 Use `ListBox` for the category list in the icon explorer (`category-rail.tsx`), replacing the React Aria `ListBox` and its custom row styles
+- [x] 6.7 Show the section tabs (`SectionTabs` in `app-nav-bar-menu.tsx`) in the drawer above the menu below `lg`, and show the menu button on every page, also on pages without a sidebar. Checked in the browser at 390px: the drawer lists the five sections with the current one marked, a section tab opens that section and closes the drawer, and the Icons page has the menu button. At 1024px and 1440px the tabs are in the top bar and there is no menu button
 
 ## 7. Finish
 

@@ -15,9 +15,9 @@ easy to forget and to leave out of date.
   A, even when B does not list A.
 - The build fails when a `related` entry is not the `id` of an existing
   document.
-- Add a "Related components" section at the end of the Overview tab. It shows
-  one illustration card for each related document, using the same card style as
-  the category overview pages.
+- Add a "Related content" carousel at the end of the page, after the content,
+  on every view. It shows one card for each related document, with its
+  illustration, title and description.
 - Add `related` to the Skeleton, SkeletonText and SkeletonCircle pages, and to
   other clear groups of components. The list of other groups is agreed with the
   maintainer before those files are edited.
@@ -42,12 +42,13 @@ behavior is described completely in `docs-related-documents`.
 - `packages/nimbus-docs-build/src/schemas/mdx-document.ts` and
   `apps/docs/src/schemas/mdx-document.ts`: new `related` field (both copies).
 - `packages/nimbus-docs-build/src/validation/validate-content.ts` and
-  `packages/nimbus-docs-build/src/builders/manifest-builder.ts`: validation and
-  two-way resolution.
+  `builders/build.ts`: validation. `generators/resolve-related.ts`, called from
+  `generators/routes.ts`: two-way resolution.
 - `apps/docs/src/contexts/manifest-context.tsx`: the route manifest type gets a
   `related` list of ids.
-- `apps/docs/src/components/document-renderer/`: new "Related components"
-  section; the card is shared with `category-overview`.
+- `apps/docs/src/components/document-renderer/`: new `RelatedDocuments`
+  carousel (`components/related-documents/`), built on the docs app `Carousel`
+  (`apps/docs/src/components/carousel/`).
 - MDX files of the chosen component groups.
 - `docs/file-type-guidelines/documentation.md`,
   `.claude/skills/writing-developer-documentation/SKILL.md`,

@@ -15,11 +15,13 @@ Findings from the running docs app and the code (Button page, 1440px wide):
   `base-tags/code.tsx` passes it, so it currently has no effect.
 - `toc.tsx` already marks the active heading with a colored rail segment. It lists
   `h1` to `h3` entries all the time.
-- `component-illustration.tsx` exports `hasIllustration(name)` and
-  `ComponentIllustration`. SVGs are generated into `src/data/illustrations`.
+- `illustration/illustration.tsx` exports `hasIllustration(name)` and
+  `Illustration`. SVGs are generated into `src/data/illustrations`.
 - The front matter schema exists twice, in `packages/nimbus-docs-build` and in
   `apps/docs`. Only `figmaLink` exists today.
 - 21 pages use the `wide` or `no-sidebar` layout. All other pages use `app-frame`.
+  (Later, the category overview pages moved to `app-frame`. Today only the
+  start page uses `wide` and only Icons uses `no-sidebar`.)
 - 117 MDX files have a body "Resources" section. Many also hold React Aria and
   ARIA pattern links, which have no front matter field.
 
@@ -51,10 +53,11 @@ keep their current heading. The lifecycle badge moves into it, so the separate
 badge row in `document-renderer.tsx` is removed.
 
 Layout: a two-column grid (text, illustration) from the `md` breakpoint up. The
-illustration column is about 200px wide and uses `ComponentIllustration`,
-chosen when `hasIllustration(name)` is true. Below `md`, the illustration is not
-rendered. The `name` is the component name that the illustration loader uses
-today in `document-card.tsx`; implementation reuses that lookup.
+illustration column is 200px wide and uses `Illustration`, chosen when
+`hasIllustration(name)` is true. Below `md`, the illustration is not rendered.
+The `name` is the first entry of the page's `illustrations` list in the route
+manifest, the same list the overview cards use. So a page with an
+`illustration` front matter field (for example Design Tokens) also gets one.
 
 Alternative considered: show the illustration above the title on narrow screens.
 Rejected: it pushes the title down and the illustration is decoration.
@@ -78,17 +81,24 @@ The `storybookLink` is `https://nimbus-storybook.vercel.app/?path=/story/<id>`.
 in lower case with every run of other characters replaced by one `-`
 (`components-buttons-button`). A real browser check showed that this component
 id opens the component page in the published Storybook. The script checks each
-id against the published `index.json`. Components without a stories file (Code,
-Flex, Heading, Image, Kbd, List, Table, Text) get no `storybookLink`.
+id against the published `index.json`. Pattern pages use
+`?path=/docs/<id>--docs`, the docs page of the same stories, which also opens in
+the published Storybook. Components without a stories file (Code, Flex,
+Heading, Image, Kbd, List, Table, Text) get no `storybookLink`.
+
+The Figma, Storybook and GitHub links are front matter only: the body
+"Resources" sections no longer repeat them. A link that was only in a section
+moved to the front matter first.
 
 Alternative considered: compute both links in the build and add no fields.
 Rejected by the maintainer: explicit fields can be overridden per page.
 
 ### 3. Underline tabs: restyle, do not rebuild
 
-`view-tabs.tsx` keeps its scroll and URL logic. Only the container changes: no
-border radius, no full-width border, a thin bottom rule, left-aligned tabs sized
-to their label. The active indicator reuses `useSlidingIndicator` if the
+`view-tabs.tsx` keeps its URL logic. The container changes: no border radius,
+no full-width border, a thin bottom rule, left-aligned tabs sized to their
+label. The bar stays sticky at the top of the scroll area. The hide-on-scroll
+behavior and its fade were removed in a later revision. The active indicator reuses `useSlidingIndicator` if the
 Nimbus `Tabs` or `TabNav` already uses it; otherwise a CSS underline per tab is
 used. The indicator transition is disabled under `prefers-reduced-motion`.
 
@@ -143,8 +153,9 @@ is added for the list change.
 - [`storybookLink` path format is wrong for some components] → Task 1.2 finds
   the format from real stories, and a script checks that each generated URL
   matches a story id before the files are written.
-- [Open change `use-nimbus-components-in-docs-app` edits nearby docs app files] →
-  Keep commits separate and rebase before merging.
+- [Change `use-nimbus-components-in-docs-app` edits nearby docs app files] →
+  Both changes are implemented on the same branch, so they are tested
+  together.
 - [Hiding the first `h2` makes the page look as if the first section has no
   title] → That is the intent: the tab already names the section. The heading
   stays for screen readers.
@@ -163,6 +174,6 @@ is added for the list change.
 `AppFrame.MainContent` is the only scroll area of the page and renders the
 aside next to the content. The aside is `position: sticky`; it scrolls on its
 own only when it is taller than the screen. The view tabs use `top: 0`, so they
-sit flush under the top bars. The related components are a `Carousel` (CSS
-scroll snap, previous and next buttons) of small cards between the header and
-the tabs.
+sit flush under the top bars. The related content is a `Carousel` (CSS scroll
+snap, previous and next buttons) of small cards at the end of the page, after
+the content, so it does not interrupt the text.

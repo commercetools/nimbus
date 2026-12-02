@@ -47,18 +47,18 @@ The route manifest SHALL contain, for each document, its own related ids and the
 - **AND** SHALL NOT contain the id of the document itself
 
 ### Requirement: Related Documents Section
-The docs app SHALL show a "Related components" section at the end of the Overview tab of a document that has related documents.
+The docs app SHALL show a "Related content" section at the end of every view of a document that has related documents and shows the page header.
 
 #### Scenario: Section with cards
-- **WHEN** the Overview tab of a document with related ids is shown
-- **THEN** the section SHALL appear after the document content
-- **AND** SHALL show one illustration card for each related document
-- **AND** each card SHALL show the title and description and link to the document
+- **WHEN** any view of a document with related ids is shown
+- **THEN** the section SHALL appear after the content of that view
+- **AND** SHALL show one card for each related document, in the order of the manifest list
+- **AND** each card SHALL show the illustration (when one exists), the title and the description, and link to the document
 
 #### Scenario: No related documents
 - **WHEN** a document has no related ids
 - **THEN** the section SHALL NOT be rendered
 
-#### Scenario: Other tabs
-- **WHEN** a tab other than Overview is shown
+#### Scenario: Page without the page header
+- **WHEN** a page uses the `wide` or `no-sidebar` layout and has only one view
 - **THEN** the section SHALL NOT be rendered

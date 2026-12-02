@@ -27,7 +27,9 @@ place were dropped (see design.md).
 - **ProgressBar**: show the semantic search model download as a progress bar
   instead of percentage text.
 - **Drawer**: show the sidebar in a drawer on narrow screens. Today the app
-  frame is a fixed three-column grid.
+  frame is a fixed three-column grid. The section tabs of the top bar
+  (`TabNav`) do not fit on narrow screens, so the drawer shows them above the
+  sidebar menu, on every page.
 - **Slider**: use it for the icon size control in the icon explorer, which is a
   plain range input today.
 - **ListBox**: use it for the category list in the icon explorer, which uses
@@ -48,9 +50,10 @@ None.
 ### Modified Capabilities
 
 - `docs-app`: the "Navigation System" requirement changes. The breadcrumb
-  scenario now requires the Nimbus `Breadcrumbs` component. The sidebar and the
-  loading states also use Nimbus components. A new requirement states that the
-  app's own UI uses Nimbus components where one matches the need.
+  scenario now requires the Nimbus `Breadcrumbs` component. New scenarios
+  describe the section tabs and the narrow-screen drawer with the section tabs
+  and the sidebar menu. A new requirement states that the app's own UI uses
+  Nimbus components where one matches the need.
 
 ## Impact
 

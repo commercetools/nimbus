@@ -9,28 +9,28 @@
 - [x] 2.1 Write failing unit tests for unknown ids, two-way links, ordering, duplicates and self-links
 - [x] 2.2 Add the unknown-id check to `validation/validate-content.ts` (severity `error`)
 - [x] 2.3 Make `builders/build.ts` throw on unknown related ids, also when `validation.strict` is off
-- [x] 2.4 Resolve the final related id list in `builders/manifest-builder.ts` and write `related: string[]` into each route entry
+- [x] 2.4 Resolve the final related id list in `generators/resolve-related.ts` (called from `generators/routes.ts`) and write `related: string[]` into each route entry
 - [x] 2.5 Add `related: string[]` to the `RouteManifest` type in `apps/docs/src/contexts/manifest-context.tsx`
 - [x] 2.6 Check that search index and sitemap builders still work with the new field
 
 ## 3. Docs app UI
 
-- [x] 3.1 Move the grid card from `category-overview.tsx` into its own file and use it in both places
-- [x] 3.2 Create the `RelatedDocuments` component: reads the active document's related ids, maps them to manifest entries, renders cards, renders nothing for an empty list
-- [x] 3.3 Render `RelatedDocuments` in `document-renderer.tsx` at the end of the Overview tab only
-- [x] 3.4 Add a unit test for `RelatedDocuments` (empty list, several ids, id missing from the manifest)
+- [x] 3.1 Move the grid card from `category-overview.tsx` into its own file (`document-card/`)
+- [x] 3.2 Create the `RelatedDocuments` component: reads the active document's related ids, maps them to manifest entries, renders compact cards in a `Carousel`, renders nothing for an empty list
+- [x] 3.3 Render `RelatedDocuments` in `document-renderer.tsx` after the page content, on every view
+- [x] 3.4 Add a unit test for `getRelatedRoutes` (empty list, several ids, id missing from the manifest, unknown document)
 
 ## 4. Skeleton pages
 
 - [x] 4.1 Add `related` to `skeleton.mdx` listing `Components-SkeletonText` and `Components-SkeletonCircle`
 - [x] 4.2 Add `related` to the SkeletonText and SkeletonCircle pages, pointing to the other two skeleton components
-- [ ] 4.3 Run the docs build and check the section in the browser with Playwright (screenshot of the Skeleton page)
+- [x] 4.3 Run the docs build and check the section in the browser with Playwright (checked with Playwright on the dev server: the Skeleton page shows the "Related content" cards for SkeletonText and SkeletonCircle; see 5.3)
 
 ## 5. Other component groups
 
 - [x] 5.1 Find other clear component groups (for example Button, IconButton, ToggleButton) and list them for maintainer approval
 - [x] 5.2 After approval, add `related` to the approved pages
-- [ ] 5.3 Check each edited page in the browser
+- [x] 5.3 Check each edited page in the browser (Playwright on the dev server: all 41 pages with related documents show the cards in the order of the route manifest, and the carousel buttons have labels)
 
 ## 6. Keep docs and tooling in sync
 
@@ -41,5 +41,5 @@
 
 ## 7. Verification
 
-- [ ] 7.1 Run `pnpm test:unit`, `pnpm lint` and `pnpm typecheck:strict`
+- [x] 7.1 Run `pnpm test:unit`, `pnpm lint` and `pnpm typecheck:strict` (CI "Build and Test" on `b0a8cbc6f`: lint, `typecheck:strict` and `pnpm test` passed)
 - [x] 7.2 Run `pnpm build:docs` and confirm a wrong id fails the build

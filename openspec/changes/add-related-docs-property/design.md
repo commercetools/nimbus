@@ -5,7 +5,8 @@ validated by a zod schema that exists twice:
 `packages/nimbus-docs-build/src/schemas/mdx-document.ts` and
 `apps/docs/src/schemas/mdx-document.ts`. The build (`builders/build.ts`) parses
 all documents, validates them with `validateContent`, then writes the route
-manifest with `buildManifest`. The docs app reads this manifest through
+manifest with `buildManifest`, which calls `generateRouteManifest`
+(`generators/routes.ts`). The docs app reads this manifest through
 `useManifest()` (`apps/docs/src/contexts/manifest-context.tsx`). Each manifest
 route entry already has `id`, `title`, `description`, `path`, `order` and
 `illustrations`. The category overview page
@@ -21,14 +22,13 @@ own check.
 **Goals:**
 
 - Authors list related documents by `id` in one place.
-- The reader sees the related documents as cards at the end of the Overview tab.
+- The reader sees the related documents as cards at the end of the page.
 - Links work in both directions without extra author work.
 - A wrong `id` stops the build.
 
 **Non-Goals:**
 
 - Automatic suggestions from tags or categories.
-- Showing the section on tabs other than Overview.
 - Changing the published `@commercetools/nimbus` package.
 
 ## Decisions
@@ -39,9 +39,10 @@ own check.
 `route` is generated from `menu` and would break on such a move.
 Alternative: link by route. Rejected because of the move problem.
 
-### 2. Resolve two-way links in the manifest builder
+### 2. Resolve two-way links in the route manifest generator
 
-`buildManifest` receives all documents. It builds, for each document, the final
+`generateRouteManifest` receives all documents and calls `resolveRelated`
+(`generators/resolve-related.ts`). It builds, for each document, the final
 list of related ids: first its own `related` list in the written order, then the
 ids of documents that list it, sorted by title. It removes duplicates and the
 document's own id. The manifest route entry gets a new field `related: string[]`
@@ -57,18 +58,21 @@ A new check in `validate-content.ts` reports unknown ids with severity `error`.
 `strict` is off. Other validation rules keep their current behavior.
 The thrown message names the file and the unknown id.
 
-### 4. Reuse the overview card
+### 4. Compact cards in a carousel
 
-The grid card inside `category-overview.tsx` moves to its own file, so both the
-category page and the new section use it. The new section component
-`RelatedDocuments` reads `related` from the active document's manifest entry and
-renders nothing when the list is empty.
+The grid card inside `category-overview.tsx` moved to its own file
+(`components/document-card/`). The section component `RelatedDocuments` does
+not use it: it renders a compact card (illustration, one-line title, up to two
+lines of description) for each entry inside a `Carousel` labeled "Related
+content". It reads `related` from the active document's manifest entry
+(`getRelatedRoutes`) and renders nothing when the list is empty.
 
-### 5. Placement: end of the Overview tab
+### 5. Placement: end of the page, on every view
 
-`document-renderer.tsx` renders `RelatedDocuments` after the Overview content
-only. It is not part of the MDX files, so authors cannot forget it and the
-position is the same on every page.
+`document-renderer.tsx` renders `RelatedDocuments` after the content of the
+active view, on every view, for pages that show the page header (`app-frame`
+layout, or several views). It is not part of the MDX files, so authors cannot
+forget it and the position is the same on every page.
 
 ## Risks / Trade-offs
 

@@ -18,10 +18,17 @@ The system SHALL provide comprehensive navigation structure.
 - **AND** SHALL keep showing the previous trail while the next route loads
 - **AND** SHALL provide a "Copy link" button that is visible on hover and on keyboard focus
 
+#### Scenario: Section tabs
+- **WHEN** the viewport is at least as wide as the `lg` breakpoint (1024px)
+- **THEN** SHALL show one Nimbus `TabNav` tab for each top-level section in the top bar
+- **AND** SHALL mark the tab of the section that contains the current page as current
+- **AND** the sidebar SHALL show only the pages of that section
+
 #### Scenario: Narrow screens
 - **WHEN** the viewport is narrower than the `lg` breakpoint (1024px)
-- **THEN** SHALL hide the sidebar and the table of contents
-- **AND** SHALL show a menu button that opens the sidebar menu in a Nimbus `Drawer`
+- **THEN** SHALL hide the sidebar, the table of contents and the section tabs of the top bar
+- **AND** SHALL show a menu button that opens a Nimbus `Drawer` on every page, also on pages without a sidebar
+- **AND** the drawer SHALL show the section tabs, wrapped onto more lines when needed, above the sidebar menu of the current section
 - **AND** SHALL close the drawer when the route changes
 
 #### Scenario: Table of contents

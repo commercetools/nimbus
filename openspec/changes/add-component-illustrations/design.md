@@ -11,7 +11,7 @@ removes `style`. See proposal.md for motivation.
 
 **Goals:**
 
-- One look for all 106 illustrations, enforced by code, not by review alone.
+- One look for all illustrations, enforced by code, not by review alone.
 - Colors and dark mode come from Nimbus tokens, with no per-file color code.
 - New components cannot ship without an illustration.
 
@@ -51,12 +51,23 @@ Ids are rewritten with a `useId()` prefix so the same picture can appear twice.
 SVG look like one surface.
 
 **The route manifest lists illustration names per document**
-(`illustrations: string[]`), resolved at build time: a document's own file
-first, otherwise the first two illustrations of the documents below it in the
-menu (a category page), otherwise none. The card component only renders the
-list: one name is a square, several overlap as a small fan. Alternatives: pick
-one hero component per category (misrepresents the category) or draw one
-illustration per category (more art to keep in sync).
+(`illustrations: string[]`), resolved at build time: the names in the
+`illustration` front matter field first, otherwise the source next to the main
+doc page, otherwise up to four illustrations of the documents below it in the
+menu (a category page, `MAX_COLLAGE` in `resolve-illustrations.ts`), otherwise
+none. The card component only renders the list. At rest it shows the first
+illustration. While the card is hovered or focused, up to `illustrationCount`
+(default 2) illustrations spread out as a small tilted row
+(`IllustrationCollage`). Alternatives: pick one hero component per category
+(misrepresents the category) or draw one illustration per category (more art to
+keep in sync).
+
+**Docs pages that are not a component or pattern** (for example Design Tokens)
+get their sources in `packages/nimbus/src/docs/illustrations/`. They have no
+folder to match, so a page names its illustration in the `illustration` front
+matter field. The docs build fails for a name that has no source. Names must be
+unique across all sources (components, patterns and docs pages), because a name
+is the only key.
 
 ### Metaphors for abstract components
 

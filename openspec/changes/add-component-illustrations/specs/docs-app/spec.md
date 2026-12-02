@@ -20,8 +20,15 @@ Category overview cards SHALL show the component's illustration when one exists.
 #### Scenario: Category card
 
 - **WHEN** a document has no illustration of its own but documents below it in the menu do
-- **THEN** its card SHALL show the illustrations of up to two of them as a small group
+- **THEN** its card SHALL show the first of their illustrations at rest
+- **AND** SHALL show up to `illustrationCount` of them (default 2) as a small row while the card is hovered or focused
 - **AND** they SHALL be ordered by menu order, then by title
+
+#### Scenario: Docs page illustration
+
+- **WHEN** a document sets the `illustration` front matter field to one name or a list of names
+- **THEN** its card SHALL show those illustrations, the first one at rest
+- **AND** the docs build SHALL fail when a name has no illustration source
 
 #### Scenario: No illustration
 
@@ -32,3 +39,17 @@ Category overview cards SHALL show the component's illustration when one exists.
 
 - **WHEN** the same illustration appears twice on one page
 - **THEN** each copy SHALL render correctly, with unique internal ids
+
+### Requirement: Search Result Illustrations
+
+Each search result SHALL show the illustration of its page when one exists.
+
+#### Scenario: Result with an illustration
+
+- **WHEN** the search shows a result for a page that has an illustration
+- **THEN** the result SHALL start with a square tile that shows the first illustration of the page, the same one its overview card shows
+
+#### Scenario: Result without an illustration
+
+- **WHEN** the search shows a result for a page without an illustration
+- **THEN** the tile SHALL show the icon of the result instead
