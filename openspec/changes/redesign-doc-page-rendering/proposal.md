@@ -4,7 +4,7 @@ The docs pages work, but they look flat and repeat themselves. Looking at the
 Button page in the running docs app:
 
 - The header is a title, one line of text and grey tag chips. The component
-  illustration is not used there, although all 90 components have one.
+  illustration is not used there, although every component has one.
 - The first heading under the tab bar repeats the tab name ("Overview" under the
   "Overview" tab, "Getting started" under "Implementation").
 - Heading sizes and spacing are close to body text, so sections do not stand
@@ -22,17 +22,18 @@ Button page in the running docs app:
 - **Resource links.** Add two optional front matter fields, `storybookLink` and
   `githubLink`, next to the existing `figmaLink`. The header shows a link button
   for each field that is set. Fill in both fields for all component pages. The
-  body "Resources" sections stay as they are.
+  body "Resources" sections no longer repeat the Figma, Storybook and GitHub
+  links. Other links (React Aria, WAI-ARIA, MDN, related pages) stay there.
 - **View tabs.** Replace the full-width rounded pill with left-aligned underline
   tabs in a larger font. Each tab is as wide as its label. The bar is sticky
-  flush under the top bars and keeps its hide-on-scroll-down behavior.
+  flush under the top bars. It no longer hides when the reader scrolls down.
 - **Duplicate heading.** The first `h2` of a view, when its text equals the
   active tab label, is hidden visually but stays in the page for screen readers.
   The table of contents drops that entry and lists its sub-headings at the top
   level.
-- **Related components.** The related components show as a carousel of small
-  cards between the header and the view tabs, on every view, so a reader sees
-  similar components before starting with this one. The carousel is a docs app
+- **Related content.** The related documents (change
+  `add-related-docs-property`) show as a carousel of small cards at the end of
+  the page, after the content, on every view. The carousel is a docs app
   component.
 - **One scroll area.** The content and the table of contents scroll together in
   one scroll area. The table of contents is sticky instead of a scroll area of
@@ -49,16 +50,16 @@ Button page in the running docs app:
   and the docs page structure.
 
 Not changed: the left navigation, the top bar, the `wide` and `no-sidebar`
-layouts (21 pages), the props table, the token demos, and the published
-`@commercetools/nimbus` package.
+layouts (the start page and Icons), the props table, the token demos, and the
+published `@commercetools/nimbus` package.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `docs-page-presentation`: How a documentation page is laid out in the docs
-  app: header, related components, view tabs, duplicate heading handling, scroll
-  area, content width, type hierarchy and table of contents.
+  app: header, related content carousel, view tabs, duplicate heading handling,
+  scroll area, content width, type hierarchy and table of contents.
 - `docs-resource-links`: The `figmaLink`, `storybookLink` and `githubLink` front
   matter fields, their validation, and how the header shows them.
 
@@ -72,7 +73,7 @@ layouts (21 pages), the props table, the token demos, and the published
 - `apps/docs/src/components/app-frame/` and `layouts/app-layout.tsx`: one scroll
   area with a sticky table of contents.
 - `apps/docs/src/components/carousel/` and `related-documents/`: the carousel of
-  related components.
+  related content.
 - `apps/docs/src/components/document-renderer/components/base-tags/` (`h2`,
   `h3`, `h4`, paragraph): type hierarchy.
 - `apps/docs/src/components/navigation/toc/toc.tsx` and `hooks/useToc`: shorter
@@ -82,8 +83,8 @@ layouts (21 pages), the props table, the token demos, and the published
 - About 90 component MDX files: `storybookLink` and `githubLink`.
 - `docs/file-type-guidelines/documentation.md`, the `writing-*-documentation`
   skills and `.claude/commands/mdx-from-wireframe.md`: front matter reference.
-- Overlaps in time with the open change `use-nimbus-components-in-docs-app`,
-  which edits other files in `apps/docs/src` (`app-frame.tsx`, `app-layout.tsx`
-  and others). Rebase before merging, and do not mix the two in one commit.
+- The change `use-nimbus-components-in-docs-app` edits nearby files in
+  `apps/docs/src` (`app-frame.tsx`, `app-layout.tsx` and others). Both changes
+  are implemented on the same branch.
 - No change to the published `@commercetools/nimbus` package API, so no
   changeset is expected.

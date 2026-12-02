@@ -5,6 +5,8 @@
 - [x] 1.3 Write a unit test that both schema copies accept valid URLs, reject invalid values, and default to unset
 - [x] 1.4 Write a script that derives `githubLink` and `storybookLink` for each component MDX file, checks that every URL matches a real folder or story id, and writes the fields into the front matter
 - [x] 1.5 Run the script, review the diff, and run the docs build
+- [x] 1.6 Remove the Figma, Storybook and GitHub links from the body "Resources" sections, after moving links that were only there into the front matter
+- [x] 1.7 Add `githubLink` and `storybookLink` to `meter.mdx` (Meter came from `main` after the script ran)
 
 ## 2. Page header
 
@@ -29,7 +31,9 @@
 - [x] 4.2 Move the aside into the scroll area and make it sticky
 - [x] 4.3 Set the view tabs to `top: 0` and `size="lg"`
 - [x] 4.4 Limit paragraphs and lists to `80ch` and remove the column cap
-- [x] 4.5 Add the `Carousel` and show the related components under the header
+- [x] 4.5 Add the `Carousel` and show the related content under the header
+- [x] 4.6 Remove the hide-on-scroll behavior and the fade of the view tabs; the bar stays sticky
+- [x] 4.7 Move the related content carousel to the end of the page, after the content
 
 ## 5. Type hierarchy and table of contents
 

@@ -6,8 +6,8 @@ layout. The header SHALL contain the page title, the lifecycle badge (when the
 page has a `lifecycleState`), the description, and the resource links. The
 header SHALL NOT show tags.
 
-#### Scenario: Component page with an illustration
-- **WHEN** a component page is shown and an illustration exists for the component
+#### Scenario: Page with an illustration
+- **WHEN** a page is shown and its route has an illustration (its own source or the first name of its `illustration` front matter field)
 - **THEN** the header SHALL show the illustration on the right of the title and description
 - **AND** the illustration SHALL be hidden from assistive technology
 
@@ -41,10 +41,9 @@ more than one view. Each tab SHALL be as wide as its label.
 - **AND** the indicator SHALL move to a newly selected tab
 - **AND** the indicator SHALL NOT animate when the user prefers reduced motion
 
-#### Scenario: Sticky behavior is kept
+#### Scenario: Sticky tab bar
 - **WHEN** the reader scrolls down the page
-- **THEN** the tab bar SHALL hide as it does today
-- **AND** SHALL show again when the reader scrolls up
+- **THEN** the tab bar SHALL stay visible at the top of the scroll area
 
 #### Scenario: URL state is kept
 - **WHEN** a tab is selected
@@ -70,14 +69,9 @@ for assistive technology and keep its anchor.
 - **AND** SHALL list its `h3` children at the top level
 - **AND** SHALL move deeper entries below it up by one level
 
-### Requirement: Related components carousel
-The docs app SHALL show the related components of a page as a carousel between
-the header and the view tabs, on every view.
-
-#### Scenario: Position
-- **WHEN** a page has related components
-- **THEN** the carousel SHALL appear below the header and above the view tabs
-- **AND** SHALL NOT appear when the page has none
+### Requirement: Related content carousel
+The docs app SHALL show the related documents of a page in a carousel of small
+cards. Where the carousel appears is specified in `docs-related-documents`.
 
 #### Scenario: Scrolling
 - **WHEN** the cards are wider than the page

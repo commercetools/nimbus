@@ -21,6 +21,16 @@ Every folder under `packages/nimbus/src/components` and `packages/nimbus/src/pat
 - **WHEN** an illustration file exists in a folder without a main doc page
 - **THEN** the unit test SHALL fail
 
+#### Scenario: Docs page illustrations
+
+- **WHEN** a docs page that is not a component or pattern needs an illustration
+- **THEN** its source SHALL be in `packages/nimbus/src/docs/illustrations/`
+
+#### Scenario: Unique names
+
+- **WHEN** two illustration sources (component, pattern or docs page) have the same name
+- **THEN** discovering the sources SHALL fail and name the duplicate
+
 ### Requirement: Visual Language
 
 All illustrations SHALL use a 96×96 canvas, a 4-unit grid, centered content with an 8-unit margin, and Nimbus radius tokens divided by 4.
