@@ -7,16 +7,7 @@ import { AppNavBarBrand } from "./components/app-nav-bar-brand.tsx";
 import { AppNavBarMenuWithSuspense } from "./components/app-nav-bar-menu.tsx";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 
-type AppNavBarProps = {
-  /**
-   * Show the button that opens the sidebar menu in a drawer. It appears below
-   * the `lg` breakpoint, where the sidebar is hidden. Pass `false` for pages
-   * that have no sidebar.
-   */
-  showMobileNav?: boolean;
-};
-
-export const AppNavBar = ({ showMobileNav = false }: AppNavBarProps) => {
+export const AppNavBar = () => {
   return (
     <Flex
       id="app-nav-bar"
@@ -31,7 +22,7 @@ export const AppNavBar = ({ showMobileNav = false }: AppNavBarProps) => {
     >
       {/* Left: Sidebar menu button + Logo + Search + Main Menu */}
       <Stack direction="row" gap="400" alignItems="center" flexShrink="0">
-        {showMobileNav && <MobileNav />}
+        <MobileNav />
         <AppNavBarBrand />
         <Suspense fallback={<Box>Loading search...</Box>}>
           <AppNavBarSearch />

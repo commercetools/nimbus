@@ -50,13 +50,12 @@ export function useMainViewport(): RefObject<HTMLElement | null> {
   return ctx.mainViewportRef;
 }
 
+/**
+ * The scroll area of the sidebar. Outside `ScrollContainerProvider`, for
+ * example in the menu of the narrow-screen drawer, there is no sidebar whose
+ * scroll position needs to be kept, so it returns an empty ref.
+ */
 export function useSidebarViewport(): RefObject<HTMLElement | null> {
   const ctx = useContext(ScrollContainerContext);
-  if (!ctx) {
-    console.warn(
-      "useSidebarViewport called outside ScrollContainerProvider — returning fallback ref"
-    );
-    return fallbackRef;
-  }
-  return ctx.sidebarViewportRef;
+  return ctx?.sidebarViewportRef ?? fallbackRef;
 }
