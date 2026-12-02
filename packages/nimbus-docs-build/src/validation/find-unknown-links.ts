@@ -2,8 +2,8 @@
  * Internal links in the documentation text.
  *
  * Authors link to other pages with Markdown links such as
- * `[Colors](/foundations/design-tokens/colors)`. The build does not check the text of
- * these links, so a renamed or removed page leaves links that lead nowhere.
+ * `[Colors](/home/design-tokens/colors)`. A renamed or removed page leaves
+ * links that lead nowhere, so the build reports each of them as a warning.
  */
 
 type LinkSource = {
@@ -17,7 +17,7 @@ type LinkSource = {
   mdx: string;
 };
 
-/** A Markdown link to a path on the docs site, such as `](/learn/rules)`. */
+/** A Markdown link to a path on the docs site, such as `](/home/design-tokens/colors)`. */
 const INTERNAL_LINK = /\]\((\/[^)\s#?]*)[^)]*\)/g;
 
 /** Paths of static files, which are not pages. */

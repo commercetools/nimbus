@@ -11,11 +11,11 @@ const doc = (route: string, mdx = "", viewKeys: string[] = []) => ({
 describe("findUnknownInternalLinks", () => {
   it("accepts links to the route of a document and of its tabs", () => {
     const docs = [
-      doc("learn/rules"),
+      doc("home/design-tokens/colors"),
       doc("components/button", "", ["dev"]),
       doc(
-        "learn",
-        "See [rules](/learn/rules), [Button](/components/button) and [dev](/components/button/dev/)."
+        "home",
+        "See [colors](/home/design-tokens/colors), [Button](/components/button) and [dev](/components/button/dev/)."
       ),
     ];
 
@@ -24,10 +24,10 @@ describe("findUnknownInternalLinks", () => {
 
   it("ignores anchors, queries, static files and external links", () => {
     const docs = [
-      doc("learn/rules"),
+      doc("home/design-tokens/colors"),
       doc(
-        "learn",
-        "[a](/learn/rules#8-mark-every-one-off) [b](/learn/rules?x=1) [c](/images/a.png) [d](https://example.com/x)"
+        "home",
+        "[a](/home/design-tokens/colors#how-colors-work) [b](/home/design-tokens/colors?x=1) [c](/images/a.png) [d](https://example.com/x)"
       ),
     ];
 
@@ -37,7 +37,7 @@ describe("findUnknownInternalLinks", () => {
   it("accepts a path that differs only by dashes, which the docs app redirects", () => {
     const docs = [
       doc("components/utilities/nimbus-provider"),
-      doc("learn", "[provider](/components/utilities/nimbusprovider)"),
+      doc("home", "[provider](/components/utilities/nimbusprovider)"),
     ];
 
     expect(findUnknownInternalLinks(docs)).toEqual([]);
@@ -45,14 +45,11 @@ describe("findUnknownInternalLinks", () => {
 
   it("reports a link to a path that is no page", () => {
     const docs = [
-      doc(
-        "learn",
-        "Read [Core Concepts](/home/getting-started/core-concepts)."
-      ),
+      doc("home", "Read [the guide](/home/getting-started/no-such-page)."),
     ];
 
     expect(findUnknownInternalLinks(docs)).toEqual([
-      { file: "learn.mdx", path: "/home/getting-started/core-concepts" },
+      { file: "home.mdx", path: "/home/getting-started/no-such-page" },
     ]);
   });
 });

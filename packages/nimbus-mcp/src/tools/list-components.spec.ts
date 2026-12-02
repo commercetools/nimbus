@@ -138,7 +138,7 @@ describe("list_components — query search", () => {
     expect(components.length).toBeGreaterThan(0);
   });
 
-  it("includes Combo box for 'dropdown' (its description contains the word)", async () => {
+  it("includes ComboBox for 'dropdown' (its description contains the word)", async () => {
     const components = await callListComponents(client, { query: "dropdown" });
     const titles = components.map((c) => c.title);
     expect(titles).toContain("ComboBox");
@@ -172,8 +172,8 @@ describe("list_components — relevance ordering", () => {
   afterAll(() => close());
 
   it("ranks the title-match component above partial matches", async () => {
-    // "Text input" has both tokens in title — should rank above components
-    // that only match one token (e.g. "Text area" matches "text" but not "input")
+    // "TextInput" has both tokens in its title — should rank above components
+    // that only match one token (e.g. "Text" matches "text" but not "input")
     const results = await callListComponents(client, { query: "text input" });
     expect(results.length).toBeGreaterThan(0);
     expect(
@@ -182,7 +182,7 @@ describe("list_components — relevance ordering", () => {
   });
 
   it("ranks the exact title match first for a single-word query", async () => {
-    // "Button" is the exact title — should outrank "Icon Button", "Toggle Button", etc.
+    // "Select" is the exact title — should outrank titles that only contain the word
     const results = await callListComponents(client, { query: "select" });
     expect(results.length).toBeGreaterThan(0);
     expect(results[0].title.toLowerCase()).toBe("select");

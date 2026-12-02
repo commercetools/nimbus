@@ -47,7 +47,7 @@ function AppFrameBodyInner() {
   // the column; only their prose is limited to a reading measure.
   const isHome = baseRoute === "" || baseRoute === "home";
 
-  // `layout: wide` pages (overviews with a card grid) have no use for a table
+  // `layout: wide` pages (such as the start page) have no use for a table
   // of contents, so they drop the aside and widen the column. `activeDoc` is
   // undefined while the next route loads; keep the last value so the column
   // does not jump between widths on every navigation.

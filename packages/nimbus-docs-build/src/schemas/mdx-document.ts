@@ -75,8 +75,8 @@ export const mdxDocumentSchema = z.object({
      * Name of the illustration for this page, for pages that are not a
      * component or pattern (for example `design-tokens`). The name is the file
      * name of any `<name>.illustration.ts` source in `packages/nimbus/src`.
-     * A list of names shows a carousel in the page header; the first name is
-     * the one on overview cards.
+     * With a list of names, the first name is the one in the page header and
+     * on overview cards.
      * Without it, a main doc page uses the source next to its `.mdx` file.
      */
     illustration: z
@@ -84,14 +84,14 @@ export const mdxDocumentSchema = z.object({
       .optional(),
     /**
      * `id`s of documents related to this one. The docs app shows them as cards
-     * at the end of the Overview tab. Links are two-way: a document that is
-     * listed here also shows this one.
+     * at the end of the page, on every tab. Links are two-way: a document that
+     * is listed here also shows this one.
      */
     related: z.array(z.string()).optional().default([]),
     /**
      * layout type - defaults to 'app-frame' if not specified. `wide` keeps the
      * left navigation but drops the table of contents and widens the content
-     * column (overview pages with a card grid). `no-sidebar` leaves the whole
+     * column (the start page). `no-sidebar` leaves the whole
      * body below the top bar to the page, which draws its own frame (the Icons
      * page).
      */
