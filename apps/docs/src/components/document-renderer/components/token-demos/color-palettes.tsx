@@ -21,22 +21,6 @@ import { ColorScale } from "./color-scale.tsx";
  */
 const GROUPS = [
   {
-    id: "semantic",
-    label: "Semantic colors",
-    item: "Semantic color",
-    description: "Colors with a meaning, such as a status or a state.",
-    labels: true,
-    palettes: ["primary", "neutral", "info", "positive", "warning", "critical"],
-  },
-  {
-    id: "brand",
-    label: "Brand colors",
-    item: "Brand color",
-    description: "The commercetools brand colors.",
-    labels: true,
-    palettes: ["ctviolet", "ctteal", "ctyellow"],
-  },
-  {
     id: "system",
     label: "System colors",
     item: "System color",
@@ -70,6 +54,23 @@ const GROUPS = [
       "mint",
       "sky",
     ],
+  },
+  {
+    id: "brand",
+    label: "Brand colors",
+    item: "Brand color",
+    description:
+      "The commercetools brand colors, in addition to the system colors.",
+    labels: true,
+    palettes: ["ctviolet", "ctteal", "ctyellow"],
+  },
+  {
+    id: "semantic",
+    label: "Semantic colors",
+    item: "Semantic color",
+    description: "Colors with a meaning, such as a status or a state.",
+    labels: true,
+    palettes: ["primary", "neutral", "info", "positive", "warning", "critical"],
   },
   {
     id: "black-and-white",
@@ -269,7 +270,9 @@ export const ColorPalettes = () => {
   const selectedGroup =
     GROUPS.find((group) =>
       (group.palettes as readonly string[]).includes(palette)
-    ) ?? GROUPS[0];
+    ) ??
+    GROUPS.find((group) => group.id === "semantic") ??
+    GROUPS[0];
 
   return (
     <Stack gap="600" my="600">
