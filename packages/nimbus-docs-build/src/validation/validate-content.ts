@@ -8,6 +8,7 @@ import type { ValidationError } from "../types/config.js";
 import { flog } from "../utils/logger.js";
 import { findUnknownRelatedIds } from "../generators/resolve-related.js";
 import { findUnknownInternalLinks } from "./find-unknown-links.js";
+import { findResourcesSections } from "./find-resources-sections.js";
 
 /**
  * Validate all documentation content
@@ -88,6 +89,27 @@ export function validateContent(
     errors.push({
       file,
       message: `Link to an unknown page: "${path}" is not the route of any document`,
+      severity: "warning",
+    });
+  }
+
+  // External links belong in the `resources` front matter, not in a section
+  const resourcesSections = findResourcesSections(
+    [...docs].map(([file, doc]) => ({
+      file,
+      texts: [
+        { view: undefined, mdx: doc.mdx ?? "" },
+        ...Object.entries(doc.views ?? {}).map(([view, v]) => ({
+          view,
+          mdx: v.mdx ?? "",
+        })),
+      ],
+    }))
+  );
+  for (const { file, view } of resourcesSections) {
+    errors.push({
+      file,
+      message: `Resources section${view ? ` in the "${view}" tab` : ""}: put external links in the \`resources\` front matter list`,
       severity: "warning",
     });
   }
