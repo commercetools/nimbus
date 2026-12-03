@@ -185,3 +185,35 @@ describe("get_docs_page — styleProps hint on component pages", () => {
     expect(result!.styleProps).toBeUndefined();
   });
 });
+
+describe("get_docs_page — resources", () => {
+  it("returns the external links of a page as label and link", async () => {
+    const { result } = await callGetDocsPage({
+      path: "components/inputs/select-input",
+    });
+    expect(result).toBeDefined();
+    expect(result!.resources).toEqual(
+      expect.arrayContaining([
+        {
+          label: "React ARIA: Select",
+          link: "https://react-spectrum.adobe.com/react-aria/Select.html",
+        },
+      ])
+    );
+  });
+
+  it("returns the links with a section request too", async () => {
+    const { result } = await callGetDocsPage({
+      path: "components/inputs/select-input",
+      section: "dev",
+    });
+    expect(result!.resources?.length).toBeGreaterThan(0);
+  });
+
+  it("omits resources for a page without external links", async () => {
+    const { result } = await callGetDocsPage({
+      path: "home/getting-started/installation",
+    });
+    expect(result!.resources).toBeUndefined();
+  });
+});
