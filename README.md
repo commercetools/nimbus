@@ -347,8 +347,9 @@ formats:
 ### Testing Local Nimbus Changes in Other Repositories
 
 Want to test your local Nimbus code changes in another repo (like Merchant
-Center) _before_ publishing? `pnpm link --global` lets you do this by creating a
-direct connection (a symlink) between your local Nimbus and the other repo.
+Center) _before_ publishing? Use `pnpm link` with a path to your local
+`@commercetools/nimbus` package. From pnpm 11 onward, `pnpm link` accepts only a
+relative or absolute directory path—not a global registration step.
 
 Follow these steps:
 
@@ -356,71 +357,53 @@ Follow these steps:
     recently with your latest changes. (Via `pnpm build` command in the Nimbus
     repo).
 
-2.  **Register Nimbus Locally:** In your Nimbus design system repository (at the
-    root folder), run:
-
-    ```bash
-    pnpm link --global
-    ```
-
-    - **What this does:** This tells your computer where your local Nimbus code
-      lives and registers it globally under its package name (`nimbus`). Think
-      of it like a temporary, local "publishing" step just for your machine.
-
-3.  **Connect Your Project to Local Nimbus:** In the target repository where you
+2.  **Connect Your Project to Local Nimbus:** In the target repository where you
     want to _use_ your local Nimbus (such as Merchant Center), run:
 
     ```bash
-    pnpm link --global nimbus
+    pnpm link /path/to/nimbus/packages/nimbus
     ```
 
-    - **Important:** You'll need to run this command within the application you
-      want to use it in rather than at the root level - for example, in the
-      `application-project-settings` directory in the Merchant Center repo.
-    - **What this does:** This connects _this specific project_ to the local
-      Nimbus you just registered. It creates a special link (symlink) inside
-      this project's `node_modules` folder that points directly to your local
-      Nimbus code.
-    - _Verification:_ You can peek inside the target repo's `node_modules`
-      folder; you should see `nimbus` listed (often visually indicated as a
-      link).
+    Use the real path to the `packages/nimbus` directory in your Nimbus clone
+    (the package that publishes as `@commercetools/nimbus`).
 
-4.  **Import and Use:** Now, in your target repo's code, you can import and use
-    Nimbus components.
+    - **Important:** Run this from the package that depends on
+      `@commercetools/nimbus` (not always the monorepo root). For example, in
+      the Merchant Center repo, link from the application package that imports
+      Nimbus.
+    - **What this does:** Adds a `link:` dependency (and, in a pnpm workspace,
+      an `overrides` entry) so this project resolves `@commercetools/nimbus` to
+      your local build instead of the registry.
+    - _Verification:_ In `node_modules/@commercetools/nimbus`, the package
+      should point at your local `packages/nimbus` directory.
 
-````typescript
-    // Correct way to import after linking:
+3.  **Import and Use:** Import Nimbus like any other dependency:
+
+    ```typescript
     import {
       Box,
       Avatar,
       NimbusProvider,
       Button,
       LoadingSpinner,
-    } from '../../../node_modules/nimbus/packages/nimbus'; // <-- This is a relative path to the symlink - you'll have to adjust the depth as needed.
-    // Use the components...
-    function MyComponent() {
-      return (
-        <NimbusProvider>
-          <Box>
-            <Button>Hello Nimbus!</Button>
-          </Box>
-        </NimbusProvider>
-      );
-    }
+    } from "@commercetools/nimbus";
     ```
-5.  **Testing changes**: Make changes to your local Nimbus code, then run
+
+4.  **Testing changes**: Make changes to your local Nimbus code, then run
     `pnpm build` in Nimbus to rebuild. You should now see changes reflected in
     the target repo.
 
-6. **Unlink when finished**:
+5.  **Unlink when finished**:
 
-   ```bash
-   # In the target project:
-   pnpm unlink -g nimbus
+    ```bash
+    # In the target project (same directory where you ran pnpm link):
+    pnpm unlink @commercetools/nimbus
+    ```
 
-   # In the Nimbus repository:
-   pnpm unlink --global
-````
+    Your imports stay `from "@commercetools/nimbus"`; only dependency resolution
+    changes. `pnpm unlink` should restore the registry/catalog version. If the
+    workspace still pins your local clone, delete the `overrides` entry for
+    `@commercetools/nimbus` in `pnpm-workspace.yaml` and run `pnpm install`.
 
 ## 👥 Contributing
 
