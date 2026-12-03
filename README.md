@@ -353,9 +353,16 @@ relative or absolute directory path—not a global registration step.
 
 Follow these steps:
 
-1.  **Build Nimbus:** Make sure Nimbus and its internal packages have been built
-    recently with your latest changes. (Via `pnpm build` command in the Nimbus
-    repo).
+1.  **Build Nimbus:** Rebuild `@commercetools/nimbus` so `packages/nimbus/dist`
+    matches your changes. From the Nimbus repo root:
+
+    ```bash
+    pnpm --filter @commercetools/nimbus build
+    ```
+
+    Run `pnpm build:tokens` first if you changed design tokens. Use `pnpm build`
+    when you also need other workspace packages rebuilt (icons, i18n, and so
+    on).
 
 2.  **Connect Your Project to Local Nimbus:** In the target repository where you
     want to _use_ your local Nimbus (such as Merchant Center), run:
@@ -389,9 +396,11 @@ Follow these steps:
     } from "@commercetools/nimbus";
     ```
 
-4.  **Testing changes**: Make changes to your local Nimbus code, then run
-    `pnpm build` in Nimbus to rebuild. You should now see changes reflected in
-    the target repo.
+4.  **Testing changes**: Make changes to your local Nimbus code, then rerun
+    `pnpm --filter @commercetools/nimbus build` (or `pnpm build` if you touched
+    tokens or other packages). Restart the consumer dev server; clear its
+    bundler cache if exports look stale (for example remove `node_modules/.vite`
+    for Vite).
 
 5.  **Unlink when finished**:
 
