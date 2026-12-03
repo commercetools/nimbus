@@ -24,6 +24,13 @@ tags:
   - conversation
 githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/chat-message-list
 storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-chat-chatmessagelist
+resources:
+  - label: "WAI-ARIA: `log` role"
+    link: https://www.w3.org/TR/wai-aria-1.2/#log
+  - label: "ARIA APG: Feed Pattern"
+    link: https://www.w3.org/WAI/ARIA/apg/patterns/feed/
+  - label: "WCAG 2.1: Status Messages (4.1.3)"
+    link: https://www.w3.org/WAI/WCAG21/Understanding/status-messages.html
 ---
 
 ## Overview
@@ -42,10 +49,6 @@ and its `Item`s — not a box that happens to contain children:
 - `ChatMessageList.Item` — one list member. It is content-agnostic: it holds a
   `ChatMessage` or any other content, which is what lets a system notice be a
   peer of a message rather than a message variant.
-
-### Resources
-
-Deep dive into implementation details and access the Nimbus design library.
 
 ## Variables
 

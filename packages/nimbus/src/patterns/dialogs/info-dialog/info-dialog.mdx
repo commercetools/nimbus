@@ -17,6 +17,8 @@ related-components:
   - Dialog
 githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/patterns/dialogs/info-dialog
 storybookLink: https://nimbus-storybook.vercel.app/?path=/docs/patterns-dialogs-infodialog--docs
+related:
+  - Components-Dialog
 ---
 
 ## Overview
@@ -35,9 +37,3 @@ The pattern exposes a small, flat set of props — `title`, `children`, and opti
 - Dialogs that need confirmation, cancellation, or destructive action buttons — use `Dialog` directly or a confirmation pattern
 - Dialogs hosting editable forms — use `Dialog` directly with form wiring
 - Any scenario that needs a non-default size or non-default dismiss behaviour — drop down to `Dialog` directly (see the escape hatch in the developer documentation)
-
-### Resources
-
-For detailed guidance on the underlying primitive, consult the component guidelines:
-
-- [Dialog Guidelines](/components/feedback/dialog) — Variants, dismissability, sizing, placement, accessibility
