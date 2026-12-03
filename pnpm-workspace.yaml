@@ -133,8 +133,9 @@ overrides:
   # >=4.13.5 clears GHSA-crvj-82cr-hjcx (query parser reads parameters after
   # the URL fragment), GHSA-g6gw-c38x-mqfc (unbounded dot-notation nesting in
   # parseBody()) and GHSA-gqvv-2mrq-wpjv (toSSG() writes outside the output
-  # directory).
-  hono: ">=4.13.5"
+  # directory); >=4.13.16 clears the 4.13.x advisories CVE-2026-126355 to
+  # CVE-2026-126359 (Dependabot #261 to #265).
+  hono: ">=4.13.16"
   esbuild: ">=0.28.1"
   shell-quote: ">=1.11.0"
   # >=2.14.2 fixes GHSA-587h-7wmj-h5pm (fs.existsSync() check bypassed on
@@ -153,11 +154,14 @@ overrides:
   sharp: "^0.35.5"
   "@babel/core": "catalog:tooling"
   # >=1.19.15 fixes GHSA-frvp-7c67-39w9 (path traversal in serve-static on
-  # Windows via encoded backslash). Capped <2 deliberately: 2.x is a major
-  # (raises the Node floor to >=20), and an open floor WOULD reach it —
-  # 1.19.13 only survived because pnpm leaves a locked version alone while
+  # Windows via encoded backslash). >=2.1.3 also clears the 1.x-and-2.1.2-or-older
+  # advisories (CVE-2026-118663 for 1.19.10 to 2.1.2, CVE-2026-126210 for
+  # <1.19.18); the 1.x line has no fix for the first one. 2.x is a major (raises
+  # the Node floor to >=20); every parent allows it (@modelcontextprotocol/sdk
+  # ^1.19.9 || ^2.0.5, @modelcontextprotocol/inspector ^2.0.12). Capped <3 so a
+  # later major is a deliberate change. pnpm leaves a locked version alone while
   # it still satisfies its spec, so changing the floor forces re-resolution.
-  "@hono/node-server": "<3"
+  "@hono/node-server": ">=2.1.3 <3"
   # >=4.1.5 fixes the 4.x host-confusion / SSRF cluster: GHSA-7p8r-x3mc-p8w7
   # (backslash authority introducer), GHSA-jqff-g426-hqxp (percent-encoded
   # scheme normalization), GHSA-fph4-wmhf-6fwf (repeated hostname
