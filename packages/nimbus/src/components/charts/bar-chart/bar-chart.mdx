@@ -1,0 +1,491 @@
+---
+id: Components-BarChart
+title: Bar chart
+exportName: BarChart
+description:
+  Compares values across categories with vertical or horizontal bars, side by
+  side or stacked.
+lifecycleState: Beta
+order: 999
+menu:
+  - Components
+  - Charts
+  - Bar chart
+tags:
+  - component
+  - chart
+  - bar
+  - column
+  - comparison
+  - data visualization
+---
+
+## Overview
+
+Use `BarChart` to compare values across categories, for example visitors per
+month or orders per channel. Bars are easy to read and compare, because the eye
+compares their lengths.
+
+> [!NOTE]\
+> `BarChart` is in **beta**. Its API may still change in future minor versions.
+
+A chart is given the rows of data, the field for the x axis, the series to draw,
+and a label and color for each series. It fills the width of its container and
+has a default aspect ratio. The look is minimal: light grid lines, no axis
+lines, and a tooltip with the values of one data point.
+
+To mix bars, lines and areas in one chart, use `Chart`.
+
+### Resources
+
+[W3C WAI: Complex images](https://www.w3.org/WAI/tutorials/images/complex/)
+
+## Variables
+
+### One series
+
+A chart with one series does not show a legend by default. Set `showLegend` to
+show it.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Desktop visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Several series
+
+With two or more series the legend is always shown. Each series has a `label`
+and an optional `palette` in `config`.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Stacked
+
+By default the series are side by side. Set `stacked` to put them on top of each
+other, so the chart also shows the total of each category.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, stacked"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      stacked
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Grid
+
+Horizontal grid lines are shown by default. Set `showGrid={false}` to hide them
+when the values are easy to read from the tooltip or from labels around the
+chart.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, without grid"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      showGrid={false}
+      config={{
+        desktop: { label: "Desktop" },
+        mobile: { label: "Mobile" },
+      }}
+    />
+  );
+};
+```
+
+### Y axis and number formats
+
+Set `showYAxis` to show value labels on the left side of the chart. Use it when
+the reader needs the size of the values, not only the order of the bars. The
+labels use the subtle text color. The axis is as wide as its longest label, so
+no label is partly hidden at the edge.
+
+Number formats change how the values are written. Use a value format when plain
+numbers are hard to read, for example for money. It applies to the tooltip, the
+labels of the Y axis and the text that a screen reader announces. A category
+format changes the labels under the X axis. The first and last label are always
+shown. A tooltip label format changes the label at the top of the tooltip and
+the text that a screen reader announces. It does not change the X axis.
+
+### Horizontal bars
+
+Set `orientation` to `"horizontal"` to draw the bars from left to right. The
+category names are then on the left, and the grid lines are vertical. The value
+axis is hidden unless `showYAxis` is also set.
+
+In a horizontal chart, ArrowDown and ArrowUp move between the categories.
+ArrowLeft and ArrowRight do not move.
+
+```jsx live
+const App = () => {
+  const data = [
+    { channel: "Search", orders: 420 },
+    { channel: "Social", orders: 310 },
+    { channel: "Email", orders: 180 },
+    { channel: "Direct", orders: 260 },
+  ];
+  return (
+    <BarChart
+      aria-label="Orders per channel"
+      data={data}
+      xAxisKey="channel"
+      series={["orders"]}
+      orientation="horizontal"
+      config={{ orders: { label: "Orders", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Bar size, gap and rounded corners
+
+- `barSize` sets the thickness of each bar, in px. Without it, the chart chooses
+  the thickness.
+- `barGap` sets the space between the bars of one group, in px. The default is 4
+  px.
+- `barRadius` rounds the corners of each bar, in px. The default is square
+  corners.
+
+In a stack, only the outer ends of the stack are rounded. The first series in
+`series` is at the bottom of a vertical stack, or at the left of a horizontal
+one. The last series is at the top, or at the right.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, thick rounded bars"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      barSize={20}
+      barGap={8}
+      barRadius={4}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on bars
+
+- `showValueLabels` writes the value on each bar. The value uses the value
+  format of the chart. Without a value format, it uses the default number format
+  of the user's locale.
+- `showCategoryLabels` writes the category name on each bar. On a vertical bar,
+  the name sits above the bar. On a horizontal bar, it sits inside the bar, at
+  its start.
+
+A value label sits above a vertical bar, at the end of a horizontal bar, and in
+the middle of each part of a stack. When a vertical bar has both labels, the
+category name sits above the value.
+
+```jsx live
+const App = () => {
+  const data = [
+    { channel: "Search", orders: 420 },
+    { channel: "Social", orders: 310 },
+    { channel: "Email", orders: 180 },
+    { channel: "Direct", orders: 260 },
+  ];
+  return (
+    <BarChart
+      aria-label="Orders per channel, with labels"
+      data={data}
+      xAxisKey="channel"
+      series={["orders"]}
+      showValueLabels
+      showCategoryLabels
+      config={{ orders: { label: "Orders", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Colors by category and by sign
+
+- `colorByCategory` gives each bar the color of its category, instead of one
+  color for the whole series. The category is the value of `xAxisKey`. Use it
+  with one series. With more than one series, the option is ignored.
+- Each category needs an entry in `config`. Its `label` is the name in the
+  legend. The legend lists the categories. The tooltip shows the category name
+  and the value.
+- `negativePalette` gives a color to the bars whose value is below zero. These
+  bars also sit below the zero line, so color is not the only signal. The legend
+  does not list this color. For a negative value, this color wins over the color
+  of the category.
+
+With several series, every negative bar gets this color. The series then cannot
+be told apart by color below zero.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", profit: 186 },
+    { month: "Feb", profit: -80 },
+    { month: "Mar", profit: 237 },
+    { month: "Apr", profit: 120 },
+  ];
+  return (
+    <BarChart
+      aria-label="Profit per month"
+      data={data}
+      xAxisKey="month"
+      series={["profit"]}
+      colorByCategory
+      negativePalette="red"
+      config={{
+        Jan: { label: "January", palette: "ctviolet" },
+        Feb: { label: "February", palette: "orange" },
+        Mar: { label: "March", palette: "teal" },
+        Apr: { label: "April", palette: "blue" },
+      }}
+    />
+  );
+};
+```
+
+### Icons in the legend and tooltip
+
+An entry in `config` can have an `icon`. The icon replaces the color swatch of
+that series in the legend and in the tooltip. The icon has the color of the
+series. The label stays, so the icon is never the only signal. A series without
+an icon keeps its color swatch. The icon is hidden from assistive technology.
+Use an icon that inherits the text color (`currentColor`).
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, with icons"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      config={{
+        desktop: {
+          label: "Desktop",
+          palette: "ctviolet",
+          icon: (
+            <svg viewBox="0 0 10 10" width="10" height="10">
+              <circle cx="5" cy="5" r="5" fill="currentColor" />
+            </svg>
+          ),
+        },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Tooltip and legend options
+
+Every chart accepts these options.
+
+- `legendPosition` puts the legend above the plot (`"top"`) or below it
+  (`"bottom"`, the default). It has an effect only when the legend is shown.
+- `tooltipIndicator` sets the mark in front of each row of the tooltip: a color
+  swatch (`"swatch"`, the default), a line, a dashed line, or no mark
+  (`"none"`). The label of each series always stays, so color is not the only
+  signal. An icon in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` shows the label at the top of the tooltip (default `true`).
+  With `false`, the label is hidden, but a screen reader still announces it.
+- `renderTooltipContent` draws your own content in the tooltip box, instead of
+  the label and the rows. A screen reader still hears the default text. The
+  custom content is hidden from assistive technology, so do not put anything in
+  it that is not also in the data. Because it replaces the rows,
+  `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` shows the cursor (the highlight of the active category)
+  while the tooltip is active (default `true`).
+
+### States
+
+Set `isLoading` to show a placeholder while the data loads. An empty `data`
+array shows the text "No data to display".
+
+```jsx live
+const App = () => (
+  <Stack direction="column" gap="400">
+    <BarChart
+      aria-label="Loading chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+      isLoading
+    />
+    <BarChart
+      aria-label="Empty chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+    />
+  </Stack>
+);
+```
+
+## Interaction
+
+Clicking and the Space key work only when the product sets a click action for
+the chart. Without it, the chart only shows the tooltip.
+
+- **Click**: a click on a bar tells the product which bar was clicked. The
+  product decides what happens next.
+- **Space**: while the tooltip of a bar is open, Space does the same as a click.
+  Keyboard users can reach the same action this way.
+- **Escape**: hides the tooltip, so it does not cover what the reader needs to
+  see. Move the pointer, or press an arrow key that moves between bars, to show
+  the tooltip again.
+- **Default tooltip**: the product can open the tooltip of one bar when the
+  chart first appears. Screen readers announce that bar.
+- **Highlight**: the product can mark one bar with a dashed outline and a
+  slightly lighter fill. The highlight is a visual cue only. It does not open
+  the tooltip, and screen readers do not announce it.
+
+Do not make a click the only way to reach an action. Keyboard users can reach
+the same action with Space while a tooltip is open.
+
+## Colors
+
+Each series has a color. Choose it with the name of a palette in `config`, for
+example `"ctviolet"` or `"orange"`. Only the 23 chart palettes are accepted:
+blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo,
+iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet.
+
+Seven palettes are not available, because their solid color is light and has a
+black contrast color: amber, lime, mint, sky, yellow, ctyellow and ctteal.
+
+When a series has no `palette`, it gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+A chart with more than 11 series uses the same order again from the start.
+
+A chart uses the solid color of the palette, the same color that Nimbus
+components use as their main color. Nimbus verifies these colors with APCA.
+Color is never the only way to tell series apart: the legend and the tooltip
+name each one.
+
+With `colorByCategory` or `negativePalette`, some bars get another color. See
+"Colors by category and by sign" under Variables.
+
+## Guidelines
+
+### Best practices
+
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
+- Keep the number of series low. The default order has 11 palettes that are easy
+  to tell apart; more series reuse colors.
+- Use short, clear series labels. They appear in the legend and the tooltip.
+- Do not rely on color alone. Keep the legend visible so series are told apart
+  by their labels.
+
+### When to use
+
+> [!TIP]\
+> Use `BarChart` for categories you want to compare, such as channels, regions
+> or months with few values.
+
+> [!CAUTION]\
+> Do not use `BarChart` for a trend over many points (use a line chart), or
+> parts of one total with many categories.
+
+## Accessibility
+
+- Every chart needs an `aria-label` that says what the chart shows, for example
+  "Visitors per month".
+- Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
+  the data points and show the tooltip. Enter hides the tooltip and shows it
+  again. Escape hides the tooltip. The next arrow key or pointer move shows it
+  again.
+- Keyboard in a horizontal chart: ArrowDown and ArrowUp move between the
+  categories and show the tooltip. ArrowLeft and ArrowRight do not move.
+- A polite live region announces the values of the active data point to a screen
+  reader.
+- The legend is always shown for two or more series, so color is never the only
+  way to tell series apart. `showLegend` only matters for a chart with one
+  series.
+- Bars that touch are separated by a 2 px stroke in the page color, so each bar
+  has a visible edge.
+- The draw animation is off by default when the person prefers reduced motion.
+  Use `isAnimationActive` to set it yourself.

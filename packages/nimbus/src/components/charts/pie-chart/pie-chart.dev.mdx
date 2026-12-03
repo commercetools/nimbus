@@ -1,0 +1,778 @@
+---
+title: PieChart component
+tab-title: Implementation
+tab-order: 3
+---
+
+## Getting started
+
+> [!NOTE]\
+> `PieChart` is in **beta**. Its API may still change in future minor versions.
+
+### Import
+
+```tsx
+import {
+  PieChart,
+  type PieChartProps,
+  type ChartConfig,
+} from "@commercetools/nimbus";
+```
+
+### Basic usage
+
+`PieChart` takes the rows as `data`, the field that holds the category name as
+`nameKey`, the field that holds the value as `valueKey`, and a `config` that
+maps each category name to a `label` and an optional `palette`. `aria-label` is
+required.
+
+`config` is keyed by the **category name**, which is the value of the `nameKey`
+field in a row (for example `"chrome"`), not by `valueKey`. A category that is
+missing in `config` is skipped and not drawn, and the other categories keep
+their colors. If two rows have the same category name, both rows are drawn and
+the legend lists the name once.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+## Usage examples
+
+### Colors
+
+Choose the color of a category with a palette name in `config`. Only the 23
+chart palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold,
+grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby,
+slate, teal, tomato, violet. The `ChartPalette` type lists them, so TypeScript
+reports any other name. The 7 palettes with a black contrast color (amber, lime,
+mint, sky, yellow, ctyellow and ctteal) are not available.
+
+Without `palette`, a category gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+More than 11 categories use the same order again from the start.
+
+A chart uses the solid color of the palette, the same color that Nimbus
+components use as their main color. Nimbus verifies these colors with APCA.
+Color is never the only way to tell series apart: the legend and the tooltip
+name each one.
+
+```tsx
+const config: ChartConfig = {
+  chrome: { label: "Chrome", palette: "ctviolet" },
+  safari: { label: "Safari" }, // gets the next palette of the default order
+};
+```
+
+### Legend
+
+The legend is always shown for two or more categories, so color is never the
+only signal. It lists the categories. For one category, set `showLegend` to show
+it.
+
+```jsx live-dev
+const App = () => {
+  const data = [{ browser: "chrome", visitors: 275 }];
+  return (
+    <PieChart
+      aria-label="One category"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLegend
+      config={{ chrome: { label: "Chrome", palette: "teal" } }}
+    />
+  );
+};
+```
+
+### Tooltip
+
+`showTooltip` (default `true`) shows the tooltip with the values of the active
+data point.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, without tooltip"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showTooltip={false}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Tooltip and legend options
+
+- `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
+  above or below the plot. It has an effect only when the legend is shown.
+- `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
+  `"none"`. The mark in front of each tooltip row. The label of each category
+  always stays. An `icon` in `config` replaces the mark, unless the value is
+  `"none"`.
+- `showTooltipLabel` (default `true`): shows the label at the top of the
+  tooltip. The tooltips of a pie chart and a radial chart have no label, so this
+  prop has no visible effect on them.
+- `renderTooltipContent` (`(props: ChartTooltipContentProps) => ReactElement`):
+  draws your own content in the tooltip box, instead of the label and the rows.
+  `props.items` has one entry for each category of the active data point, with
+  `key`, `label`, `color` and `value`. The custom content is hidden from
+  assistive technology, and a screen reader still hears the default text. Do not
+  put information in it that is not also in the data. Because it replaces the
+  rows, `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` (default `true`): shows the cursor (the highlight of the
+  active category) while the tooltip is active. Check the result in your chart.
+
+The first chart puts the legend on top and marks each row with a dashed line.
+`showTooltipLabel` has no visible effect here, because a pie chart has no
+tooltip label. The second chart draws its own tooltip, with the value of each
+category.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const config = {
+    chrome: { label: "Chrome", palette: "ctviolet" },
+    safari: { label: "Safari", palette: "orange" },
+    firefox: { label: "Firefox", palette: "teal" },
+  };
+  return (
+    <Stack direction="column" gap="400">
+      <PieChart
+        aria-label="Visitors by browser, with options"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        config={config}
+        legendPosition="top"
+        tooltipIndicator="dashed"
+        showTooltipLabel={false}
+      />
+      <PieChart
+        aria-label="Visitors by browser, custom tooltip"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        config={config}
+        renderTooltipContent={({ items }) => (
+          <Stack direction="column" gap="200">
+            {items.map((item) => (
+              <Text key={item.key} fontSize="sm">
+                {item.label}: {item.value}
+              </Text>
+            ))}
+          </Stack>
+        )}
+      />
+    </Stack>
+  );
+};
+```
+
+### Number format
+
+`valueFormatter` formats each number that the tooltip shows, each value label
+(`showLabels`), and the text that a screen reader announces. It takes the number
+and returns the text to show. The legend and the slices do not change. Without
+it, numbers use the default number format of the user's language and region.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with unit"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      valueFormatter={(value) => `${value} visits`}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Slices
+
+Each row of `data` is one slice, and the size of a slice is its value divided by
+the sum of all values. By default, slices are separated by a 2 px stroke in the
+`bg` color. Set `separator` to `"none"` to remove it, as shown in Separators
+between slices.
+
+### Donut
+
+`innerRadius` sets the size of the hole in the middle of the pie, as a percent
+of the outer radius. It takes a number from `0` to `95` and defaults to `0`,
+which draws a full pie. A value outside that range is clamped to it.
+
+Recharts reads `innerRadius` as a percent of half the smaller side of the chart,
+and its default `outerRadius` is 80% of that size. Nimbus therefore passes
+`outerRadius="80%"` and multiplies the prop by 0.8 to get the `innerRadius`
+percent that Recharts needs. Keep this mapping in `pie-chart.tsx` when you
+change the prop.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, as a donut"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Partial pies
+
+By default the pie is a full circle. The first slice starts at 3 o'clock, and
+the pie runs counterclockwise. `startAngle` and `endAngle` set where the first
+slice starts and where the last slice ends. Both are degrees, clockwise from 12
+o'clock. If you set only one of them, the other keeps its default. A sweep
+(`endAngle` minus `startAngle`) larger than 360 degrees is limited to 360
+degrees.
+
+The example draws a half circle. `startAngle={270}` is 9 o'clock and
+`endAngle={450}` is 3 o'clock. The sweep is 180 degrees, and the arc is on top.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, as a half circle"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      startAngle={270}
+      endAngle={450}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on slices
+
+`showLabels` (default `false`) writes a label on each slice. Without the other
+label props, the label shows the value, outside the slice, with a leader line.
+The props below change the label.
+
+- `labelContent` (default `"value"`): `"value"` shows the value, formatted with
+  `valueFormatter`. `"name"` shows the category label from `config`. `"percent"`
+  shows the share of the total as a percent.
+- `labelPosition` (default `"outside"`): `"outside"` puts the label outside the
+  slice. `"inside"` puts it inside the slice, in the text color that belongs to
+  the slice color. Labels inside narrow slices can overlap.
+- `showLabelLines` (default `true`): draws a leader line from each outside label
+  to its slice. Set it to `false` to remove the lines. It has no effect on
+  labels inside the slices.
+
+The first example shows the defaults. The second shows names without leader
+lines. The third shows percents inside the slices.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with value labels"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with name labels and no lines"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="name"
+      showLabelLines={false}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with percent labels inside"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      showLabels
+      labelContent="percent"
+      labelPosition="inside"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Content in the middle of a donut
+
+`centerContent` shows content in the middle of the chart, for
+example a total. It needs `innerRadius`, so that there is a hole to show it in.
+The text takes the Nimbus text color. The content is hidden from assistive
+technology, and it does not block the pointer from reaching the chart.
+
+`centerLabel` adds a text that a screen reader announces. It is
+added to the accessible description of the chart group, after any
+`aria-describedby` that you set. The example sets both.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const total = data.reduce((sum, row) => sum + row.visitors, 0);
+  return (
+    <PieChart
+      aria-label="Visitors by browser, with total"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      innerRadius={60}
+      centerContent={
+        <Stack direction="column" gap="100" alignItems="center">
+          <Text fontSize="lg" fontWeight="bold">
+            {total}
+          </Text>
+          <Text fontSize="sm">visitors</Text>
+        </Stack>
+      }
+      centerLabel={`${total} visitors in total`}
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Separators between slices
+
+`separator` (default `"stroke"`) sets how neighboring slices are
+set apart. `"stroke"` draws a 2 px line in the `bg` color between them. `"none"`
+draws no line, so the colors of neighboring slices touch. Check that the colors
+stay apart, and let the labels or the legend carry the meaning. The example uses
+`"none"`. The legend still names each category.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser, without separators"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      separator="none"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Several values per category (rings)
+
+`valueKey` takes an array of two or more keys to draw one ring per key. The first key is the inner ring, and the last key is the outer
+ring. Each ring is sized by its own key. Slices keep the color of their
+category, and the legend lists the categories, not the rings.
+
+`valueLabels` names the rings, for example
+`{ desktop: "Desktop", mobile: "Mobile" }`. The tooltip shows one row per ring.
+A ring without a name shows its key. Labels from `showLabels` are drawn on the
+outer ring only. The keyboard has one stop per category, so the arrow keys move
+from category to category, not from ring to ring. `highlightedIndex` enlarges
+the same category in every ring. An array with one key draws a plain pie.
+
+The example has two rings and value labels on the outer ring.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", desktop: 275, mobile: 100 },
+    { browser: "safari", desktop: 200, mobile: 150 },
+    { browser: "firefox", desktop: 187, mobile: 90 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser and device"
+      data={data}
+      nameKey="browser"
+      valueKey={["desktop", "mobile"]}
+      valueLabels={{ desktop: "Desktop", mobile: "Mobile" }}
+      showLabels
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+### Loading and empty states
+
+`isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
+the text "No data to display" in a status region. In both states the root
+element has `role="group"` and the `aria-label`.
+
+```jsx live-dev
+const App = () => (
+  <Stack direction="column" gap="400">
+    <PieChart
+      aria-label="Loading chart"
+      data={[]}
+      nameKey="browser"
+      valueKey="visitors"
+      config={{ chrome: { label: "Chrome" } }}
+      isLoading
+    />
+    <PieChart
+      aria-label="Empty chart"
+      data={[]}
+      nameKey="browser"
+      valueKey="visitors"
+      config={{ chrome: { label: "Chrome" } }}
+    />
+  </Stack>
+);
+```
+
+### Animation
+
+`isAnimationActive` turns the draw animation on or off. When you do not set it,
+the animation is off if the person prefers reduced motion, and on otherwise.
+
+### Events and default point
+
+These props are optional. Without them, the chart works as before.
+
+- `onActiveDataPointChange` is called with the active data point
+  when the active point changes, by pointer or by ArrowLeft and ArrowRight. It
+  is called with `undefined` when the pointer or focus leaves the chart, or when
+  Enter or Escape closes the tooltip.
+- `onDataPointClick` is called when the person clicks a slice, or
+  presses Space while a data point is active. Enter still shows and hides the
+  tooltip. The chart calls `preventDefault` for Space only when this prop is
+  set.
+- `defaultActiveIndex` (a number) is the index in `data` of the
+  data point whose tooltip is open when the chart first renders. Screen readers
+  announce it. Without it, the tooltip starts closed.
+- `highlightedIndex` (a number) highlights one slice. See
+  Highlighted slice below.
+
+Both callbacks receive a `ChartDataPoint`. Its `index` is the position of the
+row in `data`, and `datum` is the row itself. `seriesKey` is set only for a
+click. On a pie chart it is the category name, for example `"chrome"`.
+
+Do not make a click the only way to reach an action. Keep a second way to the
+same action, for example a button or a Select.
+
+Escape closes the tooltip while the chart has focus. The event stops there, so a
+dialog around the chart does not close with the same key press. A second Escape
+reaches the dialog. The next arrow key or pointer move shows the tooltip again.
+
+In the example below, `defaultActiveIndex={1}` opens the tooltip for Safari when
+the chart loads. A click on a slice sets the text under the chart.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const [clicked, setClicked] = useState("No slice clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <PieChart
+        aria-label="Visitors by browser, with events"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        defaultActiveIndex={1}
+        onDataPointClick={(point) => setClicked(`Clicked: ${point.seriesKey}`)}
+        config={{
+          chrome: { label: "Chrome", palette: "ctviolet" },
+          safari: { label: "Safari", palette: "orange" },
+          firefox: { label: "Firefox", palette: "teal" },
+        }}
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Highlighted slice
+
+`highlightedIndex` draws the slice at that index in `data` 10 px
+larger. Use it to link the chart to a control outside the chart. It is a visual
+hint only: it does not open the tooltip, and screen readers do not announce it.
+So the control must show the choice as text. The example uses a Nimbus `Select`,
+which shows its selected option as text.
+
+`highlightedIndex` takes a number. The example finds the index of the selected
+category with `findIndex`, and passes `undefined` when nothing is selected.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  const [selectedBrowser, setSelectedBrowser] = useState(null);
+  const highlightedIndex = data.findIndex(
+    (row) => row.browser === selectedBrowser
+  );
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={selectedBrowser}
+        onSelectionChange={setSelectedBrowser}
+        aria-label="Highlight a browser"
+      >
+        <Select.Options placeholder="Choose a browser">
+          <Select.Option id="chrome">Chrome</Select.Option>
+          <Select.Option id="safari">Safari</Select.Option>
+          <Select.Option id="firefox">Firefox</Select.Option>
+        </Select.Options>
+      </Select.Root>
+      <PieChart
+        aria-label="Visitors by browser, with highlight"
+        data={data}
+        nameKey="browser"
+        valueKey="visitors"
+        highlightedIndex={
+          highlightedIndex === -1 ? undefined : highlightedIndex
+        }
+        config={{
+          chrome: { label: "Chrome", palette: "ctviolet" },
+          safari: { label: "Safari", palette: "orange" },
+          firefox: { label: "Firefox", palette: "teal" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Style props
+
+Chakra style props apply to the root element. Without a size, the chart fills
+the width of its container and uses a default aspect ratio.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { browser: "chrome", visitors: 275 },
+    { browser: "safari", visitors: 200 },
+    { browser: "firefox", visitors: 187 },
+  ];
+  return (
+    <PieChart
+      aria-label="Visitors by browser"
+      data={data}
+      nameKey="browser"
+      valueKey="visitors"
+      maxWidth="600px"
+      config={{
+        chrome: { label: "Chrome", palette: "ctviolet" },
+        safari: { label: "Safari", palette: "orange" },
+        firefox: { label: "Firefox", palette: "teal" },
+      }}
+    />
+  );
+};
+```
+
+## Component requirements
+
+### Accessibility
+
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors by browser".
+
+- **Legend**: the legend is always shown for two or more categories, so color is
+  never the only signal. `showLegend` only matters for one category.
+- **Marks**: by default, slices that touch are separated by a 2 px stroke in the
+  page color, so each slice has a visible edge. With `separator="none"`, check
+  that the colors stay apart, and let the labels or the legend carry the
+  meaning.
+- **Center content**: `centerContent` is hidden from assistive technology. The
+  text of `centerLabel` is added to the accessible description of the chart
+  group, after any `aria-describedby` that you set.
+- **Rings**: with an array `valueKey`, the keyboard has one stop per category,
+  and the legend lists the categories.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
+- **Motion**: `isAnimationActive` defaults to off when the person prefers
+  reduced motion.
+
+If your use case requires tracking and analytics for this component, it is good
+practice to add a **persistent**, **unique** id:
+
+```tsx
+const PERSISTENT_ID = "pie-chart-example";
+
+export const Example = () => (
+  <PieChart
+    id={PERSISTENT_ID}
+    aria-label="Visitors by browser"
+    data={[{ browser: "chrome", visitors: 275 }]}
+    nameKey="browser"
+    valueKey="visitors"
+    config={{ chrome: { label: "Chrome" } }}
+  />
+);
+```
+
+#### Keyboard navigation
+
+- `Tab`: moves focus to the chart.
+- `ArrowLeft` and `ArrowRight`: move between the data points and show the
+  tooltip.
+- `Enter`: hides the tooltip, and shows it again.
+
+## API reference
+
+<PropsTable id="PieChart" />
+
+## Testing your implementation
+
+These examples demonstrate how to test your implementation when using PieChart
+within your application. As the component's internal functionality is already
+tested by Nimbus, these patterns help you verify your integration and
+application-specific logic.
+
+Recharts needs a measured container to draw the marks, and JSDOM has no layout.
+In unit tests, test what your code controls: the legend, the labels, the loading
+state and the empty state. Test the drawn marks in a browser test.
+
+{{docs-tests: pie-chart.docs.spec.tsx}}
+
+## Resources
+
+- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-charts-piechart--docs)
+- [Recharts](https://recharts.github.io/)
