@@ -317,16 +317,16 @@ catalogs:
     use-debounce: ^10.1.1
   utils:
     dequal: ^2.0.3
-    dotenv: ^18.0.9
-    dompurify: ^3.4.17
+    dotenv: ^18.0.10
+    dompurify: ^3.5.0
     lodash: ^4.18.1
-    "@types/lodash": ^4.17.27
-    "@types/node": ^26.6.5
+    "@types/lodash": ^4.17.28
+    "@types/node": ^26.6.11
     zod: ^4.6.7
     escape-html: ^1.0.3
     "@types/escape-html": ^1.0.4
     gray-matter: ^4.0.3
-    is-hotkey: ^0.2.0
+    is-hotkey: ^0.2.1
     "@types/is-hotkey": ^0.1.10
     is-plain-obj: ^4.1.0
     react-intl: ^7.1.14
@@ -339,14 +339,14 @@ catalogs:
   markdown:
     react-markdown: ^10.1.0
     remark-gfm: ^4.0.1
-    remend: ^1.4.0
+    remend: ^1.5.1
     remark: ^15.0.1
-    remark-flexible-toc: ^1.3.0
+    remark-flexible-toc: ^1.3.4
     to-vfile: ^8.0.0
   # Private docs-app pins — not published to npm. Exact versions (no ^ or ~) so
   # Renovate updates are explicit PRs rather than silent range expansion.
   apps:
-    "@huggingface/transformers": 4.3.1
+    "@huggingface/transformers": 4.3.2
     "@mdx-js/mdx": 3.1.1
     "@types/mdx": 2.0.14
     "@types/react-syntax-highlighter": 15.5.13
@@ -354,7 +354,7 @@ catalogs:
     chokidar: 6.0.0
     fuse.js: 7.5.0
     github-slugger: 2.0.0
-    jotai: 3.0.2
+    jotai: 3.1.0
     prism-react-renderer: 2.4.1
     react-live: 4.1.8
     react-router: 8.5.3
