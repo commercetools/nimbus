@@ -5,6 +5,7 @@ export * from "./activity-indicator";
 export * from "./avatar";
 export * from "./box";
 export * from "./button";
+export * from "./button-link";
 export * from "./code";
 export * from "./combobox";
 export * from "./default-page";
