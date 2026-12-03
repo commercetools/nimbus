@@ -232,7 +232,7 @@ catalogs:
     "@figma/code-connect": ^1.5.3
     # Exact pin: even patch releases (1.14.1, 1.14.2) added warnings that fail
     # CI's `openspec validate --all --strict`. Bump it in its own PR.
-    "@fission-ai/openspec": 1.15.0
+    "@fission-ai/openspec": 1.17.0
     eslint-plugin-react-hooks: ^7.1.1
     globals: ^17.15.0
     glob: ^13.0.7
@@ -257,7 +257,7 @@ catalogs:
     prettier: ^3.10.1
     "@preconstruct/cli": ^2.9.0
     # Never below 2.31.1: earlier versions misread npm 12's array-wrapped `npm info --json` and republish live versions.
-    "@changesets/cli": 3.0.3
+    "@changesets/cli": 3.1.0
     "@vitejs/plugin-react": ^6.3.1
     "@vitejs/plugin-react-swc": ^4.3.3
     vite: ^8.4.1
