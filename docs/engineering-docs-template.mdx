@@ -16,7 +16,11 @@ REQUIRED SECTIONS:
 - Component requirements (Accessibility is mandatory)
 - API reference
 - Testing your implementation
-- Resources
+
+LINKS:
+- External links (React Aria, ARIA pattern, MDN, ...) are the `resources` list in the front matter of the main `.mdx` file: `- label: ...` and `link: https://...` for each entry. The docs app shows them at the end of every tab.
+- Links to other Nimbus pages (base component, FormField, FieldErrors, ...) are page ids in the `related` front matter list of the main `.mdx` file.
+- Figma, Storybook and GitHub links are `figmaLink`, `storybookLink` and `githubLink` in the same front matter.
 
 OPTIONAL SECTIONS (use when applicable):
 - Comparison section (for field pattern components)
@@ -701,16 +705,3 @@ describe('[ComponentName] with [feature]', () => {
   });
 });
 ```
-
-## Resources
-
-<!-- OPTIONAL SECTION: list links that the page header does not show. The Figma, Storybook and GitHub links are front matter fields of the main `.mdx` file (`figmaLink`, `storybookLink`, `githubLink`). Omit this section when no other link applies. -->
-
-<!-- For base components: -->
-<!-- - [React Aria [ComponentName]](https://react-spectrum.adobe.com/react-aria/[Component].html) -->
-<!-- - [ARIA [Pattern] Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/[pattern]/) -->
-
-<!-- For field patterns, also include: -->
-<!-- - [Base Component](components/[category]/[component]) -->
-<!-- - [FormField Component](components/inputs/formfield) -->
-<!-- - [FieldErrors Component](components/forms/fielderrors) -->
