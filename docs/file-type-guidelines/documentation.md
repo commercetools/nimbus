@@ -28,7 +28,7 @@ Required documentation for designers that:
 - Provides accessibility information from a user perspective (keyboard
   navigation, screen reader support, WCAG compliance)
 - Links to design resources: Figma through the `figmaLink` front matter field,
-  ARIA patterns (when applicable) in a Resources section
+  ARIA patterns (when applicable) in the `resources` front matter list
 
 **Note**: Internal utility components or non-exported components don't require
 MDX documentation.
@@ -99,11 +99,23 @@ figmaLink: >-
   https://www.figma.com/design/...
 storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-buttons-button
 githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/button
+
+# External links (when available): React Aria, ARIA pattern, MDN, ...
+resources:
+  - label: React Aria Button
+    link: https://react-spectrum.adobe.com/react-aria/Button.html
 ---
 ```
 
 The page header shows one link button for each of `figmaLink`, `storybookLink`
 and `githubLink` that is set, in this order: Figma, Storybook, GitHub.
+
+`resources` lists external links, each with a `label` and an absolute `link`:
+the React Aria documentation, the ARIA pattern, MDN pages and similar sources.
+The page shows them as a "Resources" list at the end of every tab, in the
+written order. They are front matter of the main `.mdx` file only. The
+`.dev.mdx` and `.a11y.mdx` files have no links section. A link inside a sentence
+stays in the text.
 
 - `githubLink` points to the component folder in the `commercetools/nimbus`
   repository. Every component page sets it.
@@ -175,14 +187,6 @@ cases.
 - **Feature 1**: Description
 - **Feature 2**: Description
 - **Feature 3**: Description
-
-### Resources
-
-Add this section only for links that are not front matter fields. The Figma,
-Storybook and GitHub links are front matter fields.
-
-[React ARIA Docs](reactAriaLink) # If applicable
-[ARIA Pattern](ariaPatternLink) # If applicable
 
 ## Variables (or Examples)
 
@@ -675,8 +679,8 @@ Supported in the Nimbus documentation site:
 
 - [ ] **Interactive examples using `jsx live` blocks only**
 - [ ] **NO Storybook-specific imports**
-- [ ] Resources section (only when needed) with external links that are not
-      front matter fields
+- [ ] External links (React Aria, ARIA pattern, MDN) in the `resources` front
+      matter list of the main `.mdx` file
 - [ ] Variables/Examples section showing component variations
 - [ ] **Sizes demonstrated in a single code block** (not separate blocks per
       size)
@@ -692,7 +696,7 @@ Supported in the Nimbus documentation site:
 - [ ] Accessibility section with WCAG compliance details
 - [ ] Keyboard navigation table when applicable
 - [ ] Screen reader support information
-- [ ] External resource links (Figma, React Aria, ARIA patterns)
+- [ ] Resource links as front matter (`figmaLink`, `resources`)
 
 ### Engineering Documentation (`.dev.mdx`) Requirements
 

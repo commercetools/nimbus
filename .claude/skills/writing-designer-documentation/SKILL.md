@@ -82,6 +82,9 @@ storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-categ
 githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/component-name # Link button in the page header
 related: # Optional: ids of related documents, shown as cards at the end of the Overview tab (links are two-way)
   - Components-RelatedComponentName
+resources: # Optional: external links (React Aria, ARIA pattern, MDN), shown as a list at the end of every tab
+  - label: React Aria ComponentName
+    link: https://react-spectrum.adobe.com/react-aria/ComponentName.html
 ---
 ```
 
@@ -98,10 +101,6 @@ introductory paragraph in the body.
 
 Explain: design purpose, key visual characteristics, primary use cases, design
 rationale.
-
-### Resources
-
-[Related ARIA Pattern](ariaPatternLink) # If applicable
 ```
 
 ### 2. Design Hierarchy (if applicable)
@@ -249,8 +248,8 @@ links, clearer explanations.
 
 - [ ] No duplicate `# Component Name` heading in body (title comes from frontmatter)
 - [ ] Overview section explaining design purpose (design rationale)
-- [ ] Resources section with links that are not front matter fields (reference
-      materials)
+- [ ] `resources` front matter list with the external reference links (React
+      Aria, ARIA pattern, MDN)
 - [ ] Variables section with jsx live examples (shows options)
 - [ ] Guidelines section (helps designers decide when to use)
 
