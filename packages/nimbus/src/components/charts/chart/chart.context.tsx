@@ -50,6 +50,11 @@ export type ChartContextValue = Required<
     hideTooltip: () => void;
     /** The active data point, kept for the Space key. Written by `ChartActivePointTracker`. */
     activePointRef: RefObject<ChartDataPoint | undefined>;
+    /**
+     * True while a click that a bar already reported is on its way up to the
+     * chart. It keeps the chart-level click from reporting the same click again.
+     */
+    isItemClickReportedRef: RefObject<boolean>;
     /** Sets the text of the live region that announces the active data point */
     announce: (text: string) => void;
   };
@@ -99,12 +104,13 @@ export const useChartTooltipProps = () => {
 export const useChartItemClick = (
   seriesKey?: string | ((row: object) => string)
 ) => {
-  const { data, onDataPointClick } = useChartContext();
+  const { data, onDataPointClick, isItemClickReportedRef } = useChartContext();
   if (!onDataPointClick) return undefined;
   return (entry: { payload?: unknown }) => {
     const index = data.indexOf(entry.payload as object);
     if (index === -1) return;
     const datum = data[index];
+    isItemClickReportedRef.current = true;
     onDataPointClick({
       index,
       datum,
@@ -114,14 +120,21 @@ export const useChartItemClick = (
 };
 
 /**
- * Click handler for charts without clickable items (line, area and radar):
- * it reports the active data point.
+ * Click handler for the chart as a whole (line, area, radar and composed
+ * charts): it reports the active data point, unless a bar item reported this
+ * click already.
  * @returns The handler, or `undefined` when the chart has no `onDataPointClick`
  */
 export const useChartClick = () => {
-  const { onDataPointClick, activePointRef } = useChartContext();
+  const { onDataPointClick, activePointRef, isItemClickReportedRef } =
+    useChartContext();
   if (!onDataPointClick) return undefined;
   return () => {
+    // A bar reports its click first. The same click then reaches the chart.
+    if (isItemClickReportedRef.current) {
+      isItemClickReportedRef.current = false;
+      return;
+    }
     if (activePointRef.current) onDataPointClick(activePointRef.current);
   };
 };

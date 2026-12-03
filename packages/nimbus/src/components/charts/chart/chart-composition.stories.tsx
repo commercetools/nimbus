@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box, Chart } from "@commercetools/nimbus";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   findSvg,
   liveRegion,
@@ -38,6 +38,58 @@ const bars = (root: HTMLElement) =>
   root.querySelectorAll(".recharts-bar-rectangle");
 const lines = (root: HTMLElement) =>
   Array.from(root.querySelectorAll("path.recharts-line-curve"));
+
+/** A click on a line reports the active point, and a click on a bar reports it once, with its series */
+export const ClickOnBarAndLine: Story = {
+  args: { onDataPointClick: fn() },
+  render: (args) => (
+    <Box width="600px">
+      <Chart.Root
+        aria-label="Orders and trend per month"
+        data={data}
+        config={config}
+        series={["orders", "trend"]}
+        isAnimationActive={false}
+        onDataPointClick={args.onDataPointClick}
+      >
+        <Chart.Plot>
+          <Chart.XAxis dataKey="month" />
+          <Chart.Tooltip />
+          <Chart.Bar dataKey="orders" />
+          <Chart.Line dataKey="trend" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Box>
+  ),
+  play: async ({ args, canvasElement, step }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(bars(canvasElement)).toHaveLength(3));
+    const spy = args.onDataPointClick as ReturnType<typeof fn>;
+
+    await step("A click on the line reports the active point", async () => {
+      const line = lines(canvasElement)[0] as Element;
+      await userEvent.hover(line);
+      await userEvent.click(line);
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+      const point = spy.mock.calls[0][0];
+      await expect(point.datum).toBe(data[point.index]);
+      await expect(point.seriesKey).toBeUndefined();
+    });
+
+    await step("A click on a bar reports once, with the series", async () => {
+      spy.mockClear();
+      const bar = bars(canvasElement)[1] as Element;
+      await userEvent.hover(bar);
+      await userEvent.click(bar);
+      await waitFor(() => expect(spy).toHaveBeenCalled());
+      await expect(spy).toHaveBeenCalledTimes(1);
+      await expect(spy.mock.calls[0][0]).toMatchObject({
+        index: 1,
+        seriesKey: "orders",
+      });
+    });
+  },
+};
 
 /** Bars and a line in one chart, which none of the six charts can draw */
 export const MixedBarAndLine: Story = {

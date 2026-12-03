@@ -73,6 +73,8 @@ export const ChartContainer = (props: ChartContainerProps) => {
   const hideTooltip = useCallback(() => setIsTooltipHidden(true), []);
   // The active data point, for the Space key
   const activePointRef = useRef<ChartDataPoint | undefined>(undefined);
+  // Set by a bar click, so that the click is not reported a second time by the chart
+  const isItemClickReportedRef = useRef(false);
   // Text of the live region. The region stays mounted, so a screen reader
   // announces each change of the active data point.
   const [announcement, setAnnouncement] = useState("");
@@ -125,6 +127,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
       isTooltipHidden,
       hideTooltip,
       activePointRef,
+      isItemClickReportedRef,
       announce: setAnnouncement,
       renderTooltipContent,
       tooltipIndicator,
@@ -208,6 +211,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
         {...labelProps}
         {...rest}
         onKeyDown={onKeyDown}
+        onKeyDownCapture={onKeyDownCapture}
         onMouseMove={onMouseMove}
         aria-busy="true"
       >
@@ -226,6 +230,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
         {...labelProps}
         {...rest}
         onKeyDown={onKeyDown}
+        onKeyDownCapture={onKeyDownCapture}
         onMouseMove={onMouseMove}
       >
         <ChartPlotSlot>

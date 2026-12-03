@@ -1311,6 +1311,30 @@ export const NegativePalette: Story = {
   },
 };
 
+/** In a stack, a value label contrasts with the color of its own segment */
+export const StackedValueLabelsContrastWithNegativeColor: Story = {
+  render: () => (
+    <SampleChart
+      data={signData}
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop", palette: "gold" } }}
+      stacked
+      negativePalette="red"
+      showValueLabels
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(3));
+    const fills = Array.from(
+      canvasElement.querySelectorAll(".recharts-label")
+    ).map((label) => label.getAttribute("fill"));
+    // The yellow segments and the red one need different text colors
+    await expect(fills[0]).toBe(fills[2]);
+    await expect(fills[1]).not.toBe(fills[0]);
+  },
+};
+
 /** For a negative value, `negativePalette` wins over `colorByCategory` */
 export const NegativePaletteWinsOverCategory: Story = {
   render: () => (

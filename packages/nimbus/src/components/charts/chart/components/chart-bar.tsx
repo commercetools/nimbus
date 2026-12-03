@@ -1,5 +1,12 @@
 import { useNumberFormatter } from "react-aria";
-import { Bar, Cell, LabelList, Rectangle, useChartLayout } from "recharts";
+import {
+  Bar,
+  Cell,
+  Label,
+  LabelList,
+  Rectangle,
+  useChartLayout,
+} from "recharts";
 import { useChartContext, useChartItemClick } from "../chart.context";
 import type { ChartPalette } from "../chart.palettes";
 import {
@@ -130,7 +137,6 @@ export const ChartBar = ({
   // With `colorByCategory` the series are categories, not the data key
   if (!item && !colorByCategory) return null;
   const baseColor = item?.color ?? "var(--nimbus-colors-neutral-9)";
-  const contrastColor = getChartContrastColor(baseColor);
   const perRow = colorByCategory || negativePalette !== undefined;
   // The color of one bar: below zero, then its category, then the series
   const rowColor = (row: object): string => {
@@ -146,6 +152,17 @@ export const ChartBar = ({
     }
     return baseColor;
   };
+  // Inside a stack a label sits on the segment, so its color contrasts with
+  // the color of that segment, which can differ from bar to bar
+  const stackedLabel = ((props: { index?: number }) => {
+    const row = data[props.index ?? -1];
+    return (
+      <Label
+        {...(props as object)}
+        fill={getChartContrastColor(row ? rowColor(row) : baseColor)}
+      />
+    );
+  }) as never;
   const formatValue = (value: unknown) =>
     typeof value === "number"
       ? valueFormatter
@@ -230,7 +247,7 @@ export const ChartBar = ({
           // when there is one. In a stack it sits inside the segment.
           position={stacked ? "insideTop" : "top"}
           offset={stacked ? 8 : showValueLabels ? 22 : 6}
-          fill={stacked ? contrastColor : undefined}
+          content={stacked ? stackedLabel : undefined}
         />
       )}
       {showValueLabels && (
@@ -238,7 +255,7 @@ export const ChartBar = ({
           dataKey={dataKey}
           position={stacked ? "center" : horizontalBars ? "right" : "top"}
           formatter={formatValue}
-          fill={stacked ? contrastColor : undefined}
+          content={stacked ? stackedLabel : undefined}
         />
       )}
     </Bar>

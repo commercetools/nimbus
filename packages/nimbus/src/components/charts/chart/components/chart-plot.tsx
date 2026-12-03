@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ComposedChart } from "recharts";
-import { useChartContext } from "../chart.context";
+import { useChartClick, useChartContext } from "../chart.context";
 import { ChartActivePointTracker } from "./chart-active-point-tracker";
 import {
   ChartStackModeProvider,
@@ -56,9 +56,11 @@ export const ChartPlot = ({
   margin,
 }: ChartPlotProps) => {
   const { data, labelProps } = useChartContext();
+  const handleClick = useChartClick();
   return (
     <ComposedChart
       data={data}
+      onClick={handleClick}
       {...labelProps}
       margin={{ left: 12, right: 12, top: 5, bottom: 5, ...margin }}
       stackOffset={stackMode === "percent" ? "expand" : undefined}
