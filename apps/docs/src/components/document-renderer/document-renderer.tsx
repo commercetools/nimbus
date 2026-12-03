@@ -10,6 +10,7 @@ import { ViewTabs } from "@/components/view-tabs";
 import { DocMetadata } from "@/components/doc-metadata";
 import type { TabMetadata } from "@/types";
 import { useManifest } from "@/contexts/manifest-context";
+import { DocResources } from "./components/doc-resources";
 import { RelatedDocuments } from "./components/related-documents";
 import { ViewLabelContext } from "./view-label-context";
 
@@ -140,17 +141,19 @@ const DocumentRendererComponent = () => {
             </ViewLabelContext.Provider>
           </Box>
 
-          {/* Related content comes after the page, so it does not interrupt
-              the text. */}
+          {/* Resources and related content come after the page, so they do not
+              interrupt the text. */}
           {showHeader && (
-            <Box
+            <Stack
+              gap="800"
               mt="2400"
               pt="800"
               borderTop="1px solid"
               borderColor="neutral.6"
             >
+              <DocResources />
               <RelatedDocuments />
-            </Box>
+            </Stack>
           )}
 
           <Box pb="2400" />

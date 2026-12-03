@@ -69,6 +69,16 @@ export const mdxDocumentSchema = z.object({
     /** a link to the source of this component in the GitHub repository */
     githubLink: z.string().url().optional(),
     /**
+     * External links for this page, for example the React Aria documentation,
+     * a WAI-ARIA pattern or an MDN page. The docs app shows them as a
+     * "Resources" list at the end of the page, on every tab, in the written
+     * order.
+     */
+    resources: z
+      .array(z.object({ label: z.string().min(1), link: z.string().url() }))
+      .optional()
+      .default([]),
+    /**
      * Name of the illustration for this page, for pages that are not a
      * component or pattern (for example `design-tokens`). The name is the file
      * name of any `<name>.illustration.ts` source in `packages/nimbus/src`.
