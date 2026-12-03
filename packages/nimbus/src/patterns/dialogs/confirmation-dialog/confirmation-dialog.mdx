@@ -18,6 +18,9 @@ related-components:
   - Button
 githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/patterns/dialogs/confirmation-dialog
 storybookLink: https://nimbus-storybook.vercel.app/?path=/docs/patterns-dialogs-confirmationdialog--docs
+related:
+  - Components-Dialog
+  - Components-Button
 ---
 
 ## Overview
@@ -37,10 +40,3 @@ The pattern exposes a small, flat set of props — `title`, `children`, `onConfi
 - Read-only informational dialogs without action buttons — use the `InfoDialog` pattern
 - Dialogs hosting editable forms — use `Dialog` directly with form wiring
 - Any scenario that needs a non-default size, custom dismissability behaviour, per-button `data-*` attributes, or a separate `onClose`/`onCancel` distinction — drop down to `Dialog` directly (see the escape hatch in the developer documentation)
-
-### Resources
-
-For detailed guidance on the underlying primitives, consult the component guidelines:
-
-- [Dialog Guidelines](/components/feedback/dialog) — Variants, dismissability, sizing, placement, accessibility
-- [Button Guidelines](/components/buttons/button) — Variants, color palettes, loading states
