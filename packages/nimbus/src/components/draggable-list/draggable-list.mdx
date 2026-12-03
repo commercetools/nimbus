@@ -1,6 +1,6 @@
 ---
 id: Components-DraggableList
-title: Draggable list
+title: DraggableList
 exportName: DraggableList
 description: The draggable list allows users to easily reorder or manage a sequence of items via a direct drag-and-drop interaction.
 lifecycleState: Stable
@@ -8,12 +8,18 @@ order: 999
 menu:
   - Components
   - Data Display
-  - Draggable list
+  - DraggableList
 tags:
   - component
   - lists
   - drag and drop
   - interactive
+githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/draggable-list
+storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-draggablelist
+figmaLink: https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?m=auto&node-id=8571-40126
+resources:
+  - label: "React Aria Docs"
+    link: https://react-spectrum.adobe.com/react-aria/dnd.html
 ---
 
 ## Overview
@@ -22,14 +28,6 @@ The draggable list component presents structured, ordered content where the
 sequence itself is meaningful. It uses visual and functional cues to enable
 users to physically manipulate the list order by dragging an item to a new
 insertion point, providing immediate visual feedback throughout the process.
-
-### Resources
-
-Deep dive into implementation details and access the Nimbus design library.
-
-[Figma library](https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?m=auto&node-id=8571-40126)
-[Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-draggablelist--docs)
-[React Aria Docs](https://react-spectrum.adobe.com/react-aria/dnd.html)
 
 ## Variables
 
@@ -135,4 +133,3 @@ const App = () => {
   );
 }
 ```
-

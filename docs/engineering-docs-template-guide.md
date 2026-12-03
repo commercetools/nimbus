@@ -22,7 +22,9 @@ These sections must be included in every component's engineering documentation:
 4. **Component requirements** - Accessibility requirements (mandatory)
 5. **API reference** - PropsTable component
 6. **Testing your implementation** - Testing patterns and examples
-7. **Resources** - Links to Storybook and external documentation
+
+External links are not a section of this file. They are the `resources` front
+matter list of the main `.mdx` file (see [Links](#links)).
 
 ### Optional Sections
 
@@ -395,50 +397,37 @@ await waitFor(() => {
 });
 ```
 
-### Resources
+### Links
 
-**Required for all components**
+All links of a page are front matter fields of the main `.mdx` file. The
+`.dev.mdx` file has no links section.
 
-#### Storybook Links
+- `figmaLink`, `storybookLink` and `githubLink` show as buttons in the page
+  header.
+- `resources` lists external links: the React Aria documentation (if the
+  component uses React Aria), the ARIA pattern (if applicable), MDN pages and
+  similar sources. The docs app shows the list at the end of every tab, in the
+  written order. Each entry has a `label` and an absolute `link`:
 
-Use actual URL pattern when possible:
+  ```yaml
+  resources:
+    - label: React Aria Select
+      link: https://react-spectrum.adobe.com/react-aria/Select.html
+    - label: ARIA Listbox Pattern
+      link: https://www.w3.org/WAI/ARIA/apg/patterns/listbox/
+  ```
 
-**For base components:**
+- `related` lists the ids of other Nimbus pages. **For field patterns, always
+  include** the base component, FormField and FieldErrors:
 
-```markdown
-- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-[component]--docs)
-```
+  ```yaml
+  related:
+    - Components-TextInput
+    - Components-FormField
+    - Components-FieldErrors
+  ```
 
-**For field patterns:**
-
-```markdown
-- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/patterns-fields-[component]--docs)
-```
-
-Use `link-tbd` placeholder only if Storybook URL is not yet available.
-
-#### External Documentation
-
-Include when relevant:
-
-- React Aria documentation link (if component uses React Aria)
-- ARIA pattern link (if applicable)
-
-#### Internal Links
-
-**For field patterns, always include:**
-
-- Link to base component
-- Link to FormField component
-- Link to FieldErrors component
-
-**Example for field patterns:**
-
-```markdown
-- [Base Component](components/[category]/[component])
-- [FormField Component](components/inputs/formfield)
-- [FieldErrors Component](components/forms/fielderrors)
-```
+A link inside a sentence stays in the text.
 
 ## Component Type Examples
 
@@ -453,7 +442,6 @@ Include when relevant:
 - API reference ✓
 - Common patterns ✓
 - Testing ✓
-- Resources ✓
 
 **Exclude:**
 
@@ -471,7 +459,6 @@ Include when relevant:
 - Form integration ✓
 - API reference ✓
 - Testing ✓
-- Resources ✓
 
 **Exclude:**
 
@@ -487,7 +474,6 @@ Include when relevant:
 - Component requirements ✓
 - API reference ✓
 - Testing ✓ (simpler tests)
-- Resources ✓
 
 **Exclude:**
 

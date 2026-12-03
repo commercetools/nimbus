@@ -390,21 +390,55 @@ These examples demonstrate how to test your implementation when using [Component
 **CRITICAL**: The `{{docs-tests:}}` injection token pulls test examples from the
 `.docs.spec.tsx` file at build time.
 
-### 10. Resources
+### 10. Links
 
-```markdown
-## Resources
+The `.dev.mdx` file has no links section. All links of a page are front matter
+fields of the main `.mdx` file:
 
-- [Storybook examples](link-tbd)
-- [React Aria Documentation](https://react-spectrum.adobe.com/react-aria/)
-- [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
-- [Related Component](/components/category/component) (if applicable)
-- [FormField](/patterns/forms/form-field) (field patterns only)
-- [FieldErrors](/patterns/forms/field-errors) (field patterns only)
+- `storybookLink`, `figmaLink` and `githubLink` show as buttons in the page
+  header.
+- `resources` lists external links, each with a `label` and an absolute `link`.
+  The docs app shows them at the end of every tab, in the written order.
+- `related` lists the ids of other Nimbus pages (a related component, and for
+  field patterns the base component, FormField and FieldErrors).
+
+```yaml
+resources:
+  - label: React Aria Select
+    link: https://react-spectrum.adobe.com/react-aria/Select.html
+  - label: ARIA Listbox Pattern
+    link: https://www.w3.org/WAI/ARIA/apg/patterns/listbox/
+related:
+  - Components-FormField
+  - Components-FieldErrors
 ```
 
-**IMPORTANT**: Internal component links MUST start with '/' (e.g.,
-`/components/inputs/searchinput`) to ensure absolute paths from root.
+A link inside a sentence stays in the text.
+
+## Alternative Commands (Code Tabs)
+
+When the reader needs one of several alternatives of the same code, such as an
+install command for each package manager, add `tab="Label"` to the opening line
+of each block and write the blocks directly one after the other:
+
+````markdown
+```bash tab="pnpm"
+pnpm add @commercetools/nimbus
+```
+
+```bash tab="npm"
+npm install @commercetools/nimbus
+```
+
+```bash tab="yarn"
+yarn add @commercetools/nimbus
+```
+````
+
+Blocks that follow each other with only blank lines between them form one tab
+group, and the reader sees one block at a time. Write every alternative in full,
+and use the same label order in every group. See
+`docs/file-type-guidelines/documentation.md` ("Code Tabs").
 
 ## Code Examples (jsx live-dev Blocks)
 
@@ -673,7 +707,8 @@ Based on component type and features:
 - [ ] Common patterns (recommended)
 - [ ] Testing your implementation (required) - uses `{{docs-tests:}}` injection
       token
-- [ ] Resources (required)
+- [ ] Links: `resources` and `related` in the front matter of the main `.mdx`
+      file (no links section in the `.dev.mdx` file)
 
 ### Example Generation Strategy
 
@@ -734,8 +769,9 @@ Create the documentation file:
      Labeling, Keyboard), include "Persistent ID" tracking text
    - **Testing**: Include mandatory disclaimer paragraph +
      `{{docs-tests: {component-name}.docs.spec.tsx}}` injection token
-   - **Resources**: Link to Storybook (use "link-tbd" placeholder), internal
-     links must start with '/'
+   - **Links**: React Aria and ARIA docs go to the `resources` front matter
+     list and other Nimbus pages to `related`, both in the main `.mdx` file.
+     The Storybook link is the `storybookLink` front matter field
 
 7. **Remove all HTML comments**: Clean up template guidance comments
 
@@ -863,7 +899,8 @@ You MUST validate against these requirements:
 - [ ] API reference with PropsTable
 - [ ] Common patterns section (recommended)
 - [ ] Testing your implementation section with injection token
-- [ ] Resources section
+- [ ] No links section: `resources` and `related` are front matter of the main
+      `.mdx` file
 
 #### Code Examples
 

@@ -1,6 +1,6 @@
 ---
 id: Patterns-FormActionBar
-title: Form action bar
+title: FormActionBar
 exportName: FormActionBar
 description: This pattern component provides standard save/cancel/delete action buttons for form footers, working inside any footer slot.
 documentState: InitialDraft
@@ -9,7 +9,7 @@ order: 999
 menu:
   - Patterns
   - Actions
-  - Form action bar
+  - FormActionBar
 tags:
   - component
   - pattern
@@ -19,6 +19,11 @@ tags:
 related-components:
   - Button
   - Group
+githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/patterns/actions/form-action-bar
+storybookLink: https://nimbus-storybook.vercel.app/?path=/docs/patterns-actions-formactionbar--docs
+related:
+  - Components-Button
+  - Components-Group
 ---
 
 ## Overview
@@ -78,13 +83,3 @@ furthest from the primary action to reduce mis-clicks.
   state — they are independent flags representing different UX intents (form
   is invalid / pristine vs. submit is in-flight). Both can be `true`
   simultaneously, but they should come from distinct sources.
-
-### Resources
-
-For detailed guidance on the individual components that make up this pattern,
-consult the component guidelines:
-
-- [Button Guidelines](/components/inputs/button) - Button variants, sizes, and
-  accessibility
-- [Group Guidelines](/components/layout/group) - Grouping related controls
-- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/patterns-actions-formactionbar--docs)
