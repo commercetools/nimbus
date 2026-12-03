@@ -52,4 +52,14 @@
 - [x] 7.1 Document `storybookLink` and `githubLink` in `docs/file-type-guidelines/documentation.md` and describe the new header
 - [x] 7.2 Update `.claude/skills/writing-developer-documentation/SKILL.md`, `.claude/skills/writing-designer-documentation/SKILL.md` and `.claude/commands/mdx-from-wireframe.md`
 - [x] 7.3 Check `docs/file-review-protocol.md` and `docs/engineering-docs-template-guide.md` for front matter lists and the Preview/Code wording
-- [x] 7.4 Confirm that no changeset is needed (no published package change); see `docs/changeset-conventions.md`
+- [x] 7.4 Confirm that no changeset is needed for the docs app (no published package change); see `docs/changeset-conventions.md`. Task 8.5 adds one for the MCP package
+
+## 8. Resources front matter list
+
+- [x] 8.1 Add `resources` to both front matter schemas and test that they agree
+- [x] 8.2 Show the list at the end of every tab (`DocResources`), before the related content
+- [x] 8.3 Move the "Resources" sections of all MDX files into `resources` and `related` with a one-off script; check that the number of unique links is the same before and after (208 of 208)
+- [x] 8.4 Warn in the docs build about a "Resources" heading
+- [x] 8.5 Return `resources` from `get_docs_page` and add a changeset for `@commercetools/nimbus-mcp`
+- [x] 8.6 Update the templates, guidelines, skills and the `mdx-from-wireframe` command
+- [x] 8.7 Check Select (Implementation tab) and DataTable in the browser

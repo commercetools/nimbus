@@ -23,7 +23,15 @@ Button page in the running docs app:
   `githubLink`, next to the existing `figmaLink`. The header shows a link button
   for each field that is set. Fill in both fields for all component pages. The
   body "Resources" sections no longer repeat the Figma, Storybook and GitHub
-  links. Other links (React Aria, WAI-ARIA, MDN, related pages) stay there.
+  links.
+- **Resources list.** Add an optional front matter field `resources`: a list of
+  external links, each with a `label` and a `link` (React Aria, WAI-ARIA, MDN
+  and similar sources). It is set in the main `.mdx` file only. The docs app
+  shows it as a "Resources" list at the end of every tab, before the related
+  content. The "Resources" sections leave all MDX files: external links move to
+  `resources`, links to other Nimbus pages move to `related`. The docs build
+  warns about a new "Resources" heading. `get_docs_page` of the MCP server
+  returns `resources`. Links inside a sentence stay in the text.
 - **View tabs.** Replace the full-width rounded pill with left-aligned underline
   tabs in a larger font. Each tab is as wide as its label. The bar is sticky
   flush under the top bars. It no longer hides when the reader scrolls down.
@@ -51,7 +59,8 @@ Button page in the running docs app:
 
 Not changed: the left navigation, the top bar, the `wide` and `no-sidebar`
 layouts (the start page and Icons), the props table, the token demos, and the
-published `@commercetools/nimbus` package.
+published `@commercetools/nimbus` package. The `@commercetools/nimbus-mcp`
+package gets the `resources` field in `get_docs_page` (a changeset).
 
 ## Capabilities
 
@@ -79,12 +88,14 @@ published `@commercetools/nimbus` package.
 - `apps/docs/src/components/navigation/toc/toc.tsx` and `hooks/useToc`: shorter
   list and promoted sub-headings.
 - `packages/nimbus-docs-build/src/schemas/mdx-document.ts` and
-  `apps/docs/src/schemas/mdx-document.ts`: new link fields (both copies).
+  `apps/docs/src/schemas/mdx-document.ts`: new link fields and `resources`
+  (both copies).
 - About 90 component MDX files: `storybookLink` and `githubLink`.
 - `docs/file-type-guidelines/documentation.md`, the `writing-*-documentation`
   skills and `.claude/commands/mdx-from-wireframe.md`: front matter reference.
 - The change `use-nimbus-components-in-docs-app` edits nearby files in
   `apps/docs/src` (`app-frame.tsx`, `app-layout.tsx` and others). Both changes
   are implemented on the same branch.
-- No change to the published `@commercetools/nimbus` package API, so no
-  changeset is expected.
+- No change to the published `@commercetools/nimbus` package API. The
+  `@commercetools/nimbus-mcp` package needs a changeset for `resources` in
+  `get_docs_page`.

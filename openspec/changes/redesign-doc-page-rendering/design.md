@@ -93,6 +93,17 @@ moved to the front matter first.
 Alternative considered: compute both links in the build and add no fields.
 Rejected by the maintainer: explicit fields can be overridden per page.
 
+All other links of the "Resources" sections follow the same rule. The
+`resources` front matter list holds the external ones (React Aria, WAI-ARIA, MDN,
+Chakra UI, Spectrum), each with a `label` and a `link`, with no type or group.
+The list is in the main `.mdx` file only, because the header and the end of the
+page come from the main document and show on every tab; the links of the
+`.mdx`, `.dev.mdx` and `.a11y.mdx` files of a page are merged without duplicates
+(same URL without the `#fragment`, first label wins). Links to other Nimbus pages
+go to the existing `related` list. The list is shown at the end of the page, not
+in the header, so the header keeps its three buttons. Links inside a sentence
+stay in the text.
+
 ### 3. Underline tabs: restyle, do not rebuild
 
 `view-tabs.tsx` keeps its URL logic. The container changes: no border radius,
