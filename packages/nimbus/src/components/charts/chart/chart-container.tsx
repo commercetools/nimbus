@@ -84,10 +84,15 @@ export const ChartContainer = (props: ChartContainerProps) => {
   // An inline `config={{ ... }}` is a new object on every render. Keying on its
   // serialized form keeps the series (and the development warnings) from being
   // recomputed on every render.
-  // An `icon` is a React element and can hold circular references, so it
-  // stays out of the key. Icons are read from `config` when they are drawn.
-  const configKey = JSON.stringify(config, (key, value) =>
-    key === "icon" ? undefined : value
+  // An `icon` is a React element and can hold circular references, so the key
+  // holds only the label and palette of each entry. Icons are read from
+  // `config` when they are drawn.
+  const configKey = JSON.stringify(
+    Object.entries(config ?? {}).map(([name, entry]) => [
+      name,
+      entry.label,
+      entry.palette,
+    ])
   );
   const series = useMemo(
     () => resolveChartConfig(config, stableKeys),
@@ -173,7 +178,7 @@ export const ChartContainer = (props: ChartContainerProps) => {
     onKeyDown?.(event);
     // Only keys pressed on the chart itself, not on the legend
     if (!(event.target as Element).closest(".recharts-wrapper")) return;
-    if (event.key === "Escape" && activePointRef.current) {
+    if (event.key === "Escape" && showTooltip && activePointRef.current) {
       event.stopPropagation();
       hideTooltip();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
