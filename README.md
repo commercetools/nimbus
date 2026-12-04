@@ -350,6 +350,12 @@ To try your local Nimbus changes in another repository (such as Merchant Center)
 before you publish them, link your local `@commercetools/nimbus` package into
 that repository. These steps are written for pnpm 11.
 
+> [!NOTE]
+>
+> The usual way to test changes in another repository is a canary release of
+> your branch, not local linking. See
+> [Publishing a PR canary](./docs/changeset-conventions.md#publishing-a-pr-canary).
+
 1.  **Build Nimbus.** The consumer repository uses the built files in
     `packages/nimbus/dist`, so build before you link. In the root of your Nimbus
     clone, run:
