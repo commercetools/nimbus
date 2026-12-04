@@ -74,6 +74,9 @@ const CACHE_PATTERNS = [
   "**/*.tsbuildinfo",
   "**/.eslintcache",
   "**/.stylelintcache",
+  "**/.vitest",
+  "**/.vitest-cache",
+  "**/.vitest-cache-dev",
 ];
 
 // Generated artifacts — removed by --all. Comment notes what regenerates each.
