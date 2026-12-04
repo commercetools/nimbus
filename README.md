@@ -86,18 +86,22 @@ All commands should be run from the repository root.
    pnpm nimbus:init
    ```
 
-> [!TIP] After switching branches you may hit phantom TypeScript errors from
-> stale caches or orphaned generated i18n files left behind by the other branch.
-> Run `pnpm nimbus:clean` for a fast, surgical fix — it clears caches (`.turbo`,
+> [!TIP]
+>
+> After switching branches you may hit phantom TypeScript errors from stale
+> caches or orphaned generated i18n files left behind by the other branch. Run
+> `pnpm nimbus:clean` for a fast, surgical fix — it clears caches (`.turbo`,
 > `.swc`, `*.tsbuildinfo`, …) and orphaned i18n without removing `node_modules`,
 > so the tree typechecks again immediately. For a guaranteed clean slate
 > (removes `node_modules` + all generated artifacts, then reinstalls and
 > rebuilds), run `pnpm nimbus:init`.
 
-> [!IMPORTANT] **Generated i18n files are not tracked in git.** After cloning or
-> switching branches, you must run `pnpm nimbus:init` or `pnpm build` to
-> generate the required `*.messages.ts` and `intl/*.ts` files. Without these
-> files, TypeScript compilation and Storybook will fail.
+> [!IMPORTANT]
+>
+> **Generated i18n files are not tracked in git.** After cloning or switching
+> branches, you must run `pnpm nimbus:init` or `pnpm build` to generate the
+> required `*.messages.ts` and `intl/*.ts` files. Without these files,
+> TypeScript compilation and Storybook will fail.
 
 ### Dependencies & supply chain security
 
@@ -213,8 +217,9 @@ pnpm test --coverage
 
 ### Testing Workflow (IMPORTANT)
 
-> [!IMPORTANT] **Storybook tests run against the BUILT bundle, not source
-> files.**
+> [!IMPORTANT]
+>
+> **Storybook tests run against the BUILT bundle, not source files.**
 
 #### Why Building is Required
 
@@ -346,81 +351,75 @@ formats:
 
 ### Testing Local Nimbus Changes in Other Repositories
 
-Want to test your local Nimbus code changes in another repo (like Merchant
-Center) _before_ publishing? `pnpm link --global` lets you do this by creating a
-direct connection (a symlink) between your local Nimbus and the other repo.
+To try your local Nimbus changes in another repository (such as Merchant Center)
+before you publish them, link your local `@commercetools/nimbus` package into
+that repository. These steps are written for pnpm 11.
 
-Follow these steps:
+> [!NOTE]
+>
+> The usual way to test changes in another repository is a canary release of
+> your branch, not local linking. See
+> [Publishing a PR canary](./docs/changeset-conventions.md#publishing-a-pr-canary).
 
-1.  **Build Nimbus:** Make sure Nimbus and its internal packages have been built
-    recently with your latest changes. (Via `pnpm build` command in the Nimbus
-    repo).
-
-2.  **Register Nimbus Locally:** In your Nimbus design system repository (at the
-    root folder), run:
-
-    ```bash
-    pnpm link --global
-    ```
-
-    - **What this does:** This tells your computer where your local Nimbus code
-      lives and registers it globally under its package name (`nimbus`). Think
-      of it like a temporary, local "publishing" step just for your machine.
-
-3.  **Connect Your Project to Local Nimbus:** In the target repository where you
-    want to _use_ your local Nimbus (such as Merchant Center), run:
+1.  **Build Nimbus.** The consumer repository uses the built files in
+    `packages/nimbus/dist`, so build before you link. In the root of your Nimbus
+    clone, run:
 
     ```bash
-    pnpm link --global nimbus
+    pnpm build
     ```
 
-    - **Important:** You'll need to run this command within the application you
-      want to use it in rather than at the root level - for example, in the
-      `application-project-settings` directory in the Merchant Center repo.
-    - **What this does:** This connects _this specific project_ to the local
-      Nimbus you just registered. It creates a special link (symlink) inside
-      this project's `node_modules` folder that points directly to your local
-      Nimbus code.
-    - _Verification:_ You can peek inside the target repo's `node_modules`
-      folder; you should see `nimbus` listed (often visually indicated as a
-      link).
+    After this first full build, you can rebuild only the Nimbus package, which
+    is faster:
 
-4.  **Import and Use:** Now, in your target repo's code, you can import and use
-    Nimbus components.
-
-````typescript
-    // Correct way to import after linking:
-    import {
-      Box,
-      Avatar,
-      NimbusProvider,
-      Button,
-      LoadingSpinner,
-    } from '../../../node_modules/nimbus/packages/nimbus'; // <-- This is a relative path to the symlink - you'll have to adjust the depth as needed.
-    // Use the components...
-    function MyComponent() {
-      return (
-        <NimbusProvider>
-          <Box>
-            <Button>Hello Nimbus!</Button>
-          </Box>
-        </NimbusProvider>
-      );
-    }
+    ```bash
+    pnpm --filter @commercetools/nimbus build
     ```
-5.  **Testing changes**: Make changes to your local Nimbus code, then run
-    `pnpm build` in Nimbus to rebuild. You should now see changes reflected in
-    the target repo.
 
-6. **Unlink when finished**:
+    Run `pnpm build` again when you change design tokens, icons or i18n
+    messages.
 
-   ```bash
-   # In the target project:
-   pnpm unlink -g nimbus
+2.  **Link Nimbus into the consumer repository.** In the root of the consumer
+    repository, run these two commands. Replace the path with the absolute path
+    to the `packages/nimbus` folder of your Nimbus clone:
 
-   # In the Nimbus repository:
-   pnpm unlink --global
-````
+    ```bash
+    pnpm link /absolute/path/to/nimbus/packages/nimbus
+    pnpm install
+    ```
+
+    - `pnpm link` adds an override for `@commercetools/nimbus` to the consumer's
+      `pnpm-workspace.yaml`. `pnpm install` then makes every package in the
+      consumer workspace use your local build.
+    - The commands change `package.json`, `pnpm-workspace.yaml` and
+      `pnpm-lock.yaml` in the consumer repository. These changes contain a path
+      on your machine, so do not commit them.
+    - To check the link, look at `node_modules/@commercetools/nimbus` in a
+      consumer package. It is a link to your `packages/nimbus` folder.
+
+3.  **Import Nimbus as usual.** Import from `@commercetools/nimbus`, the same
+    way as with the published package:
+
+    ```typescript
+    import { Button, NimbusProvider } from "@commercetools/nimbus";
+    ```
+
+4.  **Test your changes.** After each change in Nimbus, rebuild with
+    `pnpm --filter @commercetools/nimbus build`. The link points at your
+    `packages/nimbus` folder, so the consumer gets the new `dist` files without
+    linking again.
+
+5.  **Remove the link when you are finished.** In the root of the consumer
+    repository, restore the three changed files and reinstall:
+
+    ```bash
+    git checkout -- package.json pnpm-workspace.yaml pnpm-lock.yaml
+    pnpm install
+    ```
+
+    This also discards any other uncommitted changes in these three files, so
+    commit or stash those changes first. `pnpm unlink` alone is not enough: with
+    pnpm 11 it leaves the `link:` entry in `package.json` and `pnpm-lock.yaml`.
 
 ## 👥 Contributing
 
