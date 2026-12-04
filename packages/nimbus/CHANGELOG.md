@@ -1,5 +1,17 @@
 # @commercetools/nimbus
 
+## 3.9.1
+
+### Patch Changes
+
+- [#2217](https://github.com/commercetools/nimbus/pull/2217)
+  [`dfc3172`](https://github.com/commercetools/nimbus/commit/dfc31726a7ac1b98c2eab61c27381a70117545ac)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - Update runtime
+  dependencies: `@chakra-ui/react` and `@chakra-ui/cli` 3.37.0 → 3.38.0,
+  `react-hotkeys-hook` 5.3.3 → 5.4.0, `is-hotkey` 0.2.0 → 0.2.1 and `remend`
+  1.4.0 → 1.5.1. The `@chakra-ui/react` peer dependency range is `^3.38.0` now,
+  so consumers should use that version or newer.
+
 ## 3.9.0
 
 ### Minor Changes
