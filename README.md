@@ -86,18 +86,22 @@ All commands should be run from the repository root.
    pnpm nimbus:init
    ```
 
-> [!TIP] After switching branches you may hit phantom TypeScript errors from
-> stale caches or orphaned generated i18n files left behind by the other branch.
-> Run `pnpm nimbus:clean` for a fast, surgical fix — it clears caches (`.turbo`,
+> [!TIP]
+>
+> After switching branches you may hit phantom TypeScript errors from stale
+> caches or orphaned generated i18n files left behind by the other branch. Run
+> `pnpm nimbus:clean` for a fast, surgical fix — it clears caches (`.turbo`,
 > `.swc`, `*.tsbuildinfo`, …) and orphaned i18n without removing `node_modules`,
 > so the tree typechecks again immediately. For a guaranteed clean slate
 > (removes `node_modules` + all generated artifacts, then reinstalls and
 > rebuilds), run `pnpm nimbus:init`.
 
-> [!IMPORTANT] **Generated i18n files are not tracked in git.** After cloning or
-> switching branches, you must run `pnpm nimbus:init` or `pnpm build` to
-> generate the required `*.messages.ts` and `intl/*.ts` files. Without these
-> files, TypeScript compilation and Storybook will fail.
+> [!IMPORTANT]
+>
+> **Generated i18n files are not tracked in git.** After cloning or switching
+> branches, you must run `pnpm nimbus:init` or `pnpm build` to generate the
+> required `*.messages.ts` and `intl/*.ts` files. Without these files,
+> TypeScript compilation and Storybook will fail.
 
 ### Dependencies & supply chain security
 
@@ -213,8 +217,9 @@ pnpm test --coverage
 
 ### Testing Workflow (IMPORTANT)
 
-> [!IMPORTANT] **Storybook tests run against the BUILT bundle, not source
-> files.**
+> [!IMPORTANT]
+>
+> **Storybook tests run against the BUILT bundle, not source files.**
 
 #### Why Building is Required
 
