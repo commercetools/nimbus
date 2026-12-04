@@ -1,0 +1,67 @@
+---
+title: ButtonLink Component
+tab-title: Implementation
+tab-order: 3
+---
+
+## Getting started
+
+### Import
+
+```tsx
+import { ButtonLink, type ButtonLinkProps } from '@commercetools/nimbus';
+```
+
+### Basic usage
+
+Use **ButtonLink** when a control must navigate via a real URL (`href`) but look like a **Button** (`size`, `variant`, `colorPalette`).
+
+```jsx live-dev
+const App = () => (
+  <ButtonLink
+    href="https://commercetools.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    size="xs"
+    variant="outline"
+  >
+    Open docs
+  </ButtonLink>
+)
+```
+
+## When to use
+
+| Component | Use when |
+|-----------|----------|
+| `Button` | Fire an action (`onPress`), submit a form, or open a dialog. |
+| `Link` | Inline text navigation with underline styling. |
+| `Button` + `as="a"` | Anchor that still behaves like a button (`role="button"`, Space activates). |
+| `ButtonLink` | Real link semantics and browser link affordances with button chrome. |
+
+## Component requirements
+
+### Role
+
+ButtonLink renders as a native anchor (`<a>`) with the implicit `link` role. It shares Button visual props (`size`, `variant`, `colorPalette`) but follows link interaction via React Aria's `useLink`, not `useButton`.
+
+## Accessibility
+
+- Provide a visible text label or an `aria-label` when the control is icon-only.
+- For `target="_blank"`, include `rel="noopener noreferrer"`.
+- Use `isDisabled` to block navigation; the link exposes `aria-disabled` and suppresses activation.
+
+## API reference
+
+<PropsTable id="ButtonLink" />
+
+## Testing your implementation
+
+These examples demonstrate how to test your implementation when using ButtonLink in your application. As the component's internal functionality is already tested by Nimbus, these patterns help you verify your integration and application-specific logic.
+
+{{docs-tests: button-link.docs.spec.tsx}}
+
+## Resources
+
+- [Button Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-buttons-button--docs) — shared visual recipe
+- [React Aria Link](https://react-spectrum.adobe.com/react-aria/Link.html)
