@@ -159,9 +159,8 @@ removed):
 | All code-block files in `dist` (ES, CJS, maps, entry) | 675.9 KB                        |
 
 Final measurement, after all sections (patterns, docs, engine). Measured on
-2026-10-10 with four patterns; `CodeSnippetGroup`, `JsonSnippet` and
-`CommandSnippet` were removed afterwards and the numbers were not measured
-again:
+2026-10-10 with four patterns; three of them were removed afterwards and the
+numbers were not measured again:
 
 | Item                                                     | Value                           |
 | -------------------------------------------------------- | ------------------------------- |
@@ -192,8 +191,9 @@ A script created a Shiki 4.5.0 highlighter with `createHighlighterCoreSync`,
 
 - The result is not a Promise (synchronous use works).
 - Token colors are CSS variables, for example
-  `["import", "var(--code-token-keyword)"]`. These match the `--code-token-*`
-  names in the current recipe.
+  `["import", "var(--code-token-keyword)"]`. These matched the `--code-token-*`
+  names the recipe used at that time; the prefix comes from `variablePrefix`,
+  so it can be set to match the current `--code-block-token-*` names.
 - Bash works: `["npm", "var(--code-token-function)"]`.
 - Creating the highlighter took 2.6 ms. The first tsx highlight took 94.4 ms
   (Node 24.12.0, this machine; one run).
@@ -306,13 +306,13 @@ commerce-agents) are not checked out on this machine.
 | Feature                          | Sites found | Plan in this change                                           |
 | -------------------------------- | ----------- | ------------------------------------------------------------- |
 | Copy (with feedback)             | 15+         | v1                                                            |
-| Formatted JSON                   | 15+         | v1 (`JsonSnippet`)                                            |
+| Formatted JSON                   | 15+         | Compose with `CodeBlock`; pattern deferred (design Decision 10) |
 | Wrap long lines                  | 6           | v1                                                            |
 | Collapse / maximum lines         | 5           | v1                                                            |
-| Language or file switch          | 3           | v1 (`CodeSnippetGroup`)                                       |
+| Language or file switch          | 3           | Compose with `CodeBlock`; pattern deferred (design Decision 10) |
 | Download                         | 3           | v1                                                            |
 | Line numbers, highlight, ranges  | 3           | v1                                                            |
-| Commands (copy, optional prompt) | 3           | v1 (`CommandSnippet`)                                         |
+| Commands (copy, optional prompt) | 3           | Compose with `CodeBlock`; pattern deferred (design Decision 10) |
 | Diff                             | 2           | v1                                                            |
 | Word highlight                   | 4 fences    | v1                                                            |
 | Streaming                        | 2           | v1 (component is safe for it); Markdown switch is a follow-up |
@@ -323,7 +323,7 @@ commerce-agents) are not checked out on this machine.
 
 ## 4. Defects in the first version on this branch
 
-Found while analyzing commits `7009a6253`, `9551f9305`, `f06559639`.
+Found while analyzing the earlier, unreleased version on this branch.
 
 1. **Line-number gutter is not aligned.** The `lineNumber` slot has no width. A
    browser test with the recipe's CSS showed code starting at x=49px on line 9

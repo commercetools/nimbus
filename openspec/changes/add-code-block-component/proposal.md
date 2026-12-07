@@ -8,39 +8,32 @@ commands and multi-language snippets with hand-made `pre` blocks, and Nimbus
 `Markdown` renders code fences as plain text while its docs promise "a richer
 `CodeBlock`" as a fast-follow. See `research.md` for the evidence.
 
-The first version on this branch (a single props-driven `CodeBlock`) does not
-cover these needs: the copy button exists only inside the header, there is no
-title, wrap, collapse, download, diff or language switch, and `bash` gets no
-colors. The component is not released yet, so we can change its structure now at
-no cost to consumers.
-
 ## What Changes
 
-The code block becomes three layers, following the Component vs Pattern split in
+The code block has three layers, following the Component vs Pattern split in
 `docs/file-type-guidelines/component-vs-pattern.md`:
 
 - **Layer 1 — highlighting engine.** A small `CodeHighlighter` interface that
   turns code into lines of typed tokens. The default implementation,
   `createPrismHighlighter`, uses `refractor` (Prism grammars) with 14 bundled
-  languages, including `bash`, `diff` and `http`. Consumers can add languages
-  and aliases, or supply their own engine through `CodeHighlighterProvider`.
-  **BREAKING (unreleased):** `prism-react-renderer` is replaced by `refractor`.
+  languages, including `bash`, `diff` and `http`. Language names ignore letter
+  case. Consumers can add languages and aliases, or supply their own engine
+  through `CodeHighlighterProvider`.
 - **Layer 2 — `CodeBlock` compound component** (`src/components/code-block/`).
   Parts: `CodeBlock.Root`, `.Header`, `.Title`, `.LanguageLabel`, `.Actions`,
   `.CopyTrigger`, `.DownloadTrigger`, `.Content`, `.ExpandTrigger`, `.Footer`.
-  New capabilities on these parts: copy and download anywhere in the block,
-  title that names the region (a block is a landmark only when named), line ranges, added/removed lines, word highlight,
-  command prompts, wrap long lines, maximum lines with expand/collapse, and safe
-  updates for streamed code. **BREAKING (unreleased):** the flat `CodeBlock`
-  props API on this branch is removed; its behavior moves to the `CodeSnippet`
-  pattern.
+  Capabilities: copy and download anywhere in the block, a title that names the
+  region (a block is a landmark only when named), line numbers, line ranges,
+  added/removed lines, word highlight, command prompts with output lines (output
+  lines are left out when copying), wrap long lines, maximum lines with
+  expand/collapse, and safe updates for streamed code.
 - **Layer 3 — pattern** (`src/patterns/code/`), with a flat-props API and no
   own recipe:
-  - `CodeSnippet` — the default snippet: title, language label, copy, download,
-    and all line options.
-- Fixes found in the first version: aligned line-number gutter, no extra empty
-  line for a trailing newline, colors for `bash`, and correct keyboard order in
-  the docs.
+  - `CodeSnippet` — the default snippet: title, language label, copy and
+    download buttons, footer, line numbers with a start number, highlighted,
+    added and removed lines, word highlights, wrapping, and `maxLines` with
+    expand/collapse (controlled or uncontrolled).
+- Both `CodeBlock` and `CodeSnippet` ship as Beta.
 
 ## Capabilities
 
@@ -53,29 +46,38 @@ The code block becomes three layers, following the Component vs Pattern split in
 
 ### Modified Capabilities
 
-<!-- None. `nimbus-code` (inline Code) and `nimbus-markdown` are unchanged.
-     Switching Markdown code fences to CodeBlock is a separate follow-up change. -->
+(none)
+
+`nimbus-code` (the existing inline `Code` component) and `nimbus-markdown` are
+unchanged.
 
 ## Impact
 
 - **New code**: `packages/nimbus/src/components/code-block/` (compound
   component, highlighter, provider) and `packages/nimbus/src/patterns/code/`
   (one pattern), with stories, docs and consumer tests.
-- **Dependencies**: remove `prism-react-renderer` from
-  `packages/nimbus/package.json`; add `refractor` (`^5.0.0`). Measured engine
-  size: 24.1 KB gzip with 14 languages, compared with 26.2 KB gzip for
-  `prism-react-renderer` today. `pnpm check:bundle-size` and
+- **Dependencies**: add `refractor` `^5.0.0` (utils catalog) to
+  `packages/nimbus/package.json`. Measured engine size: 24.1 KB gzip with 14
+  languages (`research.md` §2). `pnpm check:bundle-size` and
   `pnpm check:package-shape` apply.
-- **Exports**: `CodeBlock`, `CodeHighlighterProvider`, `createPrismHighlighter`,
-  `defaultCodeLanguages` and their types from the components barrel;
-  `CodeSnippet` from the patterns barrel.
-- **Theme**: the `nimbusCodeBlock` slot recipe gets new slots; it stays
-  registered in `packages/nimbus/src/theme/slot-recipes/index.ts`.
-- **i18n**: new messages for download, show more / show less, marked-line
-  announcements, and copy failure; the unused
-  "Code block" region label is removed; requires `pnpm extract-intl`.
-- **Changeset**: the unreleased `add-code-block-component` changeset is
-  rewritten to describe the final API.
+- **Exports**: from the components barrel, `CodeBlock`,
+  `createPrismHighlighter`, `CodeHighlighterProvider` and the types
+  `CodeBlockRootProps`, `CodeBlockHeaderProps`, `CodeBlockTitleProps`,
+  `CodeBlockLanguageLabelProps`, `CodeBlockActionsProps`,
+  `CodeBlockCopyTriggerProps`, `CodeBlockDownloadTriggerProps`,
+  `CodeBlockContentProps`, `CodeBlockExpandTriggerProps`,
+  `CodeBlockExpandTriggerRenderProps`, `CodeBlockFooterProps`,
+  `CreatePrismHighlighterOptions`, `CodeHighlighterProviderProps`,
+  `CodeHighlighter`, `PrismLanguageDefinition`, `CodeLine`,
+  `CodeLineSelection` and `CodeToken`; from the patterns barrel, `CodeSnippet`
+  and `CodeSnippetProps`.
+- **Theme**: new `nimbusCodeBlock` slot recipe, registered in
+  `packages/nimbus/src/theme/slot-recipes/index.ts`.
+- **i18n**: 12 new `Nimbus.CodeBlock.*` messages (copy, copied, copy failed,
+  download, show more, show less, and start/end texts for highlighted, added and
+  removed lines); requires `pnpm extract-intl`.
+- **Changeset**: a minor changeset that introduces `CodeBlock` (Beta) and
+  `CodeSnippet` (Beta).
 - **Not changed here** (follow-up changes): Nimbus `Markdown` using `CodeBlock`
   for fences, the Nimbus docs app replacing `react-syntax-highlighter`, an
   optional Shiki engine entry point.

@@ -1,6 +1,6 @@
-> The previous task list (sections 1–15) built the first, single-component
-> version in commits `7009a6253`, `9551f9305` and `f06559639`. This list
-> replaces it. Reuse existing code, stories and docs where the task says so.
+> This list replaces the task list of an earlier, unreleased single-component
+> version on this branch. Reuse existing code, stories and docs where the task
+> says so.
 
 ## 1. Engine (Layer 1)
 
@@ -8,15 +8,16 @@
       the `utils` catalog) and run `pnpm install`. `prism-react-renderer` is
       removed in 4.9, together with the first-version code that imports it.
 - [x] 1.2 Create `code-block/highlighter/code-highlighter.types.ts` with
-      `CodeToken`, `CodeLine`, `CodeHighlighter`, `CodeLanguageDefinition` and
-      `CodeLineSelection`, each with JSDoc.
+      `CodeToken`, `CodeLine`, `CodeHighlighter`, the grammar type for
+      `additionalLanguages` and `CodeLineSelection`, each with JSDoc.
 - [x] 1.3 Create `code-block/highlighter/create-prism-highlighter.ts`: the
       shared `refractor/core` registry with a separate language and alias list
       per highlighter, the 14 default languages, the default aliases, `plaintext`/`text`/`txt` as no highlighting,
       `additionalLanguages`, `aliases`, `resolveLanguage`, and a hast-to-lines
       conversion that splits multi-line text nodes and keeps the token types of
       all ancestor elements.
-- [x] 1.4 Export `defaultCodeLanguages` (the default language ids).
+- [x] 1.4 Keep the default language ids in one list that
+      `createPrismHighlighter` uses (public surface: task 11.1).
 - [x] 1.5 Create `code-block/highlighter/code-highlighter-provider.tsx` with its
       context and a shared default highlighter; it renders no DOM element; set
       `displayName`.
@@ -47,9 +48,8 @@
 - [x] 3.1 Rewrite `code-block.recipe.ts` (slot recipe `nimbusCodeBlock`): slots
       for root, header, title, languageLabel, actions, trigger, content, pre,
       code, line, lineNumber, marker, prompt, lineContent, expandTrigger,
-      footer; token-class →
-      `--code-token-*` mapping from design Decision 3 including
-      `inserted`/`deleted`; highlighted start-edge bar and background;
+      footer; token-class → CSS variable mapping from design Decision 3
+      including `inserted`/`deleted`; highlighted start-edge bar and background;
       added/removed backgrounds; actions inside content in a column next to the
       scroll area; gutter width in `ch` (set by `Content`); wrap styles; `user-select: none` on
       numbers, prompts, markers and announcement text; extended 44×44px hit area
@@ -106,8 +106,7 @@
 - [x] 5.1 Extend `code-block.i18n.ts` with `copyFailed`, `downloadCode`,
       `showMore`, `showLess`, `highlightedLinesStart`, `highlightedLinesEnd`,
       `addedLinesStart`, `addedLinesEnd`, `removedLinesStart`,
-      `removedLinesEnd`; keep `copyCode`, `copied`; remove `regionLabel`
-      (unnamed blocks are not regions).
+      `removedLinesEnd`, next to `copyCode` and `copied` (12 messages).
 - [x] 5.2 Run `pnpm extract-intl` and confirm the generated files and `en`
       defaults.
 
@@ -174,7 +173,7 @@
 ## 9. Exports and release notes
 
 - [x] 9.1 `code-block/index.ts`: export `CodeBlock`, `CodeHighlighterProvider`,
-      `createPrismHighlighter`, `defaultCodeLanguages` and the public types.
+      `createPrismHighlighter` and the public types (final list: task 11.1).
 - [x] 9.2 Confirm `packages/nimbus/src/components/index.ts` and
       `packages/nimbus/src/patterns/index.ts` expose all new exports.
 - [x] 9.3 Rewrite `.changeset/add-code-block-component.md` for consumers: the
@@ -187,11 +186,76 @@
 - [x] 10.3 `pnpm test:unit` for the new utilities, hooks and highlighter —
       green.
 - [x] 10.4 `pnpm build`, then `pnpm typecheck:strict` — green.
-- [x] 10.5 `pnpm test:storybook` for `code-block.stories.tsx` and the four
-      pattern stories — green.
+- [x] 10.5 `pnpm test:storybook` for the four CodeBlock story files
+      (`code-block.stories.tsx`, `code-block.actions.stories.tsx`,
+      `code-block.highlighting.stories.tsx`, `code-block.lines.stories.tsx`)
+      and `code-snippet.stories.tsx` — green.
 - [x] 10.6 `pnpm check:package-shape` and `pnpm check:bundle-size` — within the
-      gates; record the engine size compared with `prism-react-renderer`.
+      gates. The last size measurement (`research.md` §2, 2026-10-10) was taken
+      before three patterns were removed and was not repeated afterwards.
 - [x] 10.7 Review with the `nimbus-reviewer` agent and fix all findings.
+
+## 11. Beta review follow-ups
+
+- [x] 11.1 Narrow the code block exports to the list in the "Import surface"
+      scenario of `specs/nimbus-code-block/spec.md` (default language list
+      internal) and rename the grammar type to `PrismLanguageDefinition`;
+      verify with `pnpm --filter @commercetools/nimbus typecheck:dev` and by
+      comparing `code-block/index.ts` with the scenario.
+- [x] 11.2 `CodeBlock.ExpandTrigger` accepts a node or a render function
+      `(renderProps: CodeBlockExpandTriggerRenderProps) => ReactNode` and
+      exports `CodeBlockExpandTriggerRenderProps`; verify with a play function
+      that checks both labels.
+- [x] 11.3 Document the token type names that get a color (spec "Token type
+      names") in the engineering docs; verify the list matches the recipe.
+- [x] 11.4 Rename the token CSS variables to `--code-block-token-*` in the
+      recipe and docs; verify that no `--code-token-` remains in
+      `packages/nimbus/src` and the dark-mode story passes.
+- [x] 11.5 Remove `isDisabled` from the copy, download and expand trigger
+      props; verify with `typecheck:dev` and the "No disabled state by default"
+      scenario.
+- [x] 11.6 Change `onCopyError` to `(error: Error) => void`; verify with a play
+      function that the failure callback receives an `Error`.
+- [x] 11.7 Document controlled expansion (`isExpanded`, `onExpandedChange`) for
+      `CodeSnippet`; verify with a story or docs example that uses it.
+- [x] 11.8 Copy leaves out the lines in `outputLines` (spec "Copied text leaves
+      out output lines"); verify with play functions for output lines, the
+      start number, the `text` prop and the full download.
+- [x] 11.9 Match language ids and aliases without regard to letter case,
+      including added ones, and show the label as given; verify with unit tests
+      for `TSX`, `Json`, `YML` and an added alias.
+- [x] 11.10 With an asynchronous highlighter, show new text at once and keep
+      the tokens of unchanged lines (spec "Asynchronous highlighters"); verify
+      with unit tests using a fake async highlighter, including a rejected
+      result.
+- [x] 11.11 Document and test the server-rendered region (spec "Region in
+      server-rendered HTML"); verify with a test that checks the server HTML
+      with `aria-label` and with only a `Title`.
+- [x] 11.12 Contrast measured in light and dark mode (WCAG 2.x)
+- [ ] 11.13 Light-mode syntax colours (string, number, function, tag, attr,
+      operator) and the word-highlight underline meet the contrast requirement;
+      colours to be chosen by design
+- [ ] 11.14 The shared Nimbus focus ring colour meets 3:1 (separate
+      design-system issue, outside this change)
+- [x] 11.15 Style props such as `maxH` on `CodeBlock.Content` cap the height
+      and the code scrolls inside it (spec "Height cap"); verify with a play
+      function that checks height and both scroll directions.
+- [ ] 11.16 Mark both components as Beta: `lifecycleState: Beta` in the
+      `.mdx` files, `@beta` JSDoc tags on the public exports, and the changeset;
+      verify on the docs site and in the built `.d.ts`.
+- [x] 11.17 Rewrite `code-block.docs.spec.tsx` and `code-snippet.docs.spec.tsx`
+      as consumer tasks; verify with `pnpm test:unit` for those files.
+- [x] 11.18 Put every `@docs-description` on one line; verify by searching the
+      `.docs.spec.tsx` files of both components.
+- [ ] 11.19 Plain-language pass over the CodeBlock and CodeSnippet docs;
+      verify that the docs build and the examples match the specs.
+- [x] 11.20 Add `utils/download-text.spec.ts` for the download helper; verify
+      with `pnpm test:unit`.
+- [x] 11.21 Add JSDoc to the code block hooks in `code-block/hooks/`; verify
+      that every exported hook has a JSDoc block.
+- [ ] 11.22 Align the description of the `copyCode` i18n message with its use;
+      verify after `pnpm extract-intl` that the generated files carry the new
+      description.
 
 ## Follow-up changes (not tracked in this change)
 

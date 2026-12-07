@@ -1,3 +1,7 @@
+## Purpose
+
+Lets consumers show highlighted source code with a title, language label, copy and download buttons and a footer by setting props on one component.
+
 ## ADDED Requirements
 
 ### Requirement: Pattern export
@@ -18,23 +22,39 @@ compound namespace) from `@commercetools/nimbus`, together with the
 
 `CodeSnippet` SHALL accept these props: `code` (required), `language`, `title`,
 `showLanguage` (default `true`), `showCopyButton` (default `true`),
-`downloadFileName`, `showLineNumbers`, `startLineNumber`, `highlightedLines`,
-`addedLines`, `removedLines`, `highlightedWords`, `wrapLongLines`, `maxLines`,
-`defaultExpanded`, `size`, `aria-label`, `onCopy`, `footer`, and style props for
-the root element. Each prop with the same name as a `CodeBlock` prop SHALL
+`downloadFileName`, `size`, `aria-label`, `onCopy`, `footer`, and style props
+for the root element. Each prop with the same name as a `CodeBlock` prop SHALL
 behave as specified for `CodeBlock`.
 
 #### Scenario: Minimal usage
 
 - **WHEN** `<CodeSnippet code={src} language="tsx" />` is rendered
-- **THEN** a highlighted code region is shown with a header that contains the
+- **THEN** a highlighted code block is shown with a header that contains the
   language label "tsx" and a copy button
+
+#### Scenario: Compact size
+
+- **WHEN** `size="sm"` is set
+- **THEN** the snippet uses the `sm` size of `CodeBlock`
+
+### Requirement: Line options
+
+`CodeSnippet` SHALL accept the line options `showLineNumbers`,
+`startLineNumber`, `highlightedLines`, `addedLines`, `removedLines`,
+`highlightedWords` and `wrapLongLines`, and SHALL pass them unchanged to
+`CodeBlock.Content`.
 
 #### Scenario: Line options are forwarded
 
 - **WHEN** `showLineNumbers`, `startLineNumber={42}` and
   `highlightedLines={[43]}` are set
 - **THEN** the numbers start at 42 and the line numbered 43 is highlighted
+
+#### Scenario: Wrapping is forwarded
+
+- **WHEN** `wrapLongLines` is set and a long line is rendered in a 400px
+  container
+- **THEN** the line wraps instead of scrolling horizontally
 
 ### Requirement: Internal composition
 
@@ -52,9 +72,9 @@ recipe.
 `CodeSnippet` SHALL render a `CodeBlock.Header` when `title` is set or the
 language label is shown (`showLanguage` is `true` and a `language` is set). The
 header SHALL contain the title (if set), the language label (if shown), and the
-actions. When no header is rendered, the
-actions SHALL float inside `CodeBlock.Content`. When neither the copy button nor
-the download button is shown, no actions container SHALL be rendered.
+actions. When no header is rendered, the actions SHALL float inside
+`CodeBlock.Content`. When neither the copy button nor the download button is
+shown, no actions container SHALL be rendered.
 
 #### Scenario: Title and language
 
@@ -101,3 +121,20 @@ When `maxLines` is set and the code has more lines, `CodeSnippet` SHALL render a
 
 - **WHEN** a 40-line snippet has `maxLines={12}`
 - **THEN** 12 lines and a "Show more" button are rendered
+
+#### Scenario: Long snippet starts expanded
+
+- **WHEN** a 40-line snippet has `maxLines={12}` and `defaultExpanded`
+- **THEN** 40 lines and a "Show less" button are rendered
+
+### Requirement: Controlled expanded state
+
+`CodeSnippet` SHALL accept `isExpanded` with `onExpandedChange` to control the
+expanded state, with the same behavior as on `CodeBlock.Root`.
+
+#### Scenario: Parent controls expansion
+
+- **WHEN** a 40-line snippet has `maxLines={12}`, `isExpanded={false}` and
+  `onExpandedChange`, and the user activates "Show more"
+- **THEN** `onExpandedChange` is called with `true` and the snippet stays
+  collapsed until `isExpanded` becomes `true`
