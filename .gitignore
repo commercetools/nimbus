@@ -17,6 +17,11 @@ lerna-debug.log*
 
 .cache
 
+# Vitest caches and local reporter / IDE output
+**/.vitest/
+**/.vitest-cache/
+**/.vitest-cache-dev/
+
 # Diagnostic reports (https://nodejs.org/api/report.html)
 
 report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json

@@ -230,6 +230,17 @@ overrides:
   # locale name). Parents allow it (ui-kit peer `2.x`, moment-timezone ^2.29.4),
   # but the lockfile held 2.30.1.
   moment: ">=2.31.0"
+  # >=7.1.0 fixes GHSA-ghv9-86vm-4v8m (CVE-2026-137199) and GHSA-m6qr-m48x-3xhh
+  # (CVE-2026-137198). Every parent range (^7.0.x) allows it except
+  # @fission-ai/openspec, which pins 7.0.6 exactly. Capped <8 so a later major
+  # is a deliberate change.
+  cross-spawn: ">=7.1.0 <8"
+  # >=5.51.3 fixes GHSA-6jpm-p5cq-9q44 (CVE-2026-140012). @preconstruct/cli
+  # asks for ^5.16.8, which allows it, but the lockfile held 5.44.0 / 5.51.2.
+  terser: ">=5.51.3 <6"
+  # >=8.23.0 fixes GHSA-37g9-w4hg-h9qr (CVE-2026-140009). storybook (^8.21.1)
+  # and ink (^8.18.0) allow it, but the lockfile held 8.22.0.
+  ws: ">=8.23.0 <9"
 
 catalogs:
   tooling:
