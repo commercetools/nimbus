@@ -133,8 +133,9 @@ overrides:
   # >=4.13.5 clears GHSA-crvj-82cr-hjcx (query parser reads parameters after
   # the URL fragment), GHSA-g6gw-c38x-mqfc (unbounded dot-notation nesting in
   # parseBody()) and GHSA-gqvv-2mrq-wpjv (toSSG() writes outside the output
-  # directory).
-  hono: ">=4.13.5"
+  # directory); >=4.13.16 clears the 4.13.x advisories CVE-2026-126355 to
+  # CVE-2026-126359 (Dependabot #261 to #265).
+  hono: ">=4.13.16"
   esbuild: ">=0.28.1"
   shell-quote: ">=1.11.0"
   # >=2.14.2 fixes GHSA-587h-7wmj-h5pm (fs.existsSync() check bypassed on
@@ -153,11 +154,14 @@ overrides:
   sharp: "^0.35.5"
   "@babel/core": "catalog:tooling"
   # >=1.19.15 fixes GHSA-frvp-7c67-39w9 (path traversal in serve-static on
-  # Windows via encoded backslash). Capped <2 deliberately: 2.x is a major
-  # (raises the Node floor to >=20), and an open floor WOULD reach it —
-  # 1.19.13 only survived because pnpm leaves a locked version alone while
+  # Windows via encoded backslash). >=2.1.3 also clears the 1.x-and-2.1.2-or-older
+  # advisories (CVE-2026-118663 for 1.19.10 to 2.1.2, CVE-2026-126210 for
+  # <1.19.18); the 1.x line has no fix for the first one. 2.x is a major (raises
+  # the Node floor to >=20); every parent allows it (@modelcontextprotocol/sdk
+  # ^1.19.9 || ^2.0.5, @modelcontextprotocol/inspector ^2.0.12). Capped <3 so a
+  # later major is a deliberate change. pnpm leaves a locked version alone while
   # it still satisfies its spec, so changing the floor forces re-resolution.
-  "@hono/node-server": "<3"
+  "@hono/node-server": ">=2.1.3 <3"
   # >=4.1.5 fixes the 4.x host-confusion / SSRF cluster: GHSA-7p8r-x3mc-p8w7
   # (backslash authority introducer), GHSA-jqff-g426-hqxp (percent-encoded
   # scheme normalization), GHSA-fph4-wmhf-6fwf (repeated hostname
@@ -226,6 +230,17 @@ overrides:
   # locale name). Parents allow it (ui-kit peer `2.x`, moment-timezone ^2.29.4),
   # but the lockfile held 2.30.1.
   moment: ">=2.31.0"
+  # >=7.1.0 fixes GHSA-ghv9-86vm-4v8m (CVE-2026-137199) and GHSA-m6qr-m48x-3xhh
+  # (CVE-2026-137198). Every parent range (^7.0.x) allows it except
+  # @fission-ai/openspec, which pins 7.0.6 exactly. Capped <8 so a later major
+  # is a deliberate change.
+  cross-spawn: ">=7.1.0 <8"
+  # >=5.51.3 fixes GHSA-6jpm-p5cq-9q44 (CVE-2026-140012). @preconstruct/cli
+  # asks for ^5.16.8, which allows it, but the lockfile held 5.44.0 / 5.51.2.
+  terser: ">=5.51.3 <6"
+  # >=8.23.0 fixes GHSA-37g9-w4hg-h9qr (CVE-2026-140009). storybook (^8.21.1)
+  # and ink (^8.18.0) allow it, but the lockfile held 8.22.0.
+  ws: ">=8.23.0 <9"
 
 catalogs:
   tooling:
@@ -234,65 +249,65 @@ catalogs:
     # CI's `openspec validate --all --strict`. Bump it in its own PR.
     "@fission-ai/openspec": 1.15.0
     eslint-plugin-react-hooks: ^7.1.1
-    globals: ^17.13.0
-    glob: ^13.0.6
+    globals: ^17.15.0
+    glob: ^13.0.7
     typescript: ~5.9.3
-    typescript-eslint: ^8.72.0
+    typescript-eslint: ^8.74.0
     tsup: ^8.5.1
     tsx: ^4.23.15
     "@arethetypeswrong/cli": ^0.18.5
     publint: ^0.3.25
-    "@commercetools-frontend/ui-kit": ^20.6.7
-    "@modelcontextprotocol/inspector": ^2.12.0
-    "@babel/core": ^7.29.7
-    "@babel/runtime": ^7.29.10
-    "@babel/preset-typescript": ^7.29.7
+    "@commercetools-frontend/ui-kit": ^20.6.8
+    "@modelcontextprotocol/inspector": ^2.17.0
+    "@babel/core": ^7.29.16
+    "@babel/runtime": ^7.29.16
+    "@babel/preset-typescript": ^7.29.16
     "@eslint/js": ^10.0.1
     "@react-types/shared": ^3.37.0
-    eslint: ^10.13.0
-    eslint-config-prettier: ^10.1.8
+    eslint: ^10.16.0
+    eslint-config-prettier: ^10.1.9
     eslint-plugin-prettier: ^5.5.7
-    eslint-plugin-react-refresh: ^0.5.7
-    express-rate-limit: ^8.7.1
-    prettier: ^3.9.10
+    eslint-plugin-react-refresh: ^0.5.8
+    express-rate-limit: ^8.7.5
+    prettier: ^3.10.1
     "@preconstruct/cli": ^2.9.0
     # Never below 2.31.1: earlier versions misread npm 12's array-wrapped `npm info --json` and republish live versions.
     "@changesets/cli": 3.0.3
-    "@vitejs/plugin-react": ^6.1.2
+    "@vitejs/plugin-react": ^6.3.1
     "@vitejs/plugin-react-swc": ^4.3.3
-    vite: ^8.3.5
-    webpack: ^5.112.2
-    webpack-cli: ^7.2.3
+    vite: ^8.4.1
+    webpack: ^5.113.0
+    webpack-cli: ^7.3.1
     vite-bundle-analyzer: ^1.3.9
     vite-plugin-dts: ^5.1.2
-    rollup: ^4.65.0
-    "@vitest/browser": ^5.0.5
-    "@vitest/browser-playwright": ^5.0.5
-    "@vitest/coverage-v8": ^5.0.5
+    rollup: ^4.69.2
+    "@vitest/browser": ^5.1.2
+    "@vitest/browser-playwright": ^5.1.2
+    "@vitest/coverage-v8": ^5.1.2
     "@testing-library/dom": 10.4.2
     "@testing-library/jest-dom": ^7.0.1
-    "@testing-library/user-event": ^14.6.8
+    "@testing-library/user-event": ^14.6.14
     "@testing-library/react": ^16.3.3
-    playwright: 1.64.1
-    vitest: ^5.0.5
-    axe-core: ^4.14.0
-    "@typescript-eslint/types": ^8.72.0
-    "@typescript-eslint/typescript-estree": ^8.72.0
+    playwright: 1.65.2
+    vitest: ^5.1.2
+    axe-core: ^4.14.1
+    "@typescript-eslint/types": ^8.74.0
+    "@typescript-eslint/typescript-estree": ^8.74.0
     react-docgen-typescript: ^2.4.0
-    storybook: ^10.6.3
-    eslint-plugin-storybook: ^10.6.3
-    "@storybook/addon-a11y": ^10.6.3
-    "@storybook/addon-docs": ^10.6.3
-    "@storybook/addon-vitest": ^10.6.3
-    "@storybook/react-vite": ^10.6.3
+    storybook: ^10.6.10
+    eslint-plugin-storybook: ^10.6.10
+    "@storybook/addon-a11y": ^10.6.10
+    "@storybook/addon-docs": ^10.6.10
+    "@storybook/addon-vitest": ^10.6.10
+    "@storybook/react-vite": ^10.6.10
     "@vueless/storybook-dark-mode": ^10.0.8
-    "@github-ui/storybook-addon-performance-panel": ^1.3.1
-    chromatic: ^18.13.3
+    "@github-ui/storybook-addon-performance-panel": ^1.3.2
+    chromatic: ^18.15.5
     # Held on 30.0.x: jsdom 30.1 moved Blob internals to a private field, which
     # breaks vitest's jsdom URL.createObjectURL shim ("reading '_bytes'").
     # Move to ^30.1 once a vitest release fixes vitest-dev/vitest#11336.
     jsdom: ~30.0.1
-    "rollup-plugin-visualizer": ^7.1.1
+    "rollup-plugin-visualizer": ^7.3.0
   react:
     "@types/react": ^19.3.0
     "@types/react-dom": ^19.3.0
@@ -300,8 +315,8 @@ catalogs:
     react-dom: ^19.0.0
     "@emotion/react": ^11.14.0
     "@emotion/is-prop-valid": ^1.4.0
-    "@chakra-ui/cli": ^3.37.0
-    "@chakra-ui/react": ^3.37.0
+    "@chakra-ui/cli": ^3.38.0
+    "@chakra-ui/react": ^3.38.0
     next-themes: ^0.4.6
     react-aria: 3.53.1
     react-aria-components: 1.22.1
@@ -312,21 +327,21 @@ catalogs:
     "@internationalized/date": ^3.12.4
     "@internationalized/string": ^3.2.10
     "@internationalized/string-compiler": ^3.4.1
-    react-hotkeys-hook: ^5.3.3
+    react-hotkeys-hook: ^5.4.0
     react-use: ^17.6.1
     use-debounce: ^10.1.1
   utils:
     dequal: ^2.0.3
-    dotenv: ^18.0.9
-    dompurify: ^3.4.17
+    dotenv: ^18.0.10
+    dompurify: ^3.5.0
     lodash: ^4.18.1
-    "@types/lodash": ^4.17.27
-    "@types/node": ^26.6.5
+    "@types/lodash": ^4.17.28
+    "@types/node": ^26.6.11
     zod: ^4.6.7
     escape-html: ^1.0.3
     "@types/escape-html": ^1.0.4
     gray-matter: ^4.0.3
-    is-hotkey: ^0.2.0
+    is-hotkey: ^0.2.1
     "@types/is-hotkey": ^0.1.10
     is-plain-obj: ^4.1.0
     react-intl: ^7.1.14
@@ -339,9 +354,9 @@ catalogs:
   markdown:
     react-markdown: ^10.1.0
     remark-gfm: ^4.0.1
-    remend: ^1.4.0
+    remend: ^1.5.1
     remark: ^15.0.1
-    remark-flexible-toc: ^1.3.0
+    remark-flexible-toc: ^1.3.4
     to-vfile: ^8.0.0
   # Chart components. recharts and react-is (a peer dependency of recharts) are
   # regular dependencies of @commercetools/nimbus, so consumers install them
@@ -354,7 +369,7 @@ catalogs:
   # Private docs-app pins — not published to npm. Exact versions (no ^ or ~) so
   # Renovate updates are explicit PRs rather than silent range expansion.
   apps:
-    "@huggingface/transformers": 4.3.1
+    "@huggingface/transformers": 4.3.2
     "@mdx-js/mdx": 3.1.1
     "@types/mdx": 2.0.14
     "@types/react-syntax-highlighter": 15.5.13
@@ -362,7 +377,7 @@ catalogs:
     chokidar: 6.0.0
     fuse.js: 7.5.0
     github-slugger: 2.0.0
-    jotai: 3.0.2
+    jotai: 3.1.0
     prism-react-renderer: 2.4.1
     react-live: 4.1.8
     react-router: 8.5.3

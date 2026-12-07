@@ -1,8 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { DataTable, NimbusProvider, Box } from "@commercetools/nimbus";
-import type { DataTableColumnItem, DataTableRowItem } from "./data-table.types";
+import { createRef, useState } from "react";
+import {
+  DataTable,
+  NimbusProvider,
+  Box,
+  useDragAndDrop,
+  createArrayHandlers,
+} from "@commercetools/nimbus";
+import type {
+  DataTableApi,
+  DataTableColumnItem,
+  DataTableRowItem,
+} from "./data-table.types";
 
 // Sample test data
 const columns: DataTableColumnItem[] = [
@@ -1209,5 +1220,296 @@ describe("DataTable.Manager - Custom settings", () => {
       expect(screen.getByTestId("custom-panel")).toBeInTheDocument();
       expect(screen.getByText("Custom Panel Content")).toBeInTheDocument();
     });
+  });
+});
+
+/**
+ * @docs-section per-row-drag
+ * @docs-title Per-Row Drag Tests
+ * @docs-description Test that only rows in draggableKeys can be dragged, and that fixed rows keep working
+ * @docs-order 15
+ */
+describe("DataTable - Per-row drag", () => {
+  const DragTable = ({
+    draggableKeys,
+    onReorderKeys = vi.fn(),
+    onRowAction = vi.fn(),
+  }: {
+    draggableKeys?: Set<string>;
+    onReorderKeys?: (keys: string[], targetKey: string) => void;
+    onRowAction?: (row: DataTableRowItem) => void;
+  }) => {
+    const [tableRows, setTableRows] = useState<DataTableRowItem[]>(rows);
+    const handlers = createArrayHandlers(setTableRows, (row) => row.id);
+    const { dragAndDropHooks } = useDragAndDrop({
+      ...handlers,
+      onReorder(keys, target) {
+        onReorderKeys(
+          [...keys].map(String),
+          String((target as { key: unknown }).key)
+        );
+        handlers.onReorder?.(keys, target);
+      },
+    });
+    return (
+      <NimbusProvider>
+        <DataTable
+          columns={columns}
+          rows={tableRows}
+          draggableKeys={draggableKeys}
+          onRowAction={onRowAction}
+          dragAndDropHooks={dragAndDropHooks}
+          aria-label="Team members"
+        />
+      </NimbusProvider>
+    );
+  };
+
+  /** Names of the data rows, top to bottom. */
+  const rowOrder = () =>
+    screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => /Alice|Bob|Carol/.exec(row.textContent ?? "")?.[0]);
+
+  /** Focuses a row's drag button and presses Enter to pick the row up. */
+  const pickUp = async (
+    user: ReturnType<typeof userEvent.setup>,
+    rowName: RegExp
+  ) => {
+    const row = screen.getByRole("row", { name: rowName });
+    row.focus();
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(
+        within(row).getByRole("button", { name: /drag to reorder/i })
+      ).toHaveFocus()
+    );
+    await user.keyboard("{Enter}");
+  };
+
+  it("renders an enabled drag button only in rows listed in draggableKeys", () => {
+    render(<DragTable draggableKeys={new Set(["2"])} />);
+
+    const enabled = screen.getAllByRole("button", { name: /drag to reorder/i });
+    expect(enabled).toHaveLength(1);
+    expect(
+      within(screen.getByRole("row", { name: /Bob Smith/ })).getByRole(
+        "button",
+        { name: /drag to reorder/i }
+      )
+    ).toBeInTheDocument();
+
+    // Every other row has a disabled drag button that is visually hidden.
+    const disabled = screen.getAllByRole("button", {
+      name: /cannot be reordered/i,
+    });
+    expect(disabled).toHaveLength(rows.length - 1);
+    disabled.forEach((button) => expect(button).toBeDisabled());
+  });
+
+  it("renders only disabled drag buttons when draggableKeys is empty", () => {
+    render(<DragTable draggableKeys={new Set()} />);
+
+    expect(
+      screen.queryByRole("button", { name: /drag to reorder/i })
+    ).toBeNull();
+    const disabled = screen.getAllByRole("button", {
+      name: /cannot be reordered/i,
+    });
+    expect(disabled).toHaveLength(rows.length);
+    disabled.forEach((button) => expect(button).toBeDisabled());
+  });
+
+  it("reorders the draggable row by keyboard and reports only its key", async () => {
+    const user = userEvent.setup();
+    const onReorderKeys = vi.fn();
+    render(
+      <DragTable draggableKeys={new Set(["2"])} onReorderKeys={onReorderKeys} />
+    );
+    expect(rowOrder()).toEqual(["Alice", "Bob", "Carol"]);
+
+    // Pick up Bob, move the drop position down past Carol, and drop.
+    await pickUp(user, /Bob Smith/);
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Enter}");
+
+    await waitFor(() => expect(rowOrder()).toEqual(["Alice", "Carol", "Bob"]));
+    expect(onReorderKeys).toHaveBeenCalledTimes(1);
+    expect(onReorderKeys).toHaveBeenCalledWith(["2"], "3");
+  });
+
+  it("keeps fixed rows in the arrow-key order and activates them with Enter", async () => {
+    const user = userEvent.setup();
+    const onRowAction = vi.fn();
+    render(
+      <DragTable draggableKeys={new Set(["2"])} onRowAction={onRowAction} />
+    );
+
+    const alice = screen.getByRole("row", { name: /Alice Johnson/ });
+    alice.focus();
+    await user.keyboard("{ArrowDown}");
+    await waitFor(() =>
+      expect(screen.getByRole("row", { name: /Bob Smith/ })).toHaveFocus()
+    );
+    await user.keyboard("{ArrowDown}");
+    await waitFor(() =>
+      expect(screen.getByRole("row", { name: /Carol Williams/ })).toHaveFocus()
+    );
+
+    // Enter on a fixed row runs the row action. It does not pick the row up.
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(onRowAction).toHaveBeenCalledTimes(1));
+    expect(onRowAction).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "3" })
+    );
+    expect(rowOrder()).toEqual(["Alice", "Bob", "Carol"]);
+  });
+});
+
+/**
+ * @docs-section scroll-to-row
+ * @docs-title Scroll To Row Tests
+ * @docs-description Test scrollToRow through apiRef: the result for shown and unknown rows, ignoring AbortError, and moving focus
+ * @docs-order 16
+ */
+describe("DataTable - Scroll to row", () => {
+  const renderTable = () => {
+    const apiRef = createRef<DataTableApi>();
+    render(
+      <NimbusProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          apiRef={apiRef}
+          aria-label="Team members"
+        />
+      </NimbusProvider>
+    );
+    return apiRef;
+  };
+
+  const getApi = async (apiRef: ReturnType<typeof renderTable>) => {
+    await waitFor(() => expect(apiRef.current).not.toBeNull());
+    return apiRef.current as DataTableApi;
+  };
+
+  it("resolves true for a row that is shown", async () => {
+    const api = await getApi(renderTable());
+
+    await expect(api.scrollToRow("2")).resolves.toBe(true);
+  });
+
+  it("resolves false for a key that is not a row", async () => {
+    const api = await getApi(renderTable());
+
+    await expect(api.scrollToRow("unknown-key")).resolves.toBe(false);
+  });
+
+  it("ignores the AbortError of a call that a newer call replaced", async () => {
+    const api = await getApi(renderTable());
+
+    // Add the catch when you make the call. A newer call rejects the older
+    // one with an AbortError, and that is not an error in your code.
+    const scrollTo = (key: string) =>
+      api.scrollToRow(key).catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return false;
+        }
+        throw error;
+      });
+
+    const replaced = scrollTo("1");
+    const latest = scrollTo("3");
+
+    await expect(replaced).resolves.toBe(false);
+    await expect(latest).resolves.toBe(true);
+  });
+
+  it("moves focus to the row only with focus: true", async () => {
+    const api = await getApi(renderTable());
+    const bob = screen.getByRole("row", { name: /Bob Smith/ });
+
+    await api.scrollToRow("2");
+    expect(bob).not.toHaveFocus();
+
+    await api.scrollToRow("2", { focus: true });
+    await waitFor(() => expect(bob).toHaveFocus());
+  });
+
+  it("returns the scrolling element from getScrollContainer", async () => {
+    const apiRef = createRef<DataTableApi>();
+    const rootRef = createRef<HTMLDivElement>();
+    render(
+      <NimbusProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          ref={rootRef}
+          apiRef={apiRef}
+          aria-label="Team members"
+        />
+      </NimbusProvider>
+    );
+    const api = await getApi(apiRef);
+
+    expect(api.getScrollContainer()).toBe(rootRef.current);
+  });
+});
+
+/**
+ * @docs-section sticky-rows
+ * @docs-title Sticky Rows Tests
+ * @docs-description Test that rows in stickyRows are marked as sticky, and that rows do not stick without maxHeight
+ * @docs-order 17
+ */
+describe("DataTable - Sticky rows", () => {
+  const renderTable = ({
+    maxHeight,
+    stickyRows,
+  }: {
+    maxHeight?: string;
+    stickyRows?: Set<string>;
+  }) =>
+    render(
+      <NimbusProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          maxHeight={maxHeight}
+          stickyRows={stickyRows}
+          size="md"
+          aria-label="Team members"
+        />
+      </NimbusProvider>
+    );
+
+  it("marks the rows in stickyRows as sticky", () => {
+    renderTable({ maxHeight: "300px", stickyRows: new Set(["2"]) });
+
+    expect(screen.getByRole("row", { name: /Bob Smith/ })).toHaveAttribute(
+      "data-sticky-row"
+    );
+    expect(
+      screen.getByRole("row", { name: /Alice Johnson/ })
+    ).not.toHaveAttribute("data-sticky-row");
+  });
+
+  it("makes no row sticky without stickyRows", () => {
+    renderTable({ maxHeight: "300px" });
+
+    expect(document.querySelector("[data-sticky-row]")).toBeNull();
+  });
+
+  it("makes no row sticky without maxHeight, and warns in development", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    renderTable({ stickyRows: new Set(["2"]) });
+
+    expect(document.querySelector("[data-sticky-row]")).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("`stickyRows` has no effect without `maxHeight`")
+    );
+    warn.mockRestore();
   });
 });
