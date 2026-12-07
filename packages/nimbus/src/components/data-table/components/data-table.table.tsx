@@ -14,6 +14,11 @@ import type { DataTableTableSlotProps } from "../data-table.types";
 import { dataTableMessagesStrings } from "../data-table.messages";
 import { useDevWarning } from "../hooks";
 import { restrictDraggableItem } from "../utils/drag.utils";
+import {
+  hasNativeDragAutoScroll,
+  useDragAutoScroll,
+  withoutReactAriaAutoScroll,
+} from "../hooks/use-drag-auto-scroll";
 
 /**
  * DataTable.Table - The main table element that wraps the header and body components
@@ -57,18 +62,41 @@ export const DataTableTable = function DataTableTable({
     "[Nimbus] DataTable: `draggableKeys` has no effect without `dragAndDropHooks`. Pass `dragAndDropHooks` from `useDragAndDrop`, or remove `draggableKeys`."
   );
 
+  // Safari on macOS does not scroll while a row is dragged near the edge of the
+  // scroll area, and React Aria's replacement scrolls the wrong way in a table.
+  // There, the table scrolls itself, and React Aria's auto-scroll is kept off.
+  const replacesDragAutoScroll =
+    !!dragAndDropHooksProp && !hasNativeDragAutoScroll();
+  useDragAutoScroll({ tableRef: localRef, isEnabled: replacesDragAutoScroll });
+
   // React Aria has no per-row drag switch, so `useDraggableItem` is wrapped
   // to disable rows outside `draggableKeys` (see `restrictDraggableItem`).
   const dragAndDropHooks = useMemo(() => {
-    const useDraggableItem = dragAndDropHooksProp?.useDraggableItem;
-    if (!dragAndDropHooksProp || !useDraggableItem || !draggableKeys) {
-      return dragAndDropHooksProp;
+    if (!dragAndDropHooksProp) return dragAndDropHooksProp;
+    let hooks = dragAndDropHooksProp;
+
+    const useDraggableItem = hooks.useDraggableItem;
+    if (useDraggableItem && draggableKeys) {
+      hooks = {
+        ...hooks,
+        useDraggableItem: restrictDraggableItem(
+          useDraggableItem,
+          draggableKeys
+        ),
+      };
     }
-    return {
-      ...dragAndDropHooksProp,
-      useDraggableItem: restrictDraggableItem(useDraggableItem, draggableKeys),
-    };
-  }, [dragAndDropHooksProp, draggableKeys]);
+
+    const useDroppableCollection = hooks.useDroppableCollection;
+    if (useDroppableCollection && replacesDragAutoScroll) {
+      hooks = {
+        ...hooks,
+        useDroppableCollection: withoutReactAriaAutoScroll(
+          useDroppableCollection
+        ),
+      };
+    }
+    return hooks;
+  }, [dragAndDropHooksProp, draggableKeys, replacesDragAutoScroll]);
 
   const { selectedKeys, defaultSelectedKeys, onSelectionChange } =
     useTableSelectionContext();
