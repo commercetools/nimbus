@@ -4,7 +4,6 @@ import { LocalizedStringDictionary } from "@internationalized/string";
 import {
   CodeBlock,
   type CodeBlockRootProps,
-  type CodeBlockContentProps,
   Box,
   NimbusI18nProvider,
   Stack,
@@ -74,28 +73,18 @@ const getMessage = (key: string, locale: string): string => {
 };
 
 /**
- * Story args: the props of `CodeBlock.Root`, the line options of
- * `CodeBlock.Content`, and `onCopy` of `CodeBlock.CopyTrigger`.
+ * Story args: the props of `CodeBlock.Root`, including its line options, and
+ * `onCopy` of `CodeBlock.CopyTrigger`.
  */
-type CodeBlockStoryArgs = CodeBlockRootProps &
-  Pick<
-    CodeBlockContentProps,
-    "showLineNumbers" | "startLineNumber" | "highlightedLines"
-  > & {
-    onCopy?: () => void;
-  };
+type CodeBlockStoryArgs = CodeBlockRootProps & {
+  onCopy?: () => void;
+};
 
 /**
  * The layout most stories use: a header with the language label and a copy
  * button, then the content.
  */
-const DefaultLayout = ({
-  showLineNumbers,
-  startLineNumber,
-  highlightedLines,
-  onCopy,
-  ...rootProps
-}: CodeBlockStoryArgs) => (
+const DefaultLayout = ({ onCopy, ...rootProps }: CodeBlockStoryArgs) => (
   <CodeBlock.Root {...rootProps}>
     <CodeBlock.Header>
       <CodeBlock.LanguageLabel />
@@ -103,11 +92,7 @@ const DefaultLayout = ({
         <CodeBlock.CopyTrigger onCopy={onCopy} />
       </CodeBlock.Actions>
     </CodeBlock.Header>
-    <CodeBlock.Content
-      showLineNumbers={showLineNumbers}
-      startLineNumber={startLineNumber}
-      highlightedLines={highlightedLines}
-    />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 );
 
@@ -135,7 +120,7 @@ const meta: Meta<CodeBlockStoryArgs> = {
     },
     showLineNumbers: {
       control: { type: "boolean" },
-      description: "Whether to show per-line number gutter (Content).",
+      description: "Whether to show per-line number gutter.",
     },
     startLineNumber: {
       control: { type: "number" },
@@ -949,6 +934,11 @@ const FullBlock = ({
     language="tsx"
     size={size}
     aria-label={ariaLabel}
+    showLineNumbers
+    highlightedLines={[3]}
+    addedLines={[4]}
+    removedLines={[5]}
+    highlightedWords={["variant", "App"]}
   >
     <CodeBlock.Header>
       <CodeBlock.Title>app.tsx</CodeBlock.Title>
@@ -958,13 +948,7 @@ const FullBlock = ({
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
     </CodeBlock.Header>
-    <CodeBlock.Content
-      showLineNumbers
-      highlightedLines={[3]}
-      addedLines={[4]}
-      removedLines={[5]}
-      highlightedWords={["variant", "App"]}
-    />
+    <CodeBlock.Content />
     <CodeBlock.Footer>Requires Nimbus 3 or later.</CodeBlock.Footer>
   </CodeBlock.Root>
 );
@@ -981,8 +965,10 @@ const CommandBlock = ({
     language="bash"
     size={size}
     aria-label={ariaLabel}
+    prompt="$"
+    outputLines={[2]}
   >
-    <CodeBlock.Content prompt="$" outputLines={[2]}>
+    <CodeBlock.Content>
       <CodeBlock.Actions>
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
@@ -1045,12 +1031,14 @@ export const HighlightBandScrolled: Story = {
   parameters: { chromatic: { disableSnapshot: false } },
   render: () => (
     <Box width="400px">
-      <CodeBlock.Root code={`${longLineSample}\nshort`} language="js">
-        <CodeBlock.Content
-          showLineNumbers
-          highlightedLines={[2]}
-          addedLines={[1]}
-        />
+      <CodeBlock.Root
+        code={`${longLineSample}\nshort`}
+        language="js"
+        showLineNumbers
+        highlightedLines={[2]}
+        addedLines={[1]}
+      >
+        <CodeBlock.Content />
       </CodeBlock.Root>
     </Box>
   ),
@@ -1153,8 +1141,13 @@ export const Collapsed: Story = {
   tags: ["vrt"],
   parameters: { chromatic: { disableSnapshot: false } },
   render: () => (
-    <CodeBlock.Root code={smokeSample} language="tsx" maxLines={4}>
-      <CodeBlock.Content showLineNumbers />
+    <CodeBlock.Root
+      code={smokeSample}
+      language="tsx"
+      maxLines={4}
+      showLineNumbers
+    >
+      <CodeBlock.Content />
       <CodeBlock.ExpandTrigger />
     </CodeBlock.Root>
   ),
@@ -1168,12 +1161,14 @@ export const WrapLongLines: Story = {
   parameters: { chromatic: { disableSnapshot: false } },
   render: () => (
     <Box width="400px">
-      <CodeBlock.Root code={longLineSample} language="js">
-        <CodeBlock.Content
-          showLineNumbers
-          wrapLongLines
-          highlightedLines={[1]}
-        />
+      <CodeBlock.Root
+        code={longLineSample}
+        language="js"
+        showLineNumbers
+        wrapLongLines
+        highlightedLines={[1]}
+      >
+        <CodeBlock.Content />
       </CodeBlock.Root>
     </Box>
   ),
@@ -1302,14 +1297,19 @@ export const AriaLabelWinsOverTitle: Story = {
 export const LocaleGerman: Story = {
   render: () => (
     <NimbusI18nProvider locale="de">
-      <CodeBlock.Root code={thirtyLineSample} language="js" maxLines={3}>
+      <CodeBlock.Root
+        code={thirtyLineSample}
+        language="js"
+        maxLines={3}
+        highlightedLines={[1]}
+      >
         <CodeBlock.Header>
           <CodeBlock.Actions>
             <CodeBlock.DownloadTrigger fileName="lines.js" />
             <CodeBlock.CopyTrigger />
           </CodeBlock.Actions>
         </CodeBlock.Header>
-        <CodeBlock.Content highlightedLines={[1]} />
+        <CodeBlock.Content />
         <CodeBlock.ExpandTrigger />
       </CodeBlock.Root>
     </NimbusI18nProvider>
@@ -1342,6 +1342,15 @@ export const NoPropLeakage: Story = {
       defaultExpanded={false}
       onExpandedChange={() => {}}
       data-testid="leak-root"
+      showLineNumbers
+      startLineNumber={3}
+      highlightedLines={[3]}
+      addedLines={[4]}
+      removedLines={[5]}
+      highlightedWords={["line"]}
+      prompt=">"
+      outputLines={[4]}
+      wrapLongLines
     >
       <CodeBlock.Header>
         <CodeBlock.Title>lines.js</CodeBlock.Title>
@@ -1360,17 +1369,7 @@ export const NoPropLeakage: Story = {
           />
         </CodeBlock.Actions>
       </CodeBlock.Header>
-      <CodeBlock.Content
-        showLineNumbers
-        startLineNumber={3}
-        highlightedLines={[3]}
-        addedLines={[4]}
-        removedLines={[5]}
-        highlightedWords={["line"]}
-        prompt=">"
-        outputLines={[4]}
-        wrapLongLines
-      />
+      <CodeBlock.Content />
       <CodeBlock.ExpandTrigger />
       <CodeBlock.Footer>Footer</CodeBlock.Footer>
     </CodeBlock.Root>
@@ -1455,7 +1454,12 @@ const keyboardOnDownload = fn();
  * area, expand.
  */
 const KeyboardBlock = () => (
-  <CodeBlock.Root code={thirtyLineSample} language="js" maxLines={3}>
+  <CodeBlock.Root
+    code={thirtyLineSample}
+    language="js"
+    maxLines={3}
+    showLineNumbers
+  >
     <CodeBlock.Header>
       <CodeBlock.Title>lines.js</CodeBlock.Title>
       <CodeBlock.Actions>
@@ -1466,7 +1470,7 @@ const KeyboardBlock = () => (
         <CodeBlock.CopyTrigger onCopy={keyboardOnCopy} />
       </CodeBlock.Actions>
     </CodeBlock.Header>
-    <CodeBlock.Content showLineNumbers />
+    <CodeBlock.Content />
     <CodeBlock.ExpandTrigger />
     <CodeBlock.Footer>Footer</CodeBlock.Footer>
   </CodeBlock.Root>
@@ -1526,7 +1530,10 @@ export const KeyboardActivation: Story = {
     const canvas = within(canvasElement);
 
     await step("Download with Enter and Space", async () => {
-      canvas.getByRole("button", { name: "Download code" }).focus();
+      await userEvent.tab();
+      await expect(
+        canvas.getByRole("button", { name: "Download code" })
+      ).toHaveFocus();
       await userEvent.keyboard("{Enter}");
       await userEvent.keyboard(" ");
       await expect(keyboardOnDownload).toHaveBeenCalledTimes(2);
@@ -1534,7 +1541,10 @@ export const KeyboardActivation: Story = {
     });
 
     await step("Copy with Enter and Space", async () => {
-      canvas.getByRole("button", { name: "Copy code" }).focus();
+      await userEvent.tab();
+      await expect(
+        canvas.getByRole("button", { name: "Copy code" })
+      ).toHaveFocus();
       await userEvent.keyboard("{Enter}");
       await waitFor(() => expect(keyboardOnCopy).toHaveBeenCalledTimes(1));
       await userEvent.keyboard(" ");
@@ -1547,7 +1557,11 @@ export const KeyboardActivation: Story = {
 
     await step("Expand with Enter and collapse with Space", async () => {
       const expand = canvas.getByRole("button", { name: "Show more" });
-      expand.focus();
+      // The code area comes before the expand button in the Tab order.
+      await userEvent.tab();
+      await expect(canvasElement.querySelector("pre")).toHaveFocus();
+      await userEvent.tab();
+      await expect(expand).toHaveFocus();
       await userEvent.keyboard("{Enter}");
       await expect(expand).toHaveAttribute("aria-expanded", "true");
       await userEvent.keyboard(" ");
@@ -1631,8 +1645,13 @@ const tallSample = Array.from({ length: 40 }, (_, index) =>
 export const HeightCap: Story = {
   render: () => (
     <Box width="400px">
-      <CodeBlock.Root code={tallSample} language="js" aria-label="Height cap">
-        <CodeBlock.Content maxH="200px" showLineNumbers>
+      <CodeBlock.Root
+        code={tallSample}
+        language="js"
+        aria-label="Height cap"
+        showLineNumbers
+      >
+        <CodeBlock.Content maxH="200px">
           <CodeBlock.Actions>
             <CodeBlock.CopyTrigger />
           </CodeBlock.Actions>
@@ -1717,7 +1736,7 @@ export const ArrowKeysScrollCode: Story = {
     const { userEvent: realUserEvent } = await import("vitest/browser");
 
     await step("ArrowRight scrolls the focused code area", async () => {
-      pre.focus();
+      await userEvent.tab();
       await expect(pre).toHaveFocus();
       await realUserEvent.keyboard("{ArrowRight}");
       await waitFor(() => expect(pre.scrollLeft).toBeGreaterThan(0));

@@ -9,8 +9,8 @@ import { useCodeBlockContext } from "../hooks/use-code-block-context";
 
 /**
  * CodeBlock.CopyTrigger - An icon button that copies the code to the
- * clipboard, without the `outputLines` of `CodeBlock.Content`, or copies
- * `text` when set. It shows a "copied" icon and announces the result in the
+ * clipboard, without the `outputLines` of `CodeBlock.Root`, or copies `text`
+ * when set. It shows a "copied" icon and announces the result in the
  * live region of `CodeBlock.Root`. Works anywhere inside `CodeBlock.Root`.
  *
  * @supportsStyleProps

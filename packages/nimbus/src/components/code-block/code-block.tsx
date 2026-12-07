@@ -22,7 +22,7 @@ import {
  *
  * @example
  * ```tsx
- * <CodeBlock.Root code={source} language="tsx">
+ * <CodeBlock.Root code={source} language="tsx" showLineNumbers>
  *   <CodeBlock.Header>
  *     <CodeBlock.Title>button.tsx</CodeBlock.Title>
  *     <CodeBlock.LanguageLabel />
@@ -30,7 +30,7 @@ import {
  *       <CodeBlock.CopyTrigger />
  *     </CodeBlock.Actions>
  *   </CodeBlock.Header>
- *   <CodeBlock.Content showLineNumbers />
+ *   <CodeBlock.Content />
  * </CodeBlock.Root>
  * ```
  *
@@ -42,12 +42,20 @@ export const CodeBlock = {
    *
    * Holds the code and language, highlights the code, and provides shared
    * state to all parts. Renders a `section`, which is a region only when it
-   * is named by `aria-label` or `CodeBlock.Title`. Accepts `size`, `maxLines`
-   * and the expanded state.
+   * is named by `aria-label` or `CodeBlock.Title`. Accepts `size`, the line
+   * options (line numbers, marked lines, word highlights, prompts, output
+   * lines and wrapping), `maxLines` and the expanded state.
    *
    * @example
    * ```tsx
-   * <CodeBlock.Root code={source} language="tsx" size="sm">
+   * <CodeBlock.Root
+   *   code={source}
+   *   language="tsx"
+   *   size="sm"
+   *   showLineNumbers
+   *   highlightedLines={[2, [5, 7]]}
+   *   addedLines={[9]}
+   * >
    *   <CodeBlock.Content />
    * </CodeBlock.Root>
    * ```
@@ -135,16 +143,18 @@ export const CodeBlock = {
   /**
    * # CodeBlock.Content
    *
-   * The focusable, scrollable code area with options for line numbers,
-   * marked lines, word highlights, prompts and wrapping.
+   * The focusable, scrollable code area. It renders the lines with the line
+   * options of `CodeBlock.Root`. Style props such as `maxH` apply to it.
    *
    * @example
    * ```tsx
-   * <CodeBlock.Content
-   *   showLineNumbers
-   *   highlightedLines={[2, [5, 7]]}
-   *   addedLines={[9]}
-   * />
+   * <CodeBlock.Root code={source} language="bash" prompt="$" outputLines={[2]}>
+   *   <CodeBlock.Content maxH="320px">
+   *     <CodeBlock.Actions>
+   *       <CodeBlock.CopyTrigger />
+   *     </CodeBlock.Actions>
+   *   </CodeBlock.Content>
+   * </CodeBlock.Root>
    * ```
    */
   Content: CodeBlockContent,

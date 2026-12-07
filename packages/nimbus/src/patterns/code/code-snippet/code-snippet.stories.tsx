@@ -109,7 +109,7 @@ export const CopyCode: Story = {
 };
 
 /**
- * Line options are forwarded to `CodeBlock.Content`.
+ * Line options are forwarded to `CodeBlock.Root`.
  */
 export const LineOptions: Story = {
   args: {

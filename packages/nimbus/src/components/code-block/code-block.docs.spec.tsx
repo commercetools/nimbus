@@ -12,11 +12,8 @@ import {
 } from "@commercetools/nimbus";
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Sample code
 // ---------------------------------------------------------------------------
-
-const renderWithProvider = (ui: React.ReactElement) =>
-  render(<NimbusProvider>{ui}</NimbusProvider>);
 
 const longCode = Array.from(
   { length: 12 },
@@ -35,14 +32,16 @@ const longCode = Array.from(
  */
 describe("CodeBlock - Find a code block", () => {
   it("finds a block by its aria-label", () => {
-    renderWithProvider(
-      <CodeBlock.Root
-        code="npm install @commercetools/nimbus"
-        language="bash"
-        aria-label="Installation command"
-      >
-        <CodeBlock.Content />
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root
+          code="npm install @commercetools/nimbus"
+          language="bash"
+          aria-label="Installation command"
+        >
+          <CodeBlock.Content />
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     expect(
@@ -51,13 +50,15 @@ describe("CodeBlock - Find a code block", () => {
   });
 
   it("finds a block by its title", async () => {
-    renderWithProvider(
-      <CodeBlock.Root code="name: nimbus" language="yaml">
-        <CodeBlock.Header>
-          <CodeBlock.Title>config.yaml</CodeBlock.Title>
-        </CodeBlock.Header>
-        <CodeBlock.Content />
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root code="name: nimbus" language="yaml">
+          <CodeBlock.Header>
+            <CodeBlock.Title>config.yaml</CodeBlock.Title>
+          </CodeBlock.Header>
+          <CodeBlock.Content />
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     expect(
@@ -81,7 +82,7 @@ describe("CodeBlock - Copy", () => {
       const [count, setCount] = useState(0);
 
       return (
-        <NimbusProvider>
+        <>
           <CodeBlock.Root code={code} language="bash" aria-label="Install">
             <CodeBlock.Content>
               <CodeBlock.Actions>
@@ -92,11 +93,15 @@ describe("CodeBlock - Copy", () => {
             </CodeBlock.Content>
           </CodeBlock.Root>
           <output data-testid="copy-count">{count}</output>
-        </NimbusProvider>
+        </>
       );
     };
 
-    render(<CopyCounter />);
+    render(
+      <NimbusProvider>
+        <CopyCounter />
+      </NimbusProvider>
+    );
 
     expect(screen.getByTestId("copy-count")).toHaveTextContent("0");
 
@@ -112,17 +117,19 @@ describe("CodeBlock - Copy", () => {
     const user = userEvent.setup();
     const handleCopy = vi.fn();
 
-    renderWithProvider(
-      <CodeBlock.Root code="API_KEY=***" language="bash" aria-label="Key">
-        <CodeBlock.Content>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger
-              text="API_KEY=real-value"
-              onCopy={handleCopy}
-            />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root code="API_KEY=***" language="bash" aria-label="Key">
+          <CodeBlock.Content>
+            <CodeBlock.Actions>
+              <CodeBlock.CopyTrigger
+                text="API_KEY=real-value"
+                onCopy={handleCopy}
+              />
+            </CodeBlock.Actions>
+          </CodeBlock.Content>
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     await user.click(screen.getByRole("button", { name: "Copy code" }));
@@ -135,7 +142,7 @@ describe("CodeBlock - Copy", () => {
 /**
  * @docs-section copy-commands
  * @docs-title Copying Commands Without Their Output
- * @docs-description When `CodeBlock.Content` has `outputLines`, the copy button copies only the other lines, which are the commands. The prompt is never copied.
+ * @docs-description When `CodeBlock.Root` has `outputLines`, the copy button copies only the other lines, which are the commands. The prompt is never copied.
  * @docs-order 3
  */
 describe("CodeBlock - Copy commands without output", () => {
@@ -143,18 +150,22 @@ describe("CodeBlock - Copy commands without output", () => {
     const user = userEvent.setup();
     const handleCopy = vi.fn();
 
-    renderWithProvider(
-      <CodeBlock.Root
-        code={"npm install @commercetools/nimbus\nadded 42 packages in 3s"}
-        language="bash"
-        aria-label="Install with output"
-      >
-        <CodeBlock.Content prompt="$" outputLines={[2]}>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger onCopy={handleCopy} />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root
+          code={"npm install @commercetools/nimbus\nadded 42 packages in 3s"}
+          language="bash"
+          prompt="$"
+          outputLines={[2]}
+          aria-label="Install with output"
+        >
+          <CodeBlock.Content>
+            <CodeBlock.Actions>
+              <CodeBlock.CopyTrigger onCopy={handleCopy} />
+            </CodeBlock.Actions>
+          </CodeBlock.Content>
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     await user.click(screen.getByRole("button", { name: "Copy code" }));
@@ -180,7 +191,7 @@ describe("CodeBlock - Controlled expand", () => {
       const [showAll, setShowAll] = useState(false);
 
       return (
-        <NimbusProvider>
+        <>
           <CodeBlock.Root
             code={longCode}
             language="js"
@@ -199,11 +210,15 @@ describe("CodeBlock - Controlled expand", () => {
           <output data-testid="expanded-state">
             {showAll ? "expanded" : "collapsed"}
           </output>
-        </NimbusProvider>
+        </>
       );
     };
 
-    render(<ControlledBlock />);
+    render(
+      <NimbusProvider>
+        <ControlledBlock />
+      </NimbusProvider>
+    );
 
     expect(screen.getByTestId("expanded-state")).toHaveTextContent("collapsed");
 
@@ -219,18 +234,20 @@ describe("CodeBlock - Controlled expand", () => {
     const user = userEvent.setup();
     const handleExpandedChange = vi.fn();
 
-    renderWithProvider(
-      <CodeBlock.Root
-        code={longCode}
-        language="js"
-        maxLines={3}
-        isExpanded={false}
-        onExpandedChange={handleExpandedChange}
-        aria-label="Long code"
-      >
-        <CodeBlock.Content />
-        <CodeBlock.ExpandTrigger />
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root
+          code={longCode}
+          language="js"
+          maxLines={3}
+          isExpanded={false}
+          onExpandedChange={handleExpandedChange}
+          aria-label="Long code"
+        >
+          <CodeBlock.Content />
+          <CodeBlock.ExpandTrigger />
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     await user.click(screen.getByRole("button", { name: "Show more" }));
@@ -272,19 +289,21 @@ describe("CodeBlock - Download", () => {
       downloadedNames.push(this.download);
     });
 
-    renderWithProvider(
-      <CodeBlock.Root code={"name: nimbus\nversion: 1"} language="yaml">
-        <CodeBlock.Header>
-          <CodeBlock.Title>config.yaml</CodeBlock.Title>
-          <CodeBlock.Actions>
-            <CodeBlock.DownloadTrigger
-              fileName="config.yaml"
-              onDownload={handleDownload}
-            />
-          </CodeBlock.Actions>
-        </CodeBlock.Header>
-        <CodeBlock.Content />
-      </CodeBlock.Root>
+    render(
+      <NimbusProvider>
+        <CodeBlock.Root code={"name: nimbus\nversion: 1"} language="yaml">
+          <CodeBlock.Header>
+            <CodeBlock.Title>config.yaml</CodeBlock.Title>
+            <CodeBlock.Actions>
+              <CodeBlock.DownloadTrigger
+                fileName="config.yaml"
+                onDownload={handleDownload}
+              />
+            </CodeBlock.Actions>
+          </CodeBlock.Header>
+          <CodeBlock.Content />
+        </CodeBlock.Root>
+      </NimbusProvider>
     );
 
     await user.click(screen.getByRole("button", { name: "Download code" }));
@@ -319,12 +338,14 @@ describe("CodeBlock - Additional languages", () => {
   });
 
   it("highlights the added language inside a provider", () => {
-    renderWithProvider(
-      <CodeHighlighterProvider highlighter={highlighter}>
-        <CodeBlock.Root code={javaCode} language="java" aria-label="Java">
-          <CodeBlock.Content />
-        </CodeBlock.Root>
-      </CodeHighlighterProvider>
+    render(
+      <NimbusProvider>
+        <CodeHighlighterProvider highlighter={highlighter}>
+          <CodeBlock.Root code={javaCode} language="java" aria-label="Java">
+            <CodeBlock.Content />
+          </CodeBlock.Root>
+        </CodeHighlighterProvider>
+      </NimbusProvider>
     );
 
     expect(
@@ -349,7 +370,11 @@ describe("CodeBlock - Additional languages", () => {
       );
     };
 
-    renderWithProvider(<Example />);
+    render(
+      <NimbusProvider>
+        <Example />
+      </NimbusProvider>
+    );
 
     expect(
       screen
@@ -377,12 +402,14 @@ describe("CodeBlock - Custom highlighter", () => {
   };
 
   it("shows plain text first and tokens after the Promise resolves", async () => {
-    renderWithProvider(
-      <CodeHighlighterProvider highlighter={asyncHighlighter}>
-        <CodeBlock.Root code="a = 1" language="any" aria-label="Async">
-          <CodeBlock.Content />
-        </CodeBlock.Root>
-      </CodeHighlighterProvider>
+    render(
+      <NimbusProvider>
+        <CodeHighlighterProvider highlighter={asyncHighlighter}>
+          <CodeBlock.Root code="a = 1" language="any" aria-label="Async">
+            <CodeBlock.Content />
+          </CodeBlock.Root>
+        </CodeHighlighterProvider>
+      </NimbusProvider>
     );
 
     const region = screen.getByRole("region", { name: "Async" });

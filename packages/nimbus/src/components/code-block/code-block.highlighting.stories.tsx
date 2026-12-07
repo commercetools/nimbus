@@ -26,7 +26,7 @@ const meta: Meta<typeof CodeBlock.Root> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof CodeBlock.Root>;
 
 const getCodeElement = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".nimbus-code-block__code");

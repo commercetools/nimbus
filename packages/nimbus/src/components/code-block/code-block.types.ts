@@ -101,7 +101,7 @@ export type CodeBlockRootProps = OmitInternalProps<CodeBlockRootSlotProps> & {
   /**
    * The source code to display. It is rendered as text, never as markup, so
    * untrusted code is safe. Download uses this exact string; copy uses it
-   * without the `outputLines` of `CodeBlock.Content`.
+   * without the `outputLines`.
    */
   code: string;
   /**
@@ -112,6 +112,50 @@ export type CodeBlockRootProps = OmitInternalProps<CodeBlockRootSlotProps> & {
    * value as given.
    */
   language?: string;
+  /**
+   * Whether to show a line-number column. Numbers are not copied.
+   * @default false
+   */
+  showLineNumbers?: boolean;
+  /**
+   * The number of the first line; the following lines count up from it.
+   * Line selections use these displayed numbers.
+   * @default 1
+   */
+  startLineNumber?: number;
+  /**
+   * Lines to highlight, as line numbers and inclusive `[start, end]`
+   * ranges.
+   */
+  highlightedLines?: CodeLineSelection;
+  /**
+   * Lines shown as added (`+` marker and added background).
+   */
+  addedLines?: CodeLineSelection;
+  /**
+   * Lines shown as removed (`−` marker and removed background).
+   */
+  removedLines?: CodeLineSelection;
+  /**
+   * Strings to mark wherever they occur (exact and case-sensitive).
+   */
+  highlightedWords?: readonly string[];
+  /**
+   * Text shown before every line except `outputLines`, for example `"$"`.
+   * The prompt is not copied.
+   */
+  prompt?: string;
+  /**
+   * Lines that show command output: they get no `prompt`, and
+   * `CodeBlock.CopyTrigger` leaves them out of the copied text (download
+   * keeps them). Uses displayed line numbers, like `highlightedLines`.
+   */
+  outputLines?: CodeLineSelection;
+  /**
+   * Whether long lines wrap instead of scrolling horizontally.
+   * @default false
+   */
+  wrapLongLines?: boolean;
   /**
    * The number of lines shown while the block is collapsed. When the code has
    * more lines, the block becomes collapsible and `CodeBlock.ExpandTrigger`
@@ -214,7 +258,7 @@ export type CodeBlockCopyTriggerProps =
     "aria-label"?: string;
     /**
      * The text to copy. Defaults to the `code` of `CodeBlock.Root` without
-     * the `outputLines` of `CodeBlock.Content`.
+     * its `outputLines`.
      */
     text?: string;
     /**
@@ -263,54 +307,12 @@ export type CodeBlockDownloadTriggerProps =
 
 /**
  * Props for the CodeBlock.Content component. Render at most one Content per
- * Root; its scroll area gets an `id` from Root for `aria-controls`.
+ * Root; its scroll area gets an `id` from Root for `aria-controls`. The line
+ * options (line numbers, marked lines, word highlights, prompts and wrapping)
+ * are set on `CodeBlock.Root`.
  */
 export type CodeBlockContentProps =
   OmitInternalProps<CodeBlockContentSlotProps> & {
-    /**
-     * Whether to show a line-number column. Numbers are not copied.
-     * @default false
-     */
-    showLineNumbers?: boolean;
-    /**
-     * The number of the first line; the following lines count up from it.
-     * Line selections use these displayed numbers.
-     * @default 1
-     */
-    startLineNumber?: number;
-    /**
-     * Lines to highlight, as line numbers and inclusive `[start, end]`
-     * ranges.
-     */
-    highlightedLines?: CodeLineSelection;
-    /**
-     * Lines shown as added (`+` marker and added background).
-     */
-    addedLines?: CodeLineSelection;
-    /**
-     * Lines shown as removed (`−` marker and removed background).
-     */
-    removedLines?: CodeLineSelection;
-    /**
-     * Strings to mark wherever they occur (exact and case-sensitive).
-     */
-    highlightedWords?: readonly string[];
-    /**
-     * Text shown before every line except `outputLines`, for example `"$"`.
-     * The prompt is not copied.
-     */
-    prompt?: string;
-    /**
-     * Lines that show command output: they get no `prompt`, and
-     * `CodeBlock.CopyTrigger` leaves them out of the copied text (download
-     * keeps them). Uses displayed line numbers, like `highlightedLines`.
-     */
-    outputLines?: CodeLineSelection;
-    /**
-     * Whether long lines wrap instead of scrolling horizontally.
-     * @default false
-     */
-    wrapLongLines?: boolean;
     /**
      * Content placed next to the code, usually `CodeBlock.Actions`, which
      * then floats in the top-end corner.

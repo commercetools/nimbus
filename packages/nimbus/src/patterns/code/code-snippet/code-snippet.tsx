@@ -38,13 +38,7 @@ export const CodeSnippet = ({
   downloadFileName,
   onCopy,
   footer,
-  showLineNumbers,
-  startLineNumber,
-  highlightedLines,
-  addedLines,
-  removedLines,
-  highlightedWords,
-  wrapLongLines,
+  // The line options and all other `CodeBlock.Root` props.
   ...rootProps
 }: CodeSnippetProps) => {
   const isLanguageShown = showLanguage && language !== undefined;
@@ -69,17 +63,7 @@ export const CodeSnippet = ({
           {actions}
         </CodeBlock.Header>
       )}
-      <CodeBlock.Content
-        showLineNumbers={showLineNumbers}
-        startLineNumber={startLineNumber}
-        highlightedLines={highlightedLines}
-        addedLines={addedLines}
-        removedLines={removedLines}
-        highlightedWords={highlightedWords}
-        wrapLongLines={wrapLongLines}
-      >
-        {!hasHeader && actions}
-      </CodeBlock.Content>
+      <CodeBlock.Content>{!hasHeader && actions}</CodeBlock.Content>
       <CodeBlock.ExpandTrigger />
       {hasContent(footer) && <CodeBlock.Footer>{footer}</CodeBlock.Footer>}
     </CodeBlock.Root>

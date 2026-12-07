@@ -4,9 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { CodeSnippet, NimbusProvider } from "@commercetools/nimbus";
 
-const renderWithProvider = (ui: React.ReactElement) =>
-  render(<NimbusProvider>{ui}</NimbusProvider>);
-
 const longCode = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join(
   "\n"
 );
@@ -19,8 +16,10 @@ const longCode = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join(
  */
 describe("CodeSnippet - Find a snippet", () => {
   it("finds the snippet by its title", () => {
-    renderWithProvider(
-      <CodeSnippet title="button.tsx" language="tsx" code="const a = 1;" />
+    render(
+      <NimbusProvider>
+        <CodeSnippet title="button.tsx" language="tsx" code="const a = 1;" />
+      </NimbusProvider>
     );
 
     expect(
@@ -29,13 +28,15 @@ describe("CodeSnippet - Find a snippet", () => {
   });
 
   it("finds the snippet by its aria-label", () => {
-    renderWithProvider(
-      <CodeSnippet
-        aria-label="Install step"
-        language="bash"
-        showLanguage={false}
-        code="npm install @commercetools/nimbus"
-      />
+    render(
+      <NimbusProvider>
+        <CodeSnippet
+          aria-label="Install step"
+          language="bash"
+          showLanguage={false}
+          code="npm install @commercetools/nimbus"
+        />
+      </NimbusProvider>
     );
 
     expect(
@@ -56,13 +57,15 @@ describe("CodeSnippet - Copy", () => {
     const handleCopy = vi.fn();
     const code = "const greeting = 'hello';";
 
-    renderWithProvider(
-      <CodeSnippet
-        title="greeting.js"
-        language="js"
-        code={code}
-        onCopy={handleCopy}
-      />
+    render(
+      <NimbusProvider>
+        <CodeSnippet
+          title="greeting.js"
+          language="js"
+          code={code}
+          onCopy={handleCopy}
+        />
+      </NimbusProvider>
     );
 
     await user.click(screen.getByRole("button", { name: "Copy code" }));
@@ -83,7 +86,7 @@ describe("CodeSnippet - Controlled expand", () => {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
-      <NimbusProvider>
+      <>
         <button type="button" onClick={() => setIsExpanded(true)}>
           Show all lines
         </button>
@@ -98,13 +101,17 @@ describe("CodeSnippet - Controlled expand", () => {
         <output data-testid="expanded-state">
           {isExpanded ? "expanded" : "collapsed"}
         </output>
-      </NimbusProvider>
+      </>
     );
   };
 
   it("updates the app state when the user expands the snippet", async () => {
     const user = userEvent.setup();
-    render(<ControlledSnippet />);
+    render(
+      <NimbusProvider>
+        <ControlledSnippet />
+      </NimbusProvider>
+    );
 
     expect(screen.getByTestId("expanded-state")).toHaveTextContent("collapsed");
 
@@ -118,7 +125,11 @@ describe("CodeSnippet - Controlled expand", () => {
 
   it("expands the snippet from a button in your app", async () => {
     const user = userEvent.setup();
-    render(<ControlledSnippet />);
+    render(
+      <NimbusProvider>
+        <ControlledSnippet />
+      </NimbusProvider>
+    );
 
     await user.click(screen.getByRole("button", { name: "Show all lines" }));
 

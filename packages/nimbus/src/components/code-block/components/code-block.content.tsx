@@ -1,5 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from "react";
-import { useLayoutEffect } from "@react-aria/utils";
+import { Fragment, type ReactNode } from "react";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
 import { extractStyleProps } from "@/utils";
 import { useLocalizedStringFormatter } from "@/hooks";
@@ -21,7 +20,6 @@ import { useCodeBlockContext } from "../hooks/use-code-block-context";
 import {
   getLineMarks,
   groupLineMarks,
-  toLineNumberSet,
   type CodeLineMark,
 } from "../utils/line-selection";
 import { splitLineAtWords } from "../utils/highlight-words";
@@ -49,38 +47,32 @@ const renderTokens = (tokens: readonly CodeToken[]): ReactNode[] =>
 
 /**
  * CodeBlock.Content - The focusable, scrollable code area. Renders the
- * highlighted lines with optional line numbers, marked lines, word highlights
- * and prompts. While the block is collapsed, only the first `maxLines` lines
- * are rendered. `CodeBlock.Actions` placed inside floats in the top-end
- * corner. Shares its `outputLines` with `CodeBlock.Root`, so that
- * `CodeBlock.CopyTrigger` leaves them out.
+ * highlighted lines with the line options of `CodeBlock.Root`: line numbers,
+ * marked lines, word highlights, prompts and wrapping. While the block is
+ * collapsed, only the first `maxLines` lines are rendered. `CodeBlock.Actions`
+ * placed inside floats in the top-end corner.
  *
  * @supportsStyleProps
  */
 export const CodeBlockContent = (props: CodeBlockContentProps) => {
   const {
     lines,
-    maxLines,
-    isCollapsible,
-    isExpanded,
-    contentId,
-    registerOutputLines,
-  } = useCodeBlockContext("Content");
-  const msg = useLocalizedStringFormatter(codeBlockMessagesStrings);
-  const {
-    showLineNumbers = false,
-    startLineNumber = 1,
+    showLineNumbers,
+    startLineNumber,
     highlightedLines,
     addedLines,
     removedLines,
     highlightedWords,
     prompt,
-    outputLines,
-    wrapLongLines = false,
-    children,
-    ref,
-    ...restProps
-  } = props;
+    outputLineIndexes,
+    wrapLongLines,
+    maxLines,
+    isCollapsible,
+    isExpanded,
+    contentId,
+  } = useCodeBlockContext("Content");
+  const msg = useLocalizedStringFormatter(codeBlockMessagesStrings);
+  const { children, ref, ...restProps } = props;
   const [styleProps, functionalProps] = extractStyleProps(restProps);
 
   const lastLineNumber = startLineNumber + lines.length - 1;
@@ -93,22 +85,6 @@ export const CodeBlockContent = (props: CodeBlockContentProps) => {
   });
   const hasDiffLines = marks.some(
     (mark) => mark === "added" || mark === "removed"
-  );
-  // 0-based indexes, the form that `CodeBlock.Root` uses to copy the code
-  // without these lines.
-  const outputLineIndexes = useMemo(
-    () =>
-      new Set(
-        Array.from(
-          toLineNumberSet(outputLines, startLineNumber, lastLineNumber),
-          (lineNumber) => lineNumber - startLineNumber
-        )
-      ),
-    [outputLines, startLineNumber, lastLineNumber]
-  );
-  useLayoutEffect(
-    () => registerOutputLines(outputLineIndexes),
-    [registerOutputLines, outputLineIndexes]
   );
   const visibleLines =
     isCollapsible && !isExpanded ? lines.slice(0, maxLines) : lines;

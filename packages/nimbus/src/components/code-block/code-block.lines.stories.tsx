@@ -12,17 +12,18 @@ import {
  * - title: determines the location in the sidebar
  * - component: references the component being documented
  *
- * Stories in this file cover the line model of `CodeBlock.Content`:
- * normalization, numbers, selections, diff markers, announcements, word
- * highlights, prompts and wrapping.
+ * Stories in this file cover the line model: normalization, and the line
+ * options of `CodeBlock.Root` that `CodeBlock.Content` renders (numbers,
+ * selections, diff markers, announcements, word highlights, prompts and
+ * wrapping).
  */
-const meta: Meta<typeof CodeBlock.Content> = {
+const meta: Meta<typeof CodeBlock.Root> = {
   title: "Components/CodeBlock",
-  component: CodeBlock.Content,
+  component: CodeBlock.Root,
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof CodeBlock.Root>;
 
 const longLine = `const extremelyLongVariableName = someFunction(argumentOne, argumentTwo, argumentThree, argumentFour, argumentFive, argumentSix);`;
 
@@ -50,8 +51,8 @@ const withCapturedClipboard = () => {
  */
 export const TrailingNewline: Story = {
   render: () => (
-    <CodeBlock.Root code={"a\nb\n"}>
-      <CodeBlock.Content showLineNumbers />
+    <CodeBlock.Root code={"a\nb\n"} showLineNumbers>
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -110,8 +111,9 @@ export const AlignedGutter: Story = {
     <CodeBlock.Root
       code={Array.from({ length: 11 }, (_, i) => `// line ${i + 1}`).join("\n")}
       language="js"
+      showLineNumbers
     >
-      <CodeBlock.Content showLineNumbers />
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -136,13 +138,15 @@ export const AlignedGutter: Story = {
  */
 export const DecorationNotSelectable: Story = {
   render: () => (
-    <CodeBlock.Root code={"npm whoami\nalice"} language="bash">
-      <CodeBlock.Content
-        showLineNumbers
-        prompt="$"
-        addedLines={[1]}
-        highlightedLines={[2]}
-      />
+    <CodeBlock.Root
+      code={"npm whoami\nalice"}
+      language="bash"
+      showLineNumbers
+      prompt="$"
+      addedLines={[1]}
+      highlightedLines={[2]}
+    >
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -172,8 +176,13 @@ export const DecorationNotSelectable: Story = {
  */
 export const LineRanges: Story = {
   render: () => (
-    <CodeBlock.Root code={eightLines} language="js">
-      <CodeBlock.Content showLineNumbers highlightedLines={[2, [5, 7]]} />
+    <CodeBlock.Root
+      code={eightLines}
+      language="js"
+      showLineNumbers
+      highlightedLines={[2, [5, 7]]}
+    >
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -200,8 +209,12 @@ export const LineRanges: Story = {
  */
 export const InvalidSelections: Story = {
   render: () => (
-    <CodeBlock.Root code={eightLines} language="js">
-      <CodeBlock.Content highlightedLines={[1.5, [6, 4]]} />
+    <CodeBlock.Root
+      code={eightLines}
+      language="js"
+      highlightedLines={[1.5, [6, 4]]}
+    >
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -223,8 +236,14 @@ export const InvalidSelections: Story = {
  */
 export const DiffMarkers: Story = {
   render: () => (
-    <CodeBlock.Root code={eightLines} language="js">
-      <CodeBlock.Content showLineNumbers addedLines={[3]} removedLines={[4]} />
+    <CodeBlock.Root
+      code={eightLines}
+      language="js"
+      showLineNumbers
+      addedLines={[3]}
+      removedLines={[4]}
+    >
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -259,8 +278,13 @@ export const DiffMarkers: Story = {
  */
 export const NoMarkersWithoutDiffLines: Story = {
   render: () => (
-    <CodeBlock.Root code={eightLines} language="js">
-      <CodeBlock.Content showLineNumbers highlightedLines={[2, [4, 5]]} />
+    <CodeBlock.Root
+      code={eightLines}
+      language="js"
+      showLineNumbers
+      highlightedLines={[2, [4, 5]]}
+    >
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -289,8 +313,12 @@ export const NoMarkersWithoutDiffLines: Story = {
 export const AnnouncementPerRun: Story = {
   beforeEach: withCapturedClipboard,
   render: () => (
-    <CodeBlock.Root code={eightLines} language="js">
-      <CodeBlock.Content highlightedLines={[[2, 4], 7]}>
+    <CodeBlock.Root
+      code={eightLines}
+      language="js"
+      highlightedLines={[[2, 4], 7]}
+    >
+      <CodeBlock.Content>
         <CodeBlock.Actions>
           <CodeBlock.CopyTrigger />
         </CodeBlock.Actions>
@@ -337,8 +365,9 @@ export const WordHighlight: Story = {
     <CodeBlock.Root
       code={`<Button variant="primary" />\nconst value = a.b;`}
       language="tsx"
+      highlightedWords={["variant", "a.b"]}
     >
-      <CodeBlock.Content highlightedWords={["variant", "a.b"]} />
+      <CodeBlock.Content />
     </CodeBlock.Root>
   ),
   play: async ({ canvasElement, step }) => {
@@ -370,8 +399,13 @@ export const WordHighlight: Story = {
 export const PromptAndOutputLines: Story = {
   beforeEach: withCapturedClipboard,
   render: () => (
-    <CodeBlock.Root code={"npm whoami\nalice"} language="bash">
-      <CodeBlock.Content prompt="$" outputLines={[2]}>
+    <CodeBlock.Root
+      code={"npm whoami\nalice"}
+      language="bash"
+      prompt="$"
+      outputLines={[2]}
+    >
+      <CodeBlock.Content>
         <CodeBlock.Actions>
           <CodeBlock.CopyTrigger />
         </CodeBlock.Actions>
@@ -409,12 +443,14 @@ export const PromptAndOutputLines: Story = {
 export const WrapLongLinesBehavior: Story = {
   render: () => (
     <Box width="400px">
-      <CodeBlock.Root code={longLine} language="js">
-        <CodeBlock.Content
-          showLineNumbers
-          wrapLongLines
-          highlightedLines={[1]}
-        />
+      <CodeBlock.Root
+        code={longLine}
+        language="js"
+        showLineNumbers
+        wrapLongLines
+        highlightedLines={[1]}
+      >
+        <CodeBlock.Content />
       </CodeBlock.Root>
     </Box>
   ),
@@ -457,8 +493,12 @@ export const WrapLongLinesBehavior: Story = {
 export const HighlightBandCoversScroll: Story = {
   render: () => (
     <Box width="400px">
-      <CodeBlock.Root code={`${longLine}\nshort`} language="js">
-        <CodeBlock.Content highlightedLines={[1, 2]} />
+      <CodeBlock.Root
+        code={`${longLine}\nshort`}
+        language="js"
+        highlightedLines={[1, 2]}
+      >
+        <CodeBlock.Content />
       </CodeBlock.Root>
     </Box>
   ),

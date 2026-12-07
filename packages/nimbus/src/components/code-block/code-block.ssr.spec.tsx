@@ -15,6 +15,9 @@ const renderBlock = (props: { "aria-label"?: string; withTitle?: boolean }) =>
       <CodeBlock.Root
         code={code}
         language="js"
+        showLineNumbers
+        prompt=">"
+        outputLines={[2]}
         maxLines={2}
         aria-label={props["aria-label"]}
       >
@@ -26,7 +29,7 @@ const renderBlock = (props: { "aria-label"?: string; withTitle?: boolean }) =>
             <CodeBlock.DownloadTrigger fileName="greeting.js" />
           </CodeBlock.Actions>
         </CodeBlock.Header>
-        <CodeBlock.Content showLineNumbers prompt=">" outputLines={[2]} />
+        <CodeBlock.Content />
         <CodeBlock.ExpandTrigger />
         <CodeBlock.Footer>Runs in Node 20</CodeBlock.Footer>
       </CodeBlock.Root>

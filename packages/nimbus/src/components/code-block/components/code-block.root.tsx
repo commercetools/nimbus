@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useDisclosureState } from "react-stately";
 import { useSlotRecipe } from "@chakra-ui/react/styled-system";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
@@ -12,12 +12,13 @@ import type { CodeBlockRootProps } from "../code-block.types";
 import { useCodeHighlighter } from "../highlighter/code-highlighter-provider";
 import { useHighlightedLines } from "../hooks/use-highlighted-lines";
 import { removeLines } from "../utils/remove-lines";
-
-const noLines: ReadonlySet<number> = new Set();
+import { toLineNumberSet } from "../utils/line-selection";
 
 /**
  * CodeBlock.Root - Holds the code, highlights it, and provides shared state to
- * all parts. Renders a `section`.
+ * all parts, including the line options that `CodeBlock.Content` renders and
+ * the output lines that `CodeBlock.CopyTrigger` leaves out. Renders a
+ * `section`.
  *
  * The section is a region only when it has a name: `aria-label`, else the
  * text of `CodeBlock.Title`. The Title is detected after mount, so
@@ -29,6 +30,15 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
   const {
     code,
     language,
+    showLineNumbers = false,
+    startLineNumber = 1,
+    highlightedLines,
+    addedLines,
+    removedLines,
+    highlightedWords,
+    prompt,
+    outputLines,
+    wrapLongLines = false,
     maxLines,
     isExpanded,
     defaultExpanded = false,
@@ -58,28 +68,25 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
     return () => setTitleCount((count) => count - 1);
   }, []);
 
-  // The output lines of `CodeBlock.Content` are read only when the user
-  // copies, so a ref is enough and registering them causes no extra render.
-  const outputLineIndexesRef = useRef(noLines);
-  const registerOutputLines = useCallback(
-    (lineIndexes: ReadonlySet<number>) => {
-      outputLineIndexesRef.current = lineIndexes;
-      return () => {
-        // Under StrictMode the effect runs, cleans up and runs again; only
-        // remove the lines that this registration set.
-        if (outputLineIndexesRef.current === lineIndexes) {
-          outputLineIndexesRef.current = noLines;
-        }
-      };
-    },
-    []
+  // Output lines as 0-based indexes, the form that copy and the prompt
+  // column of `CodeBlock.Content` use. Lines outside the code are left out.
+  const lastLineNumber = startLineNumber + lines.length - 1;
+  const outputLineIndexes = useMemo<ReadonlySet<number>>(
+    () =>
+      new Set(
+        Array.from(
+          toLineNumberSet(outputLines, startLineNumber, lastLineNumber),
+          (lineNumber) => lineNumber - startLineNumber
+        )
+      ),
+    [outputLines, startLineNumber, lastLineNumber]
   );
   // When every line is an output line, nothing would be left, so the full
   // code is copied instead of an empty string.
   const getCopyText = useCallback(() => {
-    const commands = removeLines(code, outputLineIndexesRef.current);
+    const commands = removeLines(code, outputLineIndexes);
     return commands === "" ? code : commands;
-  }, [code]);
+  }, [code, outputLineIndexes]);
 
   // `count` re-keys the message node, so an identical message (a second copy)
   // is announced again.
@@ -98,13 +105,21 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
       code,
       language,
       lines,
+      showLineNumbers,
+      startLineNumber,
+      highlightedLines,
+      addedLines,
+      removedLines,
+      highlightedWords,
+      prompt,
+      outputLineIndexes,
+      wrapLongLines,
       maxLines,
       isCollapsible,
       isExpanded: expandedState.isExpanded,
       setExpanded: expandedState.setExpanded,
       titleId,
       registerTitle,
-      registerOutputLines,
       getCopyText,
       contentId,
       announce,
@@ -113,13 +128,21 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
       code,
       language,
       lines,
+      showLineNumbers,
+      startLineNumber,
+      highlightedLines,
+      addedLines,
+      removedLines,
+      highlightedWords,
+      prompt,
+      outputLineIndexes,
+      wrapLongLines,
       maxLines,
       isCollapsible,
       expandedState.isExpanded,
       expandedState.setExpanded,
       titleId,
       registerTitle,
-      registerOutputLines,
       getCopyText,
       contentId,
       announce,

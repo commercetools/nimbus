@@ -22,7 +22,7 @@ const meta: Meta<typeof CodeBlock.Root> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof CodeBlock.Root>;
 
 const sample = `const greeting = "Hello";\nconsole.log(greeting);`;
 
@@ -144,7 +144,7 @@ export const CustomCopyText: Story = {
 // ---------------------------------------------------------------------------
 
 /**
- * Copy leaves out the `outputLines` of `CodeBlock.Content`, so only the
+ * Copy leaves out the `outputLines` of `CodeBlock.Root`, so only the
  * commands reach the clipboard. Output lines are displayed line numbers. When
  * every line is output, the full code is copied. The `text` prop takes
  * priority, and download keeps the full code.
@@ -164,8 +164,10 @@ export const CopyWithoutOutputLines: Story = {
         code={"npm whoami\nalice"}
         language="bash"
         aria-label="One command"
+        prompt="$"
+        outputLines={[2]}
       >
-        <CodeBlock.Content prompt="$" outputLines={[2]}>
+        <CodeBlock.Content>
           <CodeBlock.Actions>
             <CodeBlock.DownloadTrigger fileName="whoami.sh" />
             <CodeBlock.CopyTrigger />
@@ -180,8 +182,10 @@ export const CopyWithoutOutputLines: Story = {
         code={"npm whoami\nalice\nnpm --version\n10.8.0"}
         language="bash"
         aria-label="Two commands"
+        prompt="$"
+        outputLines={[2, 4]}
       >
-        <CodeBlock.Content prompt="$" outputLines={[2, 4]}>
+        <CodeBlock.Content>
           <CodeBlock.Actions>
             <CodeBlock.CopyTrigger />
           </CodeBlock.Actions>
@@ -191,8 +195,11 @@ export const CopyWithoutOutputLines: Story = {
         code={"npm whoami\nalice"}
         language="bash"
         aria-label="Numbered from 10"
+        prompt="$"
+        startLineNumber={10}
+        outputLines={[11]}
       >
-        <CodeBlock.Content prompt="$" startLineNumber={10} outputLines={[11]}>
+        <CodeBlock.Content>
           <CodeBlock.Actions>
             <CodeBlock.CopyTrigger />
           </CodeBlock.Actions>
@@ -202,8 +209,9 @@ export const CopyWithoutOutputLines: Story = {
         code={"added 3 packages\naudited 4 packages"}
         language="bash"
         aria-label="Only output"
+        outputLines={[1, 2]}
       >
-        <CodeBlock.Content outputLines={[1, 2]}>
+        <CodeBlock.Content>
           <CodeBlock.Actions>
             <CodeBlock.CopyTrigger />
           </CodeBlock.Actions>
@@ -481,8 +489,9 @@ export const ExpandCollapse: Story = {
       language="js"
       maxLines={10}
       onExpandedChange={onExpandedChange}
+      showLineNumbers
     >
-      <CodeBlock.Content showLineNumbers />
+      <CodeBlock.Content />
       <CodeBlock.ExpandTrigger />
     </CodeBlock.Root>
   ),

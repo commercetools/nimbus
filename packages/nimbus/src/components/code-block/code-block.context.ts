@@ -1,5 +1,8 @@
 import { createContext } from "react";
-import type { CodeLine } from "./highlighter/code-highlighter.types";
+import type {
+  CodeLine,
+  CodeLineSelection,
+} from "./highlighter/code-highlighter.types";
 import type { CodeBlockActionsPlacement } from "./code-block.types";
 
 /**
@@ -12,6 +15,27 @@ export type CodeBlockContextValue = {
   language: string | undefined;
   /** The highlighted, normalized lines. */
   lines: readonly CodeLine[];
+  /** Whether `CodeBlock.Content` shows a line-number column. */
+  showLineNumbers: boolean;
+  /** The displayed number of the first line. */
+  startLineNumber: number;
+  /** The `highlightedLines` prop, in displayed line numbers. */
+  highlightedLines: CodeLineSelection | undefined;
+  /** The `addedLines` prop, in displayed line numbers. */
+  addedLines: CodeLineSelection | undefined;
+  /** The `removedLines` prop, in displayed line numbers. */
+  removedLines: CodeLineSelection | undefined;
+  /** The `highlightedWords` prop. */
+  highlightedWords: readonly string[] | undefined;
+  /** The text shown before every line that is not an output line. */
+  prompt: string | undefined;
+  /**
+   * The `outputLines` prop resolved to 0-based line indexes; lines outside
+   * the code are left out.
+   */
+  outputLineIndexes: ReadonlySet<number>;
+  /** Whether long lines wrap instead of scrolling horizontally. */
+  wrapLongLines: boolean;
   /** The number of lines shown while collapsed, when the block is collapsible. */
   maxLines: number | undefined;
   /** Whether the code has more lines than `maxLines`. */
@@ -25,13 +49,9 @@ export type CodeBlockContextValue = {
   /** Registers a rendered title; returns a function that removes it. */
   registerTitle: () => () => void;
   /**
-   * Registers the output lines of `CodeBlock.Content`, as 0-based line
-   * indexes; returns a function that removes them.
-   */
-  registerOutputLines: (lineIndexes: ReadonlySet<number>) => () => void;
-  /**
    * Returns the text that `CodeBlock.CopyTrigger` copies by default: `code`
-   * without the registered output lines. Call it only in event handlers.
+   * without the output lines, or the full `code` when no other line is left.
+   * Call it only in event handlers.
    */
   getCopyText: () => string;
   /** The id of the scrollable code element, for `aria-controls`. */
