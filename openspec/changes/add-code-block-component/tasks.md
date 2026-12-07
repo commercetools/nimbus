@@ -240,22 +240,22 @@
 - [x] 11.15 Style props such as `maxH` on `CodeBlock.Content` cap the height
       and the code scrolls inside it (spec "Height cap"); verify with a play
       function that checks height and both scroll directions.
-- [ ] 11.16 Mark both components as Beta: `lifecycleState: Beta` in the
+- [x] 11.16 Mark both components as Beta: `lifecycleState: Beta` in the
       `.mdx` files, `@beta` JSDoc tags on the public exports, and the changeset;
       verify on the docs site and in the built `.d.ts`.
 - [x] 11.17 Rewrite `code-block.docs.spec.tsx` and `code-snippet.docs.spec.tsx`
       as consumer tasks; verify with `pnpm test:unit` for those files.
 - [x] 11.18 Put every `@docs-description` on one line; verify by searching the
       `.docs.spec.tsx` files of both components.
-- [ ] 11.19 Plain-language pass over the CodeBlock and CodeSnippet docs;
+- [x] 11.19 Plain-language pass over the CodeBlock and CodeSnippet docs;
       verify that the docs build and the examples match the specs.
 - [x] 11.20 Add `utils/download-text.spec.ts` for the download helper; verify
       with `pnpm test:unit`.
 - [x] 11.21 Add JSDoc to the code block hooks in `code-block/hooks/`; verify
       that every exported hook has a JSDoc block.
-- [ ] 11.22 Align the description of the `copyCode` i18n message with its use;
-      verify after `pnpm extract-intl` that the generated files carry the new
-      description.
+- [x] 11.22 Align the description of the `copyCode` i18n message with its use
+      in every locale file; verify that `pnpm extract-intl` leaves the locale
+      files unchanged.
 
 ## Follow-up changes (not tracked in this change)
 
