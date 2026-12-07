@@ -48,7 +48,7 @@
     "string": "Copied"
   },
   "Nimbus.CodeBlock.copyCode": {
-    "developer_comment": "Accessible name for the copy-to-clipboard button in the CodeBlock header",
+    "developer_comment": "Accessible name for the copy-to-clipboard button in CodeBlock",
     "string": "Copy code"
   },
   "Nimbus.CodeBlock.copyFailed": {
