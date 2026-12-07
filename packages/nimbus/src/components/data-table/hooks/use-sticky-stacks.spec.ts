@@ -65,6 +65,7 @@ const setup = (stickyIndexes: number[], scrollTop = 0) => {
     })
   );
   return {
+    root,
     rows,
     unmount: () => {
       unmount();
@@ -161,7 +162,7 @@ describe("useStickyStacks: the scroll padding of the root", () => {
   it("covers the header and the rows that are stuck", () => {
     pretendUserAgent(CHROME);
     current = setup([3], STUCK_SCROLL_TOP);
-    expect(document.querySelector("div")?.style.scrollPaddingTop).toBe(
+    expect(current.root.style.scrollPaddingTop).toBe(
       `${HEADER_HEIGHT + ROW_HEIGHT}px`
     );
   });
@@ -171,8 +172,7 @@ describe("useStickyStacks: the scroll padding of the root", () => {
     // when it counts as covered by its own row.
     pretendUserAgent(CHROME);
     current = setup([3], STUCK_SCROLL_TOP);
-    const { rows } = current;
-    const root = document.querySelector("div") as HTMLElement;
+    const { root, rows } = current;
     const input = document.createElement("input");
     rows[3].append(input);
 
@@ -186,8 +186,7 @@ describe("useStickyStacks: the scroll padding of the root", () => {
   it("still counts a stuck row when focus is in another row", () => {
     pretendUserAgent(CHROME);
     current = setup([3], STUCK_SCROLL_TOP);
-    const { rows } = current;
-    const root = document.querySelector("div") as HTMLElement;
+    const { root, rows } = current;
     const input = document.createElement("input");
     rows[10].append(input);
 
