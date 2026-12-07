@@ -51,18 +51,18 @@ Read about the accessibility pattern that CodeBlock follows.
 A code block is made of these parts. Only `CodeBlock.Root` and
 `CodeBlock.Content` are required.
 
-| Part                        | What it does                                                       |
-| --------------------------- | ------------------------------------------------------------------ |
-| `CodeBlock.Root`            | Holds the code and language. Provides shared state to all parts.   |
-| `CodeBlock.Header`          | A row above the code for the title, language label and actions.    |
-| `CodeBlock.Title`           | A visible title, for example a file name. It can name the block.   |
-| `CodeBlock.LanguageLabel`   | A label that shows the language. It is decorative.                 |
-| `CodeBlock.Actions`         | A group of buttons, in the header or next to the code.             |
-| `CodeBlock.CopyTrigger`     | A button that copies the code.                                     |
-| `CodeBlock.DownloadTrigger` | A button that downloads the code as a file.                        |
-| `CodeBlock.Content`         | The code area. Controls line numbers, marks, prompts and wrapping. |
-| `CodeBlock.ExpandTrigger`   | A "Show more" / "Show less" button for collapsed code.             |
-| `CodeBlock.Footer`          | A note or link below the code.                                     |
+| Part                        | What it does                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| `CodeBlock.Root`            | Holds the code, language, size and line options, such as line numbers. Shares them with all parts. |
+| `CodeBlock.Header`          | A row above the code for the title, language label and actions.                                    |
+| `CodeBlock.Title`           | A visible title, for example a file name. It can name the block.                                   |
+| `CodeBlock.LanguageLabel`   | A label that shows the language. It is decorative.                                                 |
+| `CodeBlock.Actions`         | A group of buttons, in the header or next to the code.                                             |
+| `CodeBlock.CopyTrigger`     | A button that copies the code.                                                                     |
+| `CodeBlock.DownloadTrigger` | A button that downloads the code as a file.                                                        |
+| `CodeBlock.Content`         | The code area. It can hold buttons next to the code.                                               |
+| `CodeBlock.ExpandTrigger`   | A "Show more" / "Show less" button for collapsed code.                                             |
+| `CodeBlock.Footer`          | A note or link below the code.                                                                     |
 
 ```jsx live
 const App = () => (
@@ -179,8 +179,9 @@ const App = () => (
 
 Show line numbers when people need to refer to a line, for example in
 tutorials, reviews or error messages. Line numbers are not selectable and are
-never copied. Screen readers read them. Use `startLineNumber` to show an
-excerpt at its real position in a file.
+never copied. Screen readers read them. Set `showLineNumbers` on
+`CodeBlock.Root` to show them. Use `startLineNumber` to show an excerpt at its
+real position in a file.
 
 ```jsx live
 const App = () => (
@@ -188,8 +189,10 @@ const App = () => (
     language="js"
     aria-label="Excerpt with line numbers"
     code={`function greet(name) {\n  const message = "Hello, " + name;\n  console.log(message);\n  return message;\n}`}
+    showLineNumbers
+    startLineNumber={42}
   >
-    <CodeBlock.Content showLineNumbers startLineNumber={42} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -216,8 +219,10 @@ const App = () => (
     language="js"
     aria-label="Highlighted lines"
     code={`function greet(name) {\n  const message = "Hello, " + name;\n  console.log(message);\n  return message;\n}`}
+    showLineNumbers
+    highlightedLines={[2, [3, 4]]}
   >
-    <CodeBlock.Content showLineNumbers highlightedLines={[2, [3, 4]]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -230,8 +235,10 @@ const App = () => (
     language="js"
     aria-label="Diff example"
     code={`const total = price;\nconst total = price * quantity;\nreturn total;`}
+    removedLines={[1]}
+    addedLines={[2]}
   >
-    <CodeBlock.Content removedLines={[1]} addedLines={[2]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -246,8 +253,9 @@ const App = () => (
     language="tsx"
     aria-label="Highlighted words"
     code={`<Button variant="primary" size="md">\n  Save\n</Button>`}
+    highlightedWords={["variant"]}
   >
-    <CodeBlock.Content highlightedWords={["variant"]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -265,8 +273,10 @@ const App = () => (
     language="bash"
     aria-label="Command with output"
     code={`npm install @commercetools/nimbus\nadded 42 packages in 3s`}
+    prompt="$"
+    outputLines={[2]}
   >
-    <CodeBlock.Content prompt="$" outputLines={[2]}>
+    <CodeBlock.Content>
       <CodeBlock.Actions>
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
@@ -291,8 +301,9 @@ const App = () => (
     maxLines={4}
     aria-label="Collapsed code"
     code={Array.from({ length: 12 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n")}
+    showLineNumbers
   >
-    <CodeBlock.Content showLineNumbers />
+    <CodeBlock.Content />
     <CodeBlock.ExpandTrigger />
   </CodeBlock.Root>
 )
@@ -310,8 +321,9 @@ const App = () => (
       language="bash"
       aria-label="Wrapped line"
       code={`curl --request POST --header "Content-Type: application/json" --data '{"name":"nimbus"}' https://example.com/api/projects`}
+      wrapLongLines
     >
-      <CodeBlock.Content wrapLongLines />
+      <CodeBlock.Content />
     </CodeBlock.Root>
   </Box>
 )

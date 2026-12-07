@@ -14,6 +14,9 @@ const App = () => (
   <CodeBlock.Root
     language="js"
     code={`const total = price;\nconst total = price * quantity;\nreturn total;`}
+    showLineNumbers
+    removedLines={[1]}
+    addedLines={[2]}
   >
     <CodeBlock.Header>
       <CodeBlock.Title>total.js</CodeBlock.Title>
@@ -23,7 +26,7 @@ const App = () => (
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
     </CodeBlock.Header>
-    <CodeBlock.Content showLineNumbers removedLines={[1]} addedLines={[2]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```

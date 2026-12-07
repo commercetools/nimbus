@@ -33,8 +33,9 @@ directly only for layouts that the pattern does not cover.
 
 ### Basic usage
 
-`CodeBlock` is a compound component. `CodeBlock.Root` takes the `code` and the
-`language`. `CodeBlock.Content` renders the code. All other parts are optional.
+`CodeBlock` is a compound component. `CodeBlock.Root` takes the `code`, the
+`language` and the options for the lines, such as `showLineNumbers`.
+`CodeBlock.Content` renders the code area. All other parts are optional.
 
 ```jsx live-dev
 const App = () => (
@@ -50,18 +51,18 @@ const App = () => (
 
 The parts are:
 
-| Part                        | Purpose                                                     |
-| --------------------------- | ----------------------------------------------------------- |
-| `CodeBlock.Root`            | Holds `code` and `language`. Renders a `section`.           |
-| `CodeBlock.Header`          | A row for the title, language label and actions.            |
-| `CodeBlock.Title`           | A visible title. Names the block. Use at most one per Root. |
-| `CodeBlock.LanguageLabel`   | Shows the language. Hidden from assistive technology.       |
-| `CodeBlock.Actions`         | Groups triggers. Works in the header or inside the content. |
-| `CodeBlock.CopyTrigger`     | Copies the code.                                            |
-| `CodeBlock.DownloadTrigger` | Downloads the code as a file.                               |
-| `CodeBlock.Content`         | The code area. Use at most one per Root.                    |
-| `CodeBlock.ExpandTrigger`   | Shows or hides lines beyond `maxLines`.                     |
-| `CodeBlock.Footer`          | Content below the code.                                     |
+| Part                        | Purpose                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `CodeBlock.Root`            | Holds the code, language, size, line options, `maxLines` and expand state. Renders a `section`. |
+| `CodeBlock.Header`          | A row for the title, language label and actions.                                                |
+| `CodeBlock.Title`           | A visible title. Names the block. Use at most one per Root.                                     |
+| `CodeBlock.LanguageLabel`   | Shows the language. Hidden from assistive technology.                                           |
+| `CodeBlock.Actions`         | Groups triggers. Works in the header or inside the content.                                     |
+| `CodeBlock.CopyTrigger`     | Copies the code.                                                                                |
+| `CodeBlock.DownloadTrigger` | Downloads the code as a file.                                                                   |
+| `CodeBlock.Content`         | The code area. Takes floating actions and style props. Use at most one per Root.                |
+| `CodeBlock.ExpandTrigger`   | Shows or hides lines beyond `maxLines`.                                                         |
+| `CodeBlock.Footer`          | Content below the code.                                                                         |
 
 Every part except `CodeBlock.Root` must be rendered inside `CodeBlock.Root`.
 Outside of it, a part throws an error that names the part.
@@ -170,7 +171,7 @@ const App = () => (
 
 ### Line numbers
 
-Enable the line-number column with `showLineNumbers` on `CodeBlock.Content`.
+Enable the line-number column with `showLineNumbers` on `CodeBlock.Root`.
 Numbers are not selectable and are never copied. Use `startLineNumber`
 (default `1`) to show an excerpt at its real line numbers:
 
@@ -180,15 +181,17 @@ const App = () => (
     language="js"
     aria-label="Excerpt"
     code={`function greet(name) {\n  const message = "Hello, " + name;\n  console.log(message);\n  return message;\n}`}
+    showLineNumbers
+    startLineNumber={42}
   >
-    <CodeBlock.Content showLineNumbers startLineNumber={42} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
 
 ### Highlighted lines
 
-Pass `highlightedLines` to `CodeBlock.Content`. A selection is a list of line
+Pass `highlightedLines` to `CodeBlock.Root`. A selection is a list of line
 numbers and inclusive `[start, end]` ranges, for example `[2, [5, 7]]` for
 lines 2, 5, 6 and 7. The numbers are the displayed numbers, so they follow
 `startLineNumber`. Invalid entries are ignored:
@@ -199,12 +202,11 @@ const App = () => (
     language="js"
     aria-label="Highlighted lines"
     code={`function greet(name) {\n  const message = "Hello, " + name;\n  console.log(message);\n  return message;\n}`}
+    showLineNumbers
+    startLineNumber={42}
+    highlightedLines={[43, [44, 45]]}
   >
-    <CodeBlock.Content
-      showLineNumbers
-      startLineNumber={42}
-      highlightedLines={[43, [44, 45]]}
-    />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -215,10 +217,10 @@ start and end text for screen readers.
 
 ### Diff lines
 
-Use `addedLines` and `removedLines` to show a diff. Added lines get a `+`
-marker and removed lines get a `−` marker. The marker column is hidden from
-assistive technology and is never copied. It renders only when at least one
-line is added or removed:
+Use `addedLines` and `removedLines` on `CodeBlock.Root` to show a diff. Added
+lines get a `+` marker and removed lines get a `−` marker. The marker column is
+hidden from assistive technology and is never copied. It renders only when at
+least one line is added or removed:
 
 ```jsx live-dev
 const App = () => (
@@ -226,8 +228,11 @@ const App = () => (
     language="js"
     aria-label="Diff"
     code={`const total = price;\nconst total = price * quantity;\nreturn total;`}
+    showLineNumbers
+    removedLines={[1]}
+    addedLines={[2]}
   >
-    <CodeBlock.Content showLineNumbers removedLines={[1]} addedLines={[2]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
@@ -239,9 +244,9 @@ the `+` marker, and a line with the removed mark shows the `−` marker.
 
 ### Highlighted words
 
-Use `highlightedWords` to mark every exact, case-sensitive occurrence of each
-string. A match can span more than one syntax token. Syntax colors stay inside
-the match:
+Use `highlightedWords` on `CodeBlock.Root` to mark every exact, case-sensitive
+occurrence of each string. A match can span more than one syntax token. Syntax
+colors stay inside the match:
 
 ```jsx live-dev
 const App = () => (
@@ -249,19 +254,20 @@ const App = () => (
     language="tsx"
     aria-label="Highlighted words"
     code={`<Button variant="primary" size="md">\n  Save\n</Button>`}
+    highlightedWords={["variant", "size"]}
   >
-    <CodeBlock.Content highlightedWords={["variant", "size"]} />
+    <CodeBlock.Content />
   </CodeBlock.Root>
 )
 ```
 
 ### Prompt and output lines
 
-Use `prompt` for shell commands and `outputLines` for lines that show output.
-The prompt is shown before every line except the output lines. It is hidden
-from assistive technology.
+Set `prompt` on `CodeBlock.Root` for shell commands, and `outputLines` for
+lines that show output. The prompt is shown before every line except the output
+lines. It is hidden from assistive technology.
 
-When `CodeBlock.Content` has `outputLines`, `CodeBlock.CopyTrigger` copies
+When `CodeBlock.Root` has `outputLines`, `CodeBlock.CopyTrigger` copies
 only the other lines, which are the commands. When every line is an output
 line, Copy copies the full code. The prompt is never copied. Set `text` on
 `CodeBlock.CopyTrigger` to copy a different value.
@@ -274,8 +280,10 @@ const App = () => (
     language="bash"
     aria-label="Commands with output"
     code={`npm install @commercetools/nimbus\nadded 42 packages in 3s\nnpm run build`}
+    prompt="$"
+    outputLines={[2]}
   >
-    <CodeBlock.Content prompt="$" outputLines={[2]}>
+    <CodeBlock.Content>
       <CodeBlock.Actions>
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
@@ -286,9 +294,9 @@ const App = () => (
 
 ### Wrapping long lines
 
-Long lines scroll horizontally by default. Set `wrapLongLines` to wrap them.
-Line numbers, prompts and markers stay on the first row of a wrapped line, and
-line backgrounds cover all rows:
+Long lines scroll horizontally by default. Set `wrapLongLines` on
+`CodeBlock.Root` to wrap them. Line numbers, prompts and markers stay on the
+first row of a wrapped line, and line backgrounds cover all rows:
 
 ```jsx live-dev
 const App = () => (
@@ -297,8 +305,10 @@ const App = () => (
       language="bash"
       aria-label="Wrapped line"
       code={`curl --request POST --header "Content-Type: application/json" --data '{"name":"nimbus"}' https://example.com/api/projects`}
+      wrapLongLines
+      showLineNumbers
     >
-      <CodeBlock.Content wrapLongLines showLineNumbers />
+      <CodeBlock.Content />
     </CodeBlock.Root>
   </Box>
 )
@@ -316,8 +326,9 @@ const App = () => (
     language="js"
     aria-label="Code with a height limit"
     code={Array.from({ length: 30 }, (_, i) => `console.log("Line ${i + 1} of an example that is wider than the code area");`).join("\n")}
+    showLineNumbers
   >
-    <CodeBlock.Content maxH="200px" showLineNumbers />
+    <CodeBlock.Content maxH="200px" />
   </CodeBlock.Root>
 )
 ```
@@ -337,8 +348,9 @@ const App = () => (
     maxLines={4}
     aria-label="Collapsed code"
     code={Array.from({ length: 12 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n")}
+    showLineNumbers
   >
-    <CodeBlock.Content showLineNumbers>
+    <CodeBlock.Content>
       <CodeBlock.Actions>
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
@@ -452,7 +464,7 @@ including its original line breaks.
 ### Downloading
 
 `CodeBlock.DownloadTrigger` downloads the code, or the `text` prop, as a file.
-Without `text`, it saves the full `code`, also when `CodeBlock.Content` has
+Without `text`, it saves the full `code`, also when `CodeBlock.Root` has
 `outputLines`. `fileName` is required. `mimeType` defaults to
 `text/plain;charset=utf-8`. `onDownload` is called once after each download
 starts. The trigger uses browser APIs only in its press handler, so it is safe
@@ -808,6 +820,15 @@ Triggers inside `CodeBlock.Content`, and triggers after the code such as
 ### CodeBlock.Root
 
 <PropsTable id="CodeBlock" />
+
+`CodeBlock.Root` takes the code, the language, the size, `maxLines`, the expand
+state and the line options. The line options are `showLineNumbers`,
+`startLineNumber`, `highlightedLines`, `addedLines`, `removedLines`,
+`highlightedWords`, `prompt`, `outputLines` and `wrapLongLines`.
+
+`CodeBlock.Content` renders the code area. It takes `children` (for example a
+floating `CodeBlock.Actions`), Chakra style props such as `maxH`, `ref`, and DOM
+and `data-*` attributes.
 
 The parts `CodeBlock.Header`, `Title`, `LanguageLabel`, `Actions`,
 `CopyTrigger`, `DownloadTrigger`, `Content`, `ExpandTrigger` and `Footer` have

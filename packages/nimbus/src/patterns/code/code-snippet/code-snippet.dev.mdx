@@ -21,7 +21,7 @@ tab-order: 3
 **Manual composition with CodeBlock, for custom layouts:**
 
 ```tsx
-<CodeBlock.Root code={source} language="tsx">
+<CodeBlock.Root code={source} language="tsx" showLineNumbers>
   <CodeBlock.Header>
     <CodeBlock.Title>button.tsx</CodeBlock.Title>
     <CodeBlock.LanguageLabel />
@@ -30,7 +30,7 @@ tab-order: 3
       <CodeBlock.CopyTrigger />
     </CodeBlock.Actions>
   </CodeBlock.Header>
-  <CodeBlock.Content showLineNumbers />
+  <CodeBlock.Content />
 </CodeBlock.Root>
 ```
 
@@ -119,7 +119,8 @@ const App = () => (
 ### Line options
 
 `showLineNumbers`, `startLineNumber`, `highlightedLines`, `addedLines`,
-`removedLines` and `highlightedWords` work as in `CodeBlock.Content`.
+`removedLines` and `highlightedWords` work like the props with the same names
+on `CodeBlock.Root`.
 
 ```jsx live-dev
 const App = () => (
@@ -275,8 +276,10 @@ const App = () => (
     language="bash"
     aria-label="Install command with output"
     code={`npm install @commercetools/nimbus\nadded 42 packages in 3s`}
+    prompt="$"
+    outputLines={[2]}
   >
-    <CodeBlock.Content prompt="$" outputLines={[2]}>
+    <CodeBlock.Content>
       <CodeBlock.Actions>
         <CodeBlock.CopyTrigger />
       </CodeBlock.Actions>
