@@ -1,15 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
-
-/** `packages/nimbus/src`, where components and patterns live. */
-export const SRC_DIR = resolve(import.meta.dirname, "..");
+import { basename, join } from "node:path";
 
 /**
- * Illustrations for docs pages that are not a component or pattern, for
- * example Design Tokens. A page picks one with the `illustration` front matter
- * field.
+ * Folder with the docs page illustrations, relative to the source folder.
+ * These are illustrations for docs pages that are not a component or pattern,
+ * for example Design Tokens. A page picks one with the `illustration` front
+ * matter field.
  */
-export const DOCS_ILLUSTRATIONS_DIR = join(SRC_DIR, "docs", "illustrations");
+const DOCS_ILLUSTRATIONS = join("docs", "illustrations");
 
 /** Contact sheet category of the docs page illustrations. */
 export const DOCS_CATEGORY = "Docs pages";
@@ -63,19 +61,20 @@ const byName = (a: IllustrationSource, b: IllustrationSource) =>
   a.name.localeCompare(b.name);
 
 /**
- * Every folder in `components/` and `patterns/` with a main doc page
- * `<dir>/<basename(dir)>.mdx`. Each one needs an illustration.
+ * Every folder in `<srcDir>/components/` and `<srcDir>/patterns/` with a main
+ * doc page `<dir>/<basename(dir)>.mdx`. Each one needs an illustration.
+ *
+ * @param srcDir Absolute path of the source folder, for example
+ * `packages/nimbus/src`.
  */
-export const discover = (): IllustrationSource[] =>
-  ROOTS.flatMap((root) => walk(join(SRC_DIR, root))).sort(byName);
+export const discover = (srcDir: string): IllustrationSource[] =>
+  ROOTS.flatMap((root) => walk(join(srcDir, root))).sort(byName);
 
 /**
- * Every `<name>.illustration.ts` in `docs/illustrations/`. No page needs one,
- * so these are never reported as missing.
+ * Every `<name>.illustration.ts` in `dir`. No page needs one, so these are
+ * never reported as missing.
  */
-export const discoverDocsIllustrations = (
-  dir = DOCS_ILLUSTRATIONS_DIR
-): IllustrationSource[] =>
+export const discoverDocsIllustrations = (dir: string): IllustrationSource[] =>
   existsSync(dir)
     ? readdirSync(dir)
         .filter((file) => file.endsWith(SUFFIX))
@@ -105,9 +104,15 @@ export const assertUniqueNames = (items: IllustrationSource[]) => {
   }
 };
 
-/** All illustration sources: components, patterns and docs pages. */
-export const discoverAll = (): IllustrationSource[] => {
-  const all = [...discover(), ...discoverDocsIllustrations()];
+/**
+ * All illustration sources in `srcDir`: components, patterns and the docs
+ * pages in `<srcDir>/docs/illustrations/`.
+ */
+export const discoverAll = (srcDir: string): IllustrationSource[] => {
+  const all = [
+    ...discover(srcDir),
+    ...discoverDocsIllustrations(join(srcDir, DOCS_ILLUSTRATIONS)),
+  ];
   assertUniqueNames(all);
   return all;
 };

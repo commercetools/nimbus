@@ -19,6 +19,7 @@ import {
 import { system } from "../../src/theme";
 
 const PACKAGE_DIR = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const SRC_DIR = join(PACKAGE_DIR, "src");
 const OUT_DIR = join(PACKAGE_DIR, ".illustration-sheets");
 
 const arg = (flag: string) => {
@@ -64,7 +65,7 @@ const purifyPath = join(
 );
 
 const items = await Promise.all(
-  discoverAll()
+  discoverAll(SRC_DIR)
     .filter((item) => !category || item.category === category)
     .filter((item) => !only || only.includes(item.name))
     .map((item) => ({

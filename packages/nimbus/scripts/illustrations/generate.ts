@@ -24,7 +24,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { discoverAll, SRC_DIR } from "../../src/illustration-kit/discover";
+import { discoverAll } from "../../src/illustration-kit/discover";
 import {
   renderIllustration,
   type IllustrationDefinition,
@@ -36,6 +36,7 @@ const option = (flag: string) => {
 };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const SRC_DIR = resolve(HERE, "../../src");
 const outDir = resolve(
   option("--out") ?? join(HERE, "../../../../apps/docs/src/data/illustrations")
 );
@@ -59,7 +60,7 @@ const write = (name: string, svg: string) => {
 
 const generate = async () => {
   mkdirSync(outDir, { recursive: true });
-  const required = discoverAll();
+  const required = discoverAll(SRC_DIR);
   const missing: string[] = [];
   let written = 0;
   let unchanged = 0;
@@ -100,7 +101,7 @@ await generate();
 if (process.argv.includes("--watch")) {
   console.log("Watching illustration sources...");
   const byFile = new Map(
-    discoverAll().map((item) => [`${item.name}.illustration.ts`, item])
+    discoverAll(SRC_DIR).map((item) => [`${item.name}.illustration.ts`, item])
   );
   let kitTimer: ReturnType<typeof setTimeout> | undefined;
   watch(SRC_DIR, { recursive: true }, async (_event, file) => {

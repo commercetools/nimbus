@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sanitizeSvg } from "@/components/inline-svg/utils";
 import {
@@ -21,14 +21,16 @@ import {
 import {
   assertUniqueNames,
   DOCS_CATEGORY,
-  DOCS_ILLUSTRATIONS_DIR,
   discover,
   discoverAll,
   discoverDocsIllustrations,
-  SRC_DIR,
 } from "./discover";
 
-const required = discover();
+/** `packages/nimbus/src`, the folder the kit draws for. */
+const SRC_DIR = resolve(import.meta.dirname, "..");
+const DOCS_ILLUSTRATIONS_DIR = join(SRC_DIR, "docs", "illustrations");
+
+const required = discover(SRC_DIR);
 const requiredNames = new Set(required.map((item) => item.name));
 
 const modules = import.meta.glob<{ default: IllustrationDefinition }>(
@@ -48,7 +50,7 @@ const sourcePath = (item: { name: string; dir: string }) =>
 const svgOf = (name: string) => renderIllustration(definitions.get(name)!);
 
 /** Components, patterns and docs pages: every source gets the same checks. */
-const drawn = discoverAll();
+const drawn = discoverAll(SRC_DIR);
 
 const ALLOWED_TAGS = new Set([
   "svg",
