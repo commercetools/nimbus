@@ -51,6 +51,29 @@ be implemented in `packages/nimbus/src/components/code-block/components/`.
   imports, and no part implementation
 - **AND** every part is implemented in a file in `components/`
 
+### Requirement: Root and Content props
+
+`CodeBlock.Root` SHALL accept the `code`, `language` and `size`, the line
+options (`showLineNumbers`, `startLineNumber`, `highlightedLines`,
+`addedLines`, `removedLines`, `highlightedWords`, `prompt`, `outputLines`,
+`wrapLongLines`), `maxLines` and the expanded state. `CodeBlock.Content` SHALL
+render the code area and accept only `children` (such as a floating
+`CodeBlock.Actions`), style props, `ref` and DOM attributes.
+
+#### Scenario: Line options on Root
+
+- **WHEN** `CodeBlock.Root` has `showLineNumbers`, `highlightedLines={[2]}`,
+  `prompt="$"` and `wrapLongLines`, and contains `<CodeBlock.Content />`
+- **THEN** the code area shows line numbers, highlights line 2, shows the
+  prompt and wraps long lines
+
+#### Scenario: Content takes style props and actions
+
+- **WHEN** `CodeBlock.Content` has `maxH="200px"`, a `data-testid` and a child
+  `CodeBlock.Actions` with a `CodeBlock.CopyTrigger`
+- **THEN** the code area is not taller than 200px, has the `data-testid`
+  attribute, and shows the copy button inside the code area
+
 ### Requirement: Highlighter interface
 
 A `CodeHighlighter` SHALL provide `resolveLanguage(language)`, which returns a
@@ -564,11 +587,12 @@ SHALL keep the line breaks of the original `code` string (or of the trigger's
 
 ### Requirement: Line numbers
 
-`CodeBlock.Content` SHALL render a line-number column when `showLineNumbers` is
-`true` (default `false`). Numbers SHALL start at `startLineNumber` (default `1`)
-and increase by one per line. The column SHALL be at least as wide as the widest
-displayed number, so code on all lines starts at the same horizontal position.
-Line numbers SHALL use `user-select: none` and MUST NOT be part of copied text.
+When `showLineNumbers` on `CodeBlock.Root` is `true` (default `false`),
+`CodeBlock.Content` SHALL render a line-number column. Numbers SHALL start at
+`startLineNumber` (default `1`) and increase by one per line. The column SHALL
+be at least as wide as the widest displayed number, so code on all lines
+starts at the same horizontal position. Line numbers SHALL use
+`user-select: none` and MUST NOT be part of copied text.
 
 #### Scenario: Offset numbering
 
@@ -589,7 +613,7 @@ Line numbers SHALL use `user-select: none` and MUST NOT be part of copied text.
 
 ### Requirement: Line selections
 
-`CodeBlock.Content` SHALL accept a `CodeLineSelection` in the props
+`CodeBlock.Root` SHALL accept a `CodeLineSelection` in the props
 `highlightedLines`, `addedLines`, `removedLines` and `outputLines`: an array of
 line numbers and inclusive `[start, end]` ranges. Numbers SHALL refer to
 displayed line numbers (`index + startLineNumber`). Entries that are not
@@ -695,7 +719,7 @@ part of copied text.
 
 ### Requirement: Word highlighting
 
-`CodeBlock.Content` SHALL accept `highlightedWords`, a list of strings. Every
+`CodeBlock.Root` SHALL accept `highlightedWords`, a list of strings. Every
 exact, case-sensitive occurrence of each string SHALL be wrapped in a `mark`
 element, also when the occurrence spans more than one token. Syntax colors
 inside the match SHALL be kept.
@@ -714,7 +738,7 @@ inside the match SHALL be kept.
 
 ### Requirement: Prompt and output lines
 
-When `prompt` is set on `CodeBlock.Content`, the prompt text SHALL be shown
+When `prompt` is set on `CodeBlock.Root`, the prompt text SHALL be shown
 before every line except the lines in `outputLines`. The prompt SHALL use
 `user-select: none` and MUST NOT be part of copied text.
 
@@ -730,7 +754,7 @@ before every line except the lines in `outputLines`. The prompt SHALL use
 
 ### Requirement: Wrapping long lines
 
-When `wrapLongLines` is `true` on `CodeBlock.Content`, long lines SHALL wrap
+When `wrapLongLines` is `true` on `CodeBlock.Root`, long lines SHALL wrap
 instead of scrolling horizontally. The line number, prompt and marker SHALL stay
 on the first visual row of the line, and line backgrounds SHALL cover all
 wrapped rows. The default SHALL be `false`.
@@ -762,7 +786,7 @@ without the lines in `outputLines`.
 
 ### Requirement: Copied text leaves out output lines
 
-When `CodeBlock.Content` has `outputLines`, the copy trigger SHALL copy the Root
+When `CodeBlock.Root` has `outputLines`, the copy trigger SHALL copy the Root
 `code` without those lines, matched by displayed line number as for the prompt.
 When every line is an output line, it SHALL copy the full `code`. The prompt,
 line numbers, markers and the hidden start and end texts SHALL never be copied.
@@ -989,5 +1013,5 @@ Aria-only props MUST NOT appear as attributes on rendered DOM elements.
 #### Scenario: No prop leakage
 
 - **WHEN** a block with all parts is rendered
-- **THEN** no internal props (such as `maxLines`, line selection props,
+- **THEN** no internal props (such as `maxLines`, the line options,
   `onExpandedChange`) appear as DOM attributes

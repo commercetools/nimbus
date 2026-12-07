@@ -256,10 +256,19 @@
 - [x] 11.22 Align the description of the `copyCode` i18n message with its use
       in every locale file; verify that `pnpm extract-intl` leaves the locale
       files unchanged.
+- [x] 11.23 Move the line options (`showLineNumbers`, `startLineNumber`,
+      `highlightedLines`, `addedLines`, `removedLines`, `highlightedWords`,
+      `prompt`, `outputLines`, `wrapLongLines`) from `CodeBlock.Content` to
+      `CodeBlock.Root`; verify with `typecheck:dev`, the stories and the docs
+      specs.
+- [x] 11.24 Docs specs wrap every render in `NimbusProvider` without a helper;
+      split story files share `title` and `component` and type stories with
+      `StoryObj<typeof CodeBlock.Root>`; play functions use `userEvent.tab()`
+      instead of `element.focus()`.
 
 ## Follow-up changes (not tracked in this change)
 
 - Nimbus `Markdown` renders code fences with `CodeBlock` and maps fence meta
-  (`{1,3-4}`, `/word/`) to `Content` props.
+  (`{1,3-4}`, `/word/`) to the line options of `Root`.
 - The Nimbus docs app replaces `react-syntax-highlighter` with `CodeSnippet`.
 - Optional Shiki engine entry point `@commercetools/nimbus/code-block/shiki`.

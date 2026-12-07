@@ -43,7 +43,8 @@ Constraints:
 
 - Editing code (that is an editor, not a display component).
 - Focus/dim lines, error/warning lines, auto-scroll for logs. Each was found 0–1
-  times in our repositories. They can be added later on the same `Content` part.
+  times in our repositories. They can be added later as more line options on
+  `Root`.
 - Comment notation (`[!code ++]`) or Markdown meta strings (`{1,3-4}`) as an
   API. Props are the API; the Markdown follow-up can map fence meta to props.
 - Automatic language detection, virtualization, terminal window frames.
@@ -228,19 +229,35 @@ Part names use the vocabulary already common in Nimbus (counted across compound
 main files): `Root` (33), `Content` (11), `Header` (9), `Footer` (8), `Title`
 (7), `Actions` (5), and `…Trigger` for buttons (`CloseTrigger`, `PrevTrigger`).
 
-| Part                        | Element / role                     | Main props                                                                                                |
-| --------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `CodeBlock.Root`            | `section`; a region when named     | `code`, `language`, `size`, `maxLines`, `isExpanded`, `defaultExpanded`, `onExpandedChange`, `aria-label` |
-| `CodeBlock.Header`          | `div`                              | —                                                                                                         |
-| `CodeBlock.Title`           | `span`; names the region           | `children`                                                                                                |
-| `CodeBlock.LanguageLabel`   | `span`, `aria-hidden`              | `children` (defaults to the language)                                                                     |
-| `CodeBlock.Actions`         | `div`                              | —                                                                                                         |
-| `CodeBlock.CopyTrigger`     | icon button                        | `text`, `onCopy`, `onCopyError(error)`, `timeout`                                                         |
-| `CodeBlock.DownloadTrigger` | icon button                        | `fileName`, `mimeType`, `text`, `onDownload`                                                              |
-| `CodeBlock.Content`         | `pre` (focusable) > `code` > lines | line options (Decision 5)                                                                                 |
-| `CodeBlock.ExpandTrigger`   | button                             | `children`: a node or `({ isExpanded }) => node`                                                          |
-| `CodeBlock.Footer`          | `div`                              | —                                                                                                         |
+| Part                        | Element / role                     | Main props                                                                                                                           |
+| --------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `CodeBlock.Root`            | `section`; a region when named     | `code`, `language`, `size`, line options (Decision 5), `maxLines`, `isExpanded`, `defaultExpanded`, `onExpandedChange`, `aria-label` |
+| `CodeBlock.Header`          | `div`                              | —                                                                                                                                    |
+| `CodeBlock.Title`           | `span`; names the region           | `children`                                                                                                                           |
+| `CodeBlock.LanguageLabel`   | `span`, `aria-hidden`              | `children` (defaults to the language)                                                                                                |
+| `CodeBlock.Actions`         | `div`                              | —                                                                                                                                    |
+| `CodeBlock.CopyTrigger`     | icon button                        | `text`, `onCopy`, `onCopyError(error)`, `timeout`                                                                                    |
+| `CodeBlock.DownloadTrigger` | icon button                        | `fileName`, `mimeType`, `text`, `onDownload`                                                                                         |
+| `CodeBlock.Content`         | `pre` (focusable) > `code` > lines | `children` (floating `Actions`), style props such as `maxH`                                                                          |
+| `CodeBlock.ExpandTrigger`   | button                             | `children`: a node or `({ isExpanded }) => node`                                                                                     |
+| `CodeBlock.Footer`          | `div`                              | —                                                                                                                                    |
 
+- **Line options on `Root`.** The line options (`showLineNumbers`,
+  `startLineNumber`, `highlightedLines`, `addedLines`, `removedLines`,
+  `highlightedWords`, `prompt`, `outputLines`, `wrapLongLines`) are props of
+  `Root`, next to `code`, `language`, `size` and `maxLines`. `Content` renders
+  the code area and accepts only `children`, style props, `ref` and DOM
+  attributes. Reasons: the Nimbus compound component guideline says "The Root
+  component receives all theme and component configuration"
+  (`docs/file-type-guidelines/compound-components.md`, "Root Accepts
+  Configuration"); Chakra UI v3 also puts its line options on
+  `CodeBlock.Root` ("Pass the `meta.highlightLines` prop to the
+  `CodeBlock.Root` component",
+  https://github.com/chakra-ui/chakra-ui/blob/main/apps/www/content/docs/components/code-block.mdx);
+  and `maxLines` was already on `Root`. This also removes the internal
+  registration through which `Content` shared `outputLines` with `Root`:
+  `Root` resolves `outputLines` itself, and the copy text and the prompt column
+  use that result from the `Root` context.
 - **No `isDisabled` on triggers.** Copy, download and expand triggers do not
   accept `isDisabled`. Reason: the smallest public surface for Beta; a trigger
   that cannot act is left out instead of rendered disabled. The deprecated
@@ -260,6 +277,7 @@ main files): `Root` (33), `Content` (11), `Header` (9), `Footer` (8), `Title`
 
 - normalized code and resolved language
 - highlight result
+- line options
 - expanded state
 - element ids (`Title`, `Content`)
 - one polite live region for announcements
@@ -271,6 +289,8 @@ header, which the first version could not do and the Nimbus docs icon dialog
 builds by hand.
 
 ### Decision 5: Line model
+
+All line options in this decision are props of `Root` (Decision 4).
 
 - **Normalization.** Lines are split on `\r\n`, `\n` and `\r`. One trailing line
   break is not rendered as an extra empty line. Copy and download keep the line
@@ -423,9 +443,10 @@ The pattern lives in `src/patterns/code/` and is exported through
 no slots).
 
 - **`CodeSnippet`** — `code`, `language`, `title`, `showLanguage` (default
-  `true`), `showCopyButton` (default `true`), `downloadFileName`, the `Content`
-  line options `showLineNumbers`, `startLineNumber`, `highlightedLines`,
-  `addedLines`, `removedLines`, `highlightedWords` and `wrapLongLines`,
+  `true`), `showCopyButton` (default `true`), `downloadFileName`, the line
+  options `showLineNumbers`, `startLineNumber`, `highlightedLines`,
+  `addedLines`, `removedLines`, `highlightedWords` and `wrapLongLines` (passed
+  to `Root`),
   `maxLines`, `isExpanded`, `defaultExpanded`, `onExpandedChange`, `size`,
   `aria-label`, `onCopy`, `footer`.
   - A `Header` is rendered when a title or the language label is shown.

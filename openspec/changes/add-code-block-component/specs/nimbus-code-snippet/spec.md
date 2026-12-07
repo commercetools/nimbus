@@ -42,7 +42,7 @@ behave as specified for `CodeBlock`.
 `CodeSnippet` SHALL accept the line options `showLineNumbers`,
 `startLineNumber`, `highlightedLines`, `addedLines`, `removedLines`,
 `highlightedWords` and `wrapLongLines`, and SHALL pass them unchanged to
-`CodeBlock.Content`.
+`CodeBlock.Root`.
 
 #### Scenario: Line options are forwarded
 
