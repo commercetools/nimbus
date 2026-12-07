@@ -153,13 +153,17 @@ export const ChartBar = ({
     return baseColor;
   };
   // Inside a stack a label sits on the segment, so its color contrasts with
-  // the color of that segment, which can differ from bar to bar
+  // the color of that segment, which can differ from bar to bar. The color is
+  // an inline style, because the chart recipe sets `fill` of every label and
+  // wins over a `fill` attribute.
   const stackedLabel = ((props: { index?: number }) => {
     const row = data[props.index ?? -1];
     return (
       <Label
         {...(props as object)}
-        fill={getChartContrastColor(row ? rowColor(row) : baseColor)}
+        style={{
+          fill: getChartContrastColor(row ? rowColor(row) : baseColor),
+        }}
       />
     );
   }) as never;

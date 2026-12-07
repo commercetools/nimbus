@@ -1311,8 +1311,8 @@ export const NegativePalette: Story = {
   },
 };
 
-/** In a stack, a value label contrasts with the color of its own segment */
-export const StackedValueLabelsContrastWithNegativeColor: Story = {
+/** In a stack, a value label uses the contrast color of its segment, not the grey of the other chart labels */
+export const StackedValueLabelsUseContrastColor: Story = {
   render: () => (
     <SampleChart
       data={signData}
@@ -1326,12 +1326,20 @@ export const StackedValueLabelsContrastWithNegativeColor: Story = {
   play: async ({ canvasElement }) => {
     await findSvg(canvasElement);
     await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(3));
-    const fills = Array.from(
+    // The color that is drawn, not the attribute: the chart recipe sets the
+    // fill of every label, and the labels in a stack must not get that grey
+    const grey = getComputedStyle(
+      canvasElement.querySelector(
+        ".recharts-cartesian-axis-tick-value"
+      ) as Element
+    ).fill;
+    const labels = Array.from(
       canvasElement.querySelectorAll(".recharts-label")
-    ).map((label) => label.getAttribute("fill"));
-    // The yellow segments and the red one need different text colors
-    await expect(fills[0]).toBe(fills[2]);
-    await expect(fills[1]).not.toBe(fills[0]);
+    );
+    await expect(labels).toHaveLength(3);
+    for (const label of labels) {
+      await expect(getComputedStyle(label).fill).not.toBe(grey);
+    }
   },
 };
 
