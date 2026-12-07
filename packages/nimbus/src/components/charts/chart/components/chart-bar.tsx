@@ -4,6 +4,7 @@ import {
   Cell,
   Label,
   LabelList,
+  type LabelProps,
   Rectangle,
   useChartLayout,
 } from "recharts";
@@ -156,17 +157,19 @@ export const ChartBar = ({
   // the color of that segment, which can differ from bar to bar. The color is
   // an inline style, because the chart recipe sets `fill` of every label and
   // wins over a `fill` attribute.
-  const stackedLabel = ((props: { index?: number }) => {
+  // `index` is the position in `data`. That holds because the bars of a stack
+  // keep their zero-height rectangles, so the labels and the rows line up.
+  const stackedLabel = (props: LabelProps & { index?: number }) => {
     const row = data[props.index ?? -1];
     return (
       <Label
-        {...(props as object)}
+        {...props}
         style={{
           fill: getChartContrastColor(row ? rowColor(row) : baseColor),
         }}
       />
     );
-  }) as never;
+  };
   const formatValue = (value: unknown) =>
     typeof value === "number"
       ? valueFormatter
@@ -219,29 +222,22 @@ export const ChartBar = ({
         <LabelList
           // Inside a horizontal bar, at its start, in the text color of that
           // bar's color
-          content={
-            ((props: {
-              x?: number;
-              y?: number;
-              height?: number;
-              index?: number;
-            }) => {
-              const row = data[props.index ?? -1] as
-                Record<string, unknown> | undefined;
-              if (!row) return <g />;
-              return (
-                <text
-                  x={(props.x ?? 0) + 8}
-                  y={(props.y ?? 0) + (props.height ?? 0) / 2}
-                  dominantBaseline="central"
-                  className="recharts-label"
-                  style={{ fill: getChartContrastColor(rowColor(row)) }}
-                >
-                  {String(row[categoryKey])}
-                </text>
-              );
-            }) as never
-          }
+          content={(props: LabelProps & { index?: number }) => {
+            const row = data[props.index ?? -1] as
+              Record<string, unknown> | undefined;
+            if (!row) return <g />;
+            return (
+              <text
+                x={Number(props.x ?? 0) + 8}
+                y={Number(props.y ?? 0) + Number(props.height ?? 0) / 2}
+                dominantBaseline="central"
+                className="recharts-label"
+                style={{ fill: getChartContrastColor(rowColor(row)) }}
+              >
+                {String(row[categoryKey])}
+              </text>
+            );
+          }}
         />
       )}
       {showCategoryLabels && categoryKey !== undefined && !horizontalBars && (
