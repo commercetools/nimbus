@@ -79,7 +79,10 @@ export const DataTableTable = function DataTableTable({
     if (useDraggableItem && draggableKeys) {
       hooks = {
         ...hooks,
-        useDraggableItem: restrictDraggableItem(useDraggableItem, draggableKeys),
+        useDraggableItem: restrictDraggableItem(
+          useDraggableItem,
+          draggableKeys
+        ),
       };
     }
 
