@@ -31,8 +31,8 @@ For layouts that this pattern does not cover, use
 
 ### Resources
 
-- [CodeBlock guidelines](/components/data-display/codeblock) - the component
-  that CodeSnippet is built from
+- [CodeBlock](/components/data-display/codeblock) - the component that
+  CodeSnippet is built from
 - [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/patterns-code-codesnippet--docs)
 
 ## Anatomy
@@ -40,12 +40,13 @@ For layouts that this pattern does not cover, use
 - A header, shown when a `title` is set or the language label is shown. It
   holds the title, the language label and the action buttons.
 - The highlighted code, with optional line numbers and line marks.
-- A copy button. A download button appears when you set `downloadFileName`.
+- A copy button, shown unless you set `showCopyButton` to `false`. A download
+  button appears when you set `downloadFileName`.
 - A "Show more" button, shown when `maxLines` is set and the code is longer.
 - An optional footer below the code.
 
-If there is no header, the action buttons sit in the top corner of the code
-area.
+If there is no header, the action buttons are placed in the top corner of the
+code area.
 
 ## Variables
 
@@ -67,13 +68,29 @@ const App = () => (
 ### Without a header
 
 When there is no `title` and no language label, the header is not rendered. The
-copy button sits next to the code.
+copy button is placed next to the code.
 
 ```jsx live
 const App = () => (
   <CodeSnippet
     language="js"
     showLanguage={false}
+    code={`const greeting = (name) => \`Hello, \${name}!\`;`}
+  />
+)
+```
+
+### Size
+
+The default size is `md`. Use `sm` when space is limited, for example in a
+sidebar or a compact panel.
+
+```jsx live
+const App = () => (
+  <CodeSnippet
+    size="sm"
+    title="greeting.js"
+    language="js"
     code={`const greeting = (name) => \`Hello, \${name}!\`;`}
   />
 )
@@ -116,6 +133,7 @@ const App = () => (
 ### Long code
 
 Set `maxLines` to show only the first lines. The user can expand the rest.
+Long lines scroll horizontally. To wrap them instead, set `wrapLongLines`.
 
 ```jsx live
 const App = () => (
@@ -141,6 +159,8 @@ const App = () => (
 - For a word or a short value inside a sentence, use the inline `Code`
   component.
 - For a custom layout, use [CodeBlock](/components/data-display/codeblock).
+- For shell commands with a prompt and output lines, use
+  [CodeBlock](/components/data-display/codeblock).
 
 ### Do
 

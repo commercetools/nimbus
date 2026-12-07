@@ -18,7 +18,7 @@ tab-order: 3
 />
 ```
 
-**Manual composition (escape hatch):**
+**Manual composition with CodeBlock, for custom layouts:**
 
 ```tsx
 <CodeBlock.Root code={source} language="tsx">
@@ -43,6 +43,7 @@ tab-order: 3
 
 **Use [CodeBlock](/components/data-display/codeblock) when:**
 
+- You show shell commands with `prompt` and `outputLines`
 - You need a custom layout, for example actions in another place
 - You need parts that the pattern does not expose
 
@@ -87,7 +88,7 @@ const App = () => (
 ### Without a header
 
 Without a `title` and with `showLanguage={false}`, no header is rendered. The
-copy button sits next to the code. Use `aria-label` if the snippet needs a
+copy button is placed next to the code. Use `aria-label` if the snippet needs a
 name.
 
 ```jsx live-dev
@@ -98,6 +99,20 @@ const App = () => (
     showLanguage={false}
     code={`const greeting = (name) => \`Hello, \${name}!\`;`}
   />
+)
+```
+
+### Size
+
+Use `size` to control typography, padding and button size. The default is
+`md`. Use `sm` when space is limited:
+
+```jsx live-dev
+const App = () => (
+  <Stack direction="column" gap="400">
+    <CodeSnippet size="sm" title="small.js" language="js" code={`const x = 1; // size="sm"`} />
+    <CodeSnippet size="md" title="medium.js" language="js" code={`const x = 1; // size="md"`} />
+  </Stack>
 )
 ```
 
@@ -121,7 +136,27 @@ const App = () => (
 )
 ```
 
+### Wrapping long lines
+
+Long lines scroll horizontally by default. Set `wrapLongLines` to wrap them:
+
+```jsx live-dev
+const App = () => (
+  <Box width="320px">
+    <CodeSnippet
+      title="request.sh"
+      language="bash"
+      wrapLongLines
+      code={`curl --request POST --header "Content-Type: application/json" --data '{"name":"nimbus"}' https://example.com/api/projects`}
+    />
+  </Box>
+)
+```
+
 ### Download button and footer
+
+Set `downloadFileName` to add a download button. Use `footer` for a note or a
+link below the code.
 
 ```jsx live-dev
 const App = () => (
@@ -135,6 +170,23 @@ const App = () => (
 )
 ```
 
+### Without a copy button
+
+Set `showCopyButton={false}` to hide the copy button, for example when people
+should download the file instead of copying it:
+
+```jsx live-dev
+const App = () => (
+  <CodeSnippet
+    title="client.env"
+    language="bash"
+    showCopyButton={false}
+    downloadFileName="client.env"
+    code={`API_URL=https://example.com`}
+  />
+)
+```
+
 ### Long code
 
 `maxLines` shows the first lines and adds an expand button. Use
@@ -142,13 +194,49 @@ const App = () => (
 
 ```jsx live-dev
 const App = () => (
-  <CodeSnippet
-    title="list.js"
-    language="js"
-    maxLines={3}
-    code={Array.from({ length: 10 }, (_, i) => `console.log(${i + 1});`).join("\n")}
-  />
+  <Stack direction="column" gap="400">
+    <CodeSnippet
+      title="collapsed.js"
+      language="js"
+      maxLines={3}
+      code={Array.from({ length: 10 }, (_, i) => `console.log(${i + 1});`).join("\n")}
+    />
+    <CodeSnippet
+      title="expanded.js"
+      language="js"
+      maxLines={3}
+      defaultExpanded
+      code={Array.from({ length: 10 }, (_, i) => `console.log(${i + 1});`).join("\n")}
+    />
+  </Stack>
 )
+```
+
+#### Controlled state
+
+Use `isExpanded` with `onExpandedChange` to keep the state in your app, for
+example to expand the snippet from a button outside of it:
+
+```jsx live-dev
+const App = () => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <Stack direction="column" gap="400" alignItems="flex-start">
+      <Button onPress={() => setIsExpanded(!isExpanded)}>
+        {isExpanded ? "Show first lines" : "Show all lines"}
+      </Button>
+      <CodeSnippet
+        title="list.js"
+        language="js"
+        maxLines={3}
+        isExpanded={isExpanded}
+        onExpandedChange={setIsExpanded}
+        code={Array.from({ length: 10 }, (_, i) => `console.log(${i + 1});`).join("\n")}
+      />
+    </Stack>
+  );
+}
 ```
 
 ### Track copies
@@ -158,7 +246,8 @@ API and falls back to `document.execCommand("copy")` when it is not available.
 
 ```jsx live-dev
 const App = () => {
-  const [count, setCount] = React.useState(0);
+  const [count, setCount] = useState(0);
+
   return (
     <Stack gap="200">
       <CodeSnippet
@@ -173,15 +262,77 @@ const App = () => {
 }
 ```
 
-## Accessibility
+### Commands with a prompt and output
 
-- A snippet is a `region` landmark only when it has a name: a `title` or an
-  `aria-label`. Unnamed snippets are not landmarks, so many snippets on one
-  page are fine.
-- The copy button has a localized label. After a copy, "Copied" or "Copy
-  failed" is announced in a live region.
-- The code area can be reached with the keyboard, so users can scroll long
-  lines.
+CodeSnippet has no `prompt` or `outputLines` props. For shell commands with a
+prompt and output lines, use `CodeBlock` directly. See "Prompt and output
+lines" in the Implementation tab of
+[CodeBlock](/components/data-display/codeblock).
+
+```jsx live-dev
+const App = () => (
+  <CodeBlock.Root
+    language="bash"
+    aria-label="Install command with output"
+    code={`npm install @commercetools/nimbus\nadded 42 packages in 3s`}
+  >
+    <CodeBlock.Content prompt="$" outputLines={[2]}>
+      <CodeBlock.Actions>
+        <CodeBlock.CopyTrigger />
+      </CodeBlock.Actions>
+    </CodeBlock.Content>
+  </CodeBlock.Root>
+)
+```
+
+## Component requirements
+
+### Accessibility
+
+CodeSnippet is built from CodeBlock and meets the same requirements:
+
+- **Region:** A snippet is a `region` landmark only when it has a name: a
+  `title` or an `aria-label`. When both are set, `aria-label` takes priority.
+  Unnamed snippets are not landmarks, so you can show many snippets on one
+  page.
+- **Server rendering:** A snippet that is named only by `title` becomes a
+  region after hydration. Set `aria-label` to have the region in the server
+  HTML.
+- **Copy feedback:** The copy button has a localized label. After a copy, a
+  polite live region announces "Copied" or "Copy failed".
+- **Scrollable code:** The code area can be reached with the keyboard, so users
+  can scroll long lines.
+- **Language label:** The language label is hidden from assistive technology.
+- **Target size:** Every button has a clickable area of at least 44 × 44 pixels
+  in every size.
+
+If you track this component in analytics, add a **persistent**, **unique** `id`:
+
+```tsx
+const PERSISTENT_ID = "code-snippet-install-example";
+
+export const Example = () => (
+  <CodeSnippet
+    id={PERSISTENT_ID}
+    title="install.sh"
+    language="bash"
+    code="npm install @commercetools/nimbus"
+  />
+);
+```
+
+#### Keyboard navigation
+
+Focus follows the DOM order. With a header, the download and copy buttons come
+before the code area. Without a header, they come after the code area. The
+"Show more" / "Show less" button comes last.
+
+| Key               | Action                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `Tab`             | Moves focus to the next stop: the buttons, the code area and the expand button, in DOM order |
+| `Shift` + `Tab`   | Moves focus to the previous stop                                                             |
+| `Enter` / `Space` | Activates the focused button: Download, Copy or Show more / Show less                        |
+| `Arrow keys`      | Scroll the code when the code area has focus                                                 |
 
 ## API reference
 
@@ -189,8 +340,10 @@ const App = () => {
 
 ## Testing your implementation
 
-These examples show how to test CodeSnippet in your application. Nimbus
-already tests the component itself.
+These examples demonstrate how to test your implementation when using
+CodeSnippet within your application. As the component's internal functionality
+is already tested by Nimbus, these patterns help you verify your integration
+and application-specific logic.
 
 {{docs-tests: code-snippet.docs.spec.tsx}}
 
@@ -198,4 +351,4 @@ already tests the component itself.
 
 - [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/patterns-code-codesnippet--docs)
 - [CodeBlock Component](/components/data-display/codeblock) - for custom
-  layouts
+  layouts and for commands with a prompt and output lines

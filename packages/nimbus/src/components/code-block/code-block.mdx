@@ -3,6 +3,7 @@ id: Components-CodeBlock
 title: CodeBlock
 exportName: CodeBlock
 description: A read-only, syntax-highlighted block of source code, built from parts such as a title, language label, copy and download buttons, line numbers, marked lines and a collapsed view.
+lifecycleState: Beta
 order: 999
 menu:
   - Components
@@ -33,34 +34,35 @@ for you. Use the CodeBlock parts directly only when `CodeSnippet` does not fit.
 
 ### Resources
 
-Deep dive into implementation details and access the Nimbus design library.
+Read about the accessibility pattern that CodeBlock follows.
 
 [ARIA landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/)
 
 ## When to use
 
-| You want to show                                                      | Use                                                      |
-| --------------------------------------------------------------------- | -------------------------------------------------------- |
-| One snippet with a title, a language label, copy and download buttons | [`CodeSnippet`](/patterns/code/code-snippet)             |
-| A layout that the pattern does not cover                                | `CodeBlock` parts, as described on this page             |
+| You want to show                                                      | Use                                          |
+| --------------------------------------------------------------------- | -------------------------------------------- |
+| One snippet with a title, a language label, copy and download buttons | [`CodeSnippet`](/patterns/code/code-snippet) |
+| Shell commands with a prompt and output lines                         | `CodeBlock` parts, as described on this page |
+| A layout that the pattern does not cover                              | `CodeBlock` parts, as described on this page |
 
 ## Parts
 
 A code block is made of these parts. Only `CodeBlock.Root` and
 `CodeBlock.Content` are required.
 
-| Part                         | What it does                                                         |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `CodeBlock.Root`             | Holds the code and language. Provides shared state to all parts.     |
-| `CodeBlock.Header`           | A row above the code for the title, language label and actions.      |
-| `CodeBlock.Title`            | A visible title, for example a file name. It can name the block.     |
-| `CodeBlock.LanguageLabel`    | A label that shows the language. It is decorative.                   |
-| `CodeBlock.Actions`          | A group of buttons, in the header or next to the code.               |
-| `CodeBlock.CopyTrigger`      | A button that copies the code.                                       |
-| `CodeBlock.DownloadTrigger`  | A button that downloads the code as a file.                          |
-| `CodeBlock.Content`          | The code area. Controls line numbers, marks, prompts and wrapping.   |
-| `CodeBlock.ExpandTrigger`    | A "Show more" / "Show less" button for collapsed code.               |
-| `CodeBlock.Footer`           | A note or link below the code.                                       |
+| Part                        | What it does                                                       |
+| --------------------------- | ------------------------------------------------------------------ |
+| `CodeBlock.Root`            | Holds the code and language. Provides shared state to all parts.   |
+| `CodeBlock.Header`          | A row above the code for the title, language label and actions.    |
+| `CodeBlock.Title`           | A visible title, for example a file name. It can name the block.   |
+| `CodeBlock.LanguageLabel`   | A label that shows the language. It is decorative.                 |
+| `CodeBlock.Actions`         | A group of buttons, in the header or next to the code.             |
+| `CodeBlock.CopyTrigger`     | A button that copies the code.                                     |
+| `CodeBlock.DownloadTrigger` | A button that downloads the code as a file.                        |
+| `CodeBlock.Content`         | The code area. Controls line numbers, marks, prompts and wrapping. |
+| `CodeBlock.ExpandTrigger`   | A "Show more" / "Show less" button for collapsed code.             |
+| `CodeBlock.Footer`          | A note or link below the code.                                     |
 
 ```jsx live
 const App = () => (
@@ -108,8 +110,8 @@ const App = () => (
 #### Small
 
 Use when vertical space is limited, for example in a sidebar or a compact
-panel. The buttons stay easy to hit: each one has a 44 × 44 pixel hit area,
-also in this size.
+panel. The buttons stay easy to click or tap: each one has a clickable area of
+44 × 44 pixels, also in this size.
 
 ```jsx live
 const App = () => (
@@ -152,9 +154,10 @@ const App = () => (
 
 #### Actions without a header
 
-Put `CodeBlock.Actions` inside `CodeBlock.Content` to show the buttons in the
-top corner of the code. Use this layout for short snippets, such as an install
-command.
+Put `CodeBlock.Actions` inside `CodeBlock.Content` to show the buttons next to
+the code, at the top. The buttons are on the right side on left-to-right pages
+and on the left side on right-to-left pages. They never cover the code. Use
+this layout for short snippets, such as an install command.
 
 ```jsx live
 const App = () => (
@@ -176,8 +179,8 @@ const App = () => (
 
 Show line numbers when people need to refer to a line, for example in
 tutorials, reviews or error messages. Line numbers are not selectable and are
-never copied. Use `startLineNumber` to show an excerpt at its real position in
-a file.
+never copied. Screen readers read them. Use `startLineNumber` to show an
+excerpt at its real position in a file.
 
 ```jsx live
 const App = () => (
@@ -195,12 +198,15 @@ const App = () => (
 
 Mark lines to draw attention to them. Marked lines do not rely on color alone.
 
-- **Highlighted** lines have a background and a bar at the start edge.
+- **Highlighted** lines have a background and a bar on the left side.
 - **Added** lines have a `+` marker and an added background.
 - **Removed** lines have a `−` marker and a removed background.
 
 Screen readers also get a short text before and after each group of marked
 lines.
+
+A line shows only one mark. When a line is in more than one group, removed
+comes first, then added, then highlighted.
 
 #### Highlighted lines
 
@@ -248,8 +254,10 @@ const App = () => (
 
 ### Prompt and output
 
-Use `prompt` for shell commands. The prompt is not selectable and is not
+Use `prompt` for shell commands. The prompt is not selectable and is never
 copied. Use `outputLines` for lines that show output, so they have no prompt.
+The copy button then copies only the commands, without the output lines. The
+download button saves all lines.
 
 ```jsx live
 const App = () => (
@@ -273,8 +281,8 @@ const App = () => (
 
 Set `maxLines` on `CodeBlock.Root` and add `CodeBlock.ExpandTrigger`. While
 the block is collapsed, only the first lines are shown. The copy and download
-buttons still use the full code. The button appears only when the code has more
-lines than `maxLines`.
+buttons also include the hidden lines. The expand button appears only when the
+code has more lines than `maxLines`.
 
 ```jsx live
 const App = () => (

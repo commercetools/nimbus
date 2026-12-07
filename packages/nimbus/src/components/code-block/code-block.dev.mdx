@@ -13,21 +13,23 @@ import {
   CodeBlock,
   CodeHighlighterProvider,
   createPrismHighlighter,
-  defaultCodeLanguages,
   type CodeBlockRootProps,
   type CodeBlockContentProps,
+  type CodeBlockExpandTriggerRenderProps,
   type CodeHighlighter,
-} from '@commercetools/nimbus';
+} from "@commercetools/nimbus";
 ```
 
 ### Which one to use
 
-For the common case, use the `CodeSnippet` pattern. Use the `CodeBlock` parts directly only for
-layouts that the pattern does not cover.
+For the common case, use the `CodeSnippet` pattern. Use the `CodeBlock` parts
+directly only for layouts that the pattern does not cover.
 
-| You want to show                                                      | Use                |
-| --------------------------------------------------------------------- | ------------------ |
-| One snippet with a title, a language label, copy and download buttons | `CodeSnippet`      |
+| You want to show                                                      | Use               |
+| --------------------------------------------------------------------- | ----------------- |
+| One snippet with a title, a language label, copy and download buttons | `CodeSnippet`     |
+| Shell commands with a prompt and output lines                         | `CodeBlock` parts |
+| A layout that the pattern does not cover                              | `CodeBlock` parts |
 
 ### Basic usage
 
@@ -48,18 +50,18 @@ const App = () => (
 
 The parts are:
 
-| Part                         | Purpose                                                       |
-| ---------------------------- | ------------------------------------------------------------- |
-| `CodeBlock.Root`             | Holds `code` and `language`. Renders a `section`.             |
-| `CodeBlock.Header`           | A row for the title, language label and actions.              |
-| `CodeBlock.Title`            | A visible title. Names the block. Use at most one per Root.   |
-| `CodeBlock.LanguageLabel`    | Shows the language. Hidden from assistive technology.         |
-| `CodeBlock.Actions`          | Groups triggers. Works in the header or inside the content.   |
-| `CodeBlock.CopyTrigger`      | Copies the code.                                              |
-| `CodeBlock.DownloadTrigger`  | Downloads the code as a file.                                 |
-| `CodeBlock.Content`          | The code area. Use at most one per Root.                      |
-| `CodeBlock.ExpandTrigger`    | Shows or hides lines beyond `maxLines`.                       |
-| `CodeBlock.Footer`           | Content below the code.                                       |
+| Part                        | Purpose                                                     |
+| --------------------------- | ----------------------------------------------------------- |
+| `CodeBlock.Root`            | Holds `code` and `language`. Renders a `section`.           |
+| `CodeBlock.Header`          | A row for the title, language label and actions.            |
+| `CodeBlock.Title`           | A visible title. Names the block. Use at most one per Root. |
+| `CodeBlock.LanguageLabel`   | Shows the language. Hidden from assistive technology.       |
+| `CodeBlock.Actions`         | Groups triggers. Works in the header or inside the content. |
+| `CodeBlock.CopyTrigger`     | Copies the code.                                            |
+| `CodeBlock.DownloadTrigger` | Downloads the code as a file.                               |
+| `CodeBlock.Content`         | The code area. Use at most one per Root.                    |
+| `CodeBlock.ExpandTrigger`   | Shows or hides lines beyond `maxLines`.                     |
+| `CodeBlock.Footer`          | Content below the code.                                     |
 
 Every part except `CodeBlock.Root` must be rendered inside `CodeBlock.Root`.
 Outside of it, a part throws an error that names the part.
@@ -69,8 +71,8 @@ Outside of it, a part throws an error that names the part.
 ### Header with title, language and actions
 
 Put the title, the language label and the actions in `CodeBlock.Header`.
-`CodeBlock.LanguageLabel` shows the `language` of the Root. Pass children to
-show your own text:
+`CodeBlock.LanguageLabel` shows the `language` of the Root, as you give it.
+Pass children to show your own text:
 
 ```jsx live-dev
 const App = () => (
@@ -92,8 +94,10 @@ const App = () => (
 
 ### Copy without a header
 
-Place `CodeBlock.Actions` inside `CodeBlock.Content`. The actions float in the
-top-end corner, next to the code, and never cover it:
+Place `CodeBlock.Actions` inside `CodeBlock.Content`. The actions form a column
+at the top of the code area. On left-to-right pages, the column is on the right
+side. On right-to-left pages, it is on the left side. The actions never cover
+the code:
 
 ```jsx live-dev
 const App = () => (
@@ -132,8 +136,8 @@ const App = () => (
 ### Title and region name
 
 A block is a `region` only when it has a name. The name is the `aria-label` on
-`CodeBlock.Root`, or the text of `CodeBlock.Title`. `aria-label` wins when both
-are set. A block without a name is a plain `section`:
+`CodeBlock.Root`, or the text of `CodeBlock.Title`. When both are set,
+`aria-label` takes priority. A block without a name is a plain `section`:
 
 ```jsx live-dev
 const App = () => (
@@ -159,9 +163,10 @@ const App = () => (
 ```
 
 > [!NOTE]\
-> `CodeBlock.Title` is detected after the first render, so server-rendered HTML
-> has no region name from the title. Set `aria-label` on `CodeBlock.Root` when
-> the name must exist in server-rendered HTML.
+> **Server rendering:** A block that is named only by `CodeBlock.Title` becomes
+> a region after it loads in the browser (hydration). The HTML from the server
+> does not have this region. To have the region in the server HTML, set
+> `aria-label` on `CodeBlock.Root`.
 
 ### Line numbers
 
@@ -204,17 +209,16 @@ const App = () => (
 )
 ```
 
-Marked lines are not shown by color alone. Highlighted lines have a bar at the
-start edge. Each group of marked lines also has visually hidden start and end
-text for screen readers.
+Marked lines are not shown by color alone. Highlighted lines have a bar on the
+left side of the line. Each group of marked lines also has visually hidden
+start and end text for screen readers.
 
 ### Diff lines
 
 Use `addedLines` and `removedLines` to show a diff. Added lines get a `+`
 marker and removed lines get a `−` marker. The marker column is hidden from
 assistive technology and is never copied. It renders only when at least one
-line is added or removed. When a line is in more than one selection, the
-background follows the order removed, added, highlighted:
+line is added or removed:
 
 ```jsx live-dev
 const App = () => (
@@ -227,6 +231,11 @@ const App = () => (
   </CodeBlock.Root>
 )
 ```
+
+A line that is in more than one selection shows only one mark. Removed comes
+first, then added, then highlighted. The background, the bar and the
+screen-reader text all follow this one mark. A line with the added mark shows
+the `+` marker, and a line with the removed mark shows the `−` marker.
 
 ### Highlighted words
 
@@ -250,14 +259,21 @@ const App = () => (
 
 Use `prompt` for shell commands and `outputLines` for lines that show output.
 The prompt is shown before every line except the output lines. It is hidden
-from assistive technology and is never copied:
+from assistive technology.
+
+When `CodeBlock.Content` has `outputLines`, `CodeBlock.CopyTrigger` copies
+only the other lines, which are the commands. When every line is an output
+line, Copy copies the full code. The prompt is never copied. Set `text` on
+`CodeBlock.CopyTrigger` to copy a different value.
+`CodeBlock.DownloadTrigger` saves the full code, with the output lines. In this
+example, Copy copies only the two commands:
 
 ```jsx live-dev
 const App = () => (
   <CodeBlock.Root
     language="bash"
-    aria-label="Command with output"
-    code={`npm install @commercetools/nimbus\nadded 42 packages in 3s`}
+    aria-label="Commands with output"
+    code={`npm install @commercetools/nimbus\nadded 42 packages in 3s\nnpm run build`}
   >
     <CodeBlock.Content prompt="$" outputLines={[2]}>
       <CodeBlock.Actions>
@@ -288,13 +304,31 @@ const App = () => (
 )
 ```
 
+### Limiting the height
+
+Set `maxH` on `CodeBlock.Content` to limit the height of the code area. The
+code scrolls inside this height. Long lines still scroll horizontally. Use
+`maxLines` instead when people should see the first lines and expand the rest:
+
+```jsx live-dev
+const App = () => (
+  <CodeBlock.Root
+    language="js"
+    aria-label="Code with a height limit"
+    code={Array.from({ length: 30 }, (_, i) => `console.log("Line ${i + 1} of an example that is wider than the code area");`).join("\n")}
+  >
+    <CodeBlock.Content maxH="200px" showLineNumbers />
+  </CodeBlock.Root>
+)
+```
+
 ### Collapsing long code
 
 Set `maxLines` on `CodeBlock.Root` and render `CodeBlock.ExpandTrigger`. When
 the code has more lines than `maxLines`, the block is collapsed. Only the first
 `maxLines` lines are rendered. The trigger renders only when the block is
 collapsible. It sets `aria-expanded` and `aria-controls`. Copy and download
-always use the full code:
+also include the lines that are hidden:
 
 ```jsx live-dev
 const App = () => (
@@ -314,30 +348,53 @@ const App = () => (
 )
 ```
 
+#### Trigger label
+
+The default label is "Show more" or "Show less". Pass children to show your own
+label. To change the label with the state, pass a function. It receives an
+object of the type `CodeBlockExpandTriggerRenderProps`, which is
+`{ isExpanded: boolean }`:
+
+```jsx live-dev
+const App = () => (
+  <CodeBlock.Root
+    language="js"
+    maxLines={3}
+    aria-label="Custom trigger label"
+    code={Array.from({ length: 10 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n")}
+  >
+    <CodeBlock.Content />
+    <CodeBlock.ExpandTrigger>
+      {({ isExpanded }) => (isExpanded ? "Collapse" : "Expand")}
+    </CodeBlock.ExpandTrigger>
+  </CodeBlock.Root>
+)
+```
+
 #### Controlled state
 
-Use `isExpanded` with `onExpandedChange`. Use `defaultExpanded` for an
-uncontrolled block that starts expanded. Pass children, or a function that
-receives the current state, to change the trigger label:
+Use `isExpanded` with `onExpandedChange` to keep the state in your app. Use
+`defaultExpanded` for an uncontrolled block that starts expanded:
 
 ```jsx live-dev
 const App = () => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   return (
-    <CodeBlock.Root
-      language="js"
-      maxLines={3}
-      isExpanded={isExpanded}
-      onExpandedChange={setIsExpanded}
-      aria-label="Controlled collapse"
-      code={Array.from({ length: 10 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n")}
-    >
-      <CodeBlock.Content />
-      <CodeBlock.ExpandTrigger>
-        {(expanded) => (expanded ? "Collapse" : "Expand")}
-      </CodeBlock.ExpandTrigger>
-    </CodeBlock.Root>
+    <Stack direction="column" gap="400">
+      <CodeBlock.Root
+        language="js"
+        maxLines={3}
+        isExpanded={showAll}
+        onExpandedChange={setShowAll}
+        aria-label="Controlled collapse"
+        code={Array.from({ length: 10 }, (_, i) => `const value${i + 1} = ${i + 1};`).join("\n")}
+      >
+        <CodeBlock.Content />
+        <CodeBlock.ExpandTrigger />
+      </CodeBlock.Root>
+      <Text>{showAll ? "All lines are shown" : "The first 3 lines are shown"}</Text>
+    </Stack>
   );
 }
 ```
@@ -348,17 +405,18 @@ const App = () => {
 API is missing or rejects, it falls back to `document.execCommand("copy")`.
 After a successful copy, it shows a check icon and a polite live region
 announces "Copied". It resets after `timeout` milliseconds (default `2000`).
-When both ways fail, it announces "Copy failed" and calls `onCopyError`. If
-the fallback can only show the browser's manual-copy prompt, this also counts
-as a failure.
 
-| Prop          | Purpose                                                                    |
-| ------------- | -------------------------------------------------------------------------- |
-| `text`        | The text to copy. Defaults to the `code` of the Root.                      |
-| `onCopy`      | Called once after each successful copy.                                    |
-| `onCopyError` | Called once when copying fails. Receives the error, if there is one.       |
-| `timeout`     | Milliseconds until the copied state resets. Default `2000`.                |
-| `aria-label`  | Accessible name of the button. Default "Copy code".                        |
+When both ways fail, it announces "Copy failed" and calls `onCopyError` with an
+`Error`. Sometimes the fallback can only show the browser's prompt to copy by
+hand. This also counts as a failure.
+
+| Prop          | Purpose                                                                      |
+| ------------- | ---------------------------------------------------------------------------- |
+| `text`        | The text to copy. Defaults to the `code` of the Root, without `outputLines`. |
+| `onCopy`      | Called once after each successful copy.                                      |
+| `onCopyError` | Called once when copying fails. Receives an `Error`.                         |
+| `timeout`     | Milliseconds until the copied state resets. Default `2000`.                  |
+| `aria-label`  | Accessible name of the button. Default "Copy code".                          |
 
 ```jsx live-dev
 const App = () => {
@@ -376,7 +434,7 @@ const App = () => {
             <CodeBlock.CopyTrigger
               timeout={3000}
               onCopy={() => setStatus("Copied")}
-              onCopyError={() => setStatus("Copy failed")}
+              onCopyError={(error) => setStatus(`Copy failed: ${error.message}`)}
             />
           </CodeBlock.Actions>
         </CodeBlock.Content>
@@ -388,15 +446,17 @@ const App = () => {
 ```
 
 Line numbers, prompts, markers and screen-reader texts are never part of the
-copied text. The copy uses the exact `code` string, including its original line
-breaks.
+copied text. Without `outputLines`, the copy uses the exact `code` string,
+including its original line breaks.
 
 ### Downloading
 
 `CodeBlock.DownloadTrigger` downloads the code, or the `text` prop, as a file.
-`fileName` is required. `mimeType` defaults to `text/plain;charset=utf-8`.
-`onDownload` is called once after each download starts. The trigger uses
-browser APIs only in its press handler, so it is safe to render on the server:
+Without `text`, it saves the full `code`, also when `CodeBlock.Content` has
+`outputLines`. `fileName` is required. `mimeType` defaults to
+`text/plain;charset=utf-8`. `onDownload` is called once after each download
+starts. The trigger uses browser APIs only in its press handler, so it is safe
+to render on the server:
 
 ```jsx live-dev
 const App = () => (
@@ -442,7 +502,11 @@ const App = () => (
 code. On each change, the block renders the latest code and keeps the scroll
 position of the code area. The header, the actions and the triggers are not
 remounted, so a copy button keeps its state. Incomplete code, such as an open
-string or comment, renders without errors:
+string or comment, renders without errors.
+
+The default highlighter is synchronous, so new text is highlighted in the same
+render. For a highlighter that returns a Promise, see "Custom and asynchronous
+engines" below:
 
 ```jsx live-dev
 const App = () => {
@@ -497,23 +561,27 @@ can use the default engine, extend it, or write your own.
 ### Default engine
 
 Without any setup, every `CodeBlock.Root` uses a shared Prism highlighter that
-is built with `createPrismHighlighter()`. It uses `refractor` and supports the
-languages in `defaultCodeLanguages`:
+is built with `createPrismHighlighter()`. It uses `refractor` and supports these
+14 languages:
 
 `tsx`, `typescript`, `javascript`, `jsx`, `json`, `css`, `markup`, `bash`,
 `yaml`, `graphql`, `diff`, `sql`, `markdown` and `http`.
 
 These aliases also work:
 
-| Alias                                                 | Language     |
-| ----------------------------------------------------- | ------------ |
-| `ts`                                                  | `typescript` |
-| `js`                                                  | `javascript` |
-| `html`, `xml`, `svg`                                  | `markup`     |
-| `sh`, `shell`, `zsh`, `console`, `terminal`, `curl`   | `bash`       |
-| `yml`                                                 | `yaml`       |
-| `md`                                                  | `markdown`   |
-| `gql`                                                 | `graphql`    |
+| Alias                                               | Language     |
+| --------------------------------------------------- | ------------ |
+| `ts`                                                | `typescript` |
+| `js`                                                | `javascript` |
+| `html`, `xml`, `svg`                                | `markup`     |
+| `sh`, `shell`, `zsh`, `console`, `terminal`, `curl` | `bash`       |
+| `yml`                                               | `yaml`       |
+| `md`                                                | `markdown`   |
+| `gql`                                               | `graphql`    |
+
+Language names ignore letter case. For example, `TSX`, `Json` and `YML` work
+like `tsx`, `json` and `yml`. `CodeBlock.LanguageLabel` shows the value as you
+give it.
 
 `plaintext`, `text` and `txt` mean no highlighting. A language that is not
 supported, or a missing `language`, also renders as plain text. It does not
@@ -525,6 +593,13 @@ const App = () => (
     <CodeBlock.Root language="sh" aria-label="Alias for bash" code={`npm run build # alias sh`}>
       <CodeBlock.Content />
     </CodeBlock.Root>
+    <CodeBlock.Root language="YML" code={`name: nimbus # language="YML"`}>
+      <CodeBlock.Header>
+        <CodeBlock.Title>config.yml</CodeBlock.Title>
+        <CodeBlock.LanguageLabel />
+      </CodeBlock.Header>
+      <CodeBlock.Content />
+    </CodeBlock.Root>
     <CodeBlock.Root language="text" aria-label="Plain text" code={`npm run build # no highlighting`}>
       <CodeBlock.Content />
     </CodeBlock.Root>
@@ -532,11 +607,28 @@ const App = () => (
 )
 ```
 
+#### Check whether a language is supported
+
+Call `resolveLanguage` on a highlighter. It returns the canonical language id,
+or `undefined` when the highlighter does not support the language:
+
+```ts
+import { createPrismHighlighter } from "@commercetools/nimbus";
+
+// Created once, outside of render.
+const highlighter = createPrismHighlighter();
+
+highlighter.resolveLanguage("yml"); // "yaml"
+highlighter.resolveLanguage("tsx"); // "tsx"
+highlighter.resolveLanguage("java"); // undefined
+```
+
 ### Adding languages and aliases
 
-Use `additionalLanguages` to add grammars, and `aliases` to add names. Import a
-grammar from `refractor`, and create the highlighter once, at module scope or
-with `useMemo`. Create the highlighter again only when the options change.
+Use `additionalLanguages` to add grammars, and `aliases` to add names. A grammar
+has the type `PrismLanguageDefinition`, for example the default export of
+`refractor/java`. Create the highlighter once, at module scope or with
+`useMemo`. Create the highlighter again only when the options change.
 
 Your app needs `refractor` as a dependency to import extra grammars:
 
@@ -545,13 +637,13 @@ import {
   CodeBlock,
   CodeHighlighterProvider,
   createPrismHighlighter,
-} from '@commercetools/nimbus';
-import java from 'refractor/java';
+} from "@commercetools/nimbus";
+import java from "refractor/java";
 
 // Created once, outside of render.
 const highlighter = createPrismHighlighter({
   additionalLanguages: [java],
-  aliases: { jsonc: 'json' },
+  aliases: { jsonc: "json" },
 });
 
 export const App = () => (
@@ -566,9 +658,9 @@ export const App = () => (
 );
 ```
 
-Aliases that you pass win over the default aliases. Each highlighter resolves
-only the languages and aliases that it was created with. No global object, such
-as `window.Prism`, is changed.
+Aliases that you pass take priority over the default aliases. Each highlighter
+resolves only the languages and aliases that it was created with. No global
+object, such as `window.Prism`, is changed.
 
 > [!NOTE]\
 > Grammars are registered in one registry that all highlighters in your bundle
@@ -578,8 +670,8 @@ as `window.Prism`, is changed.
 ### CodeHighlighterProvider
 
 `CodeHighlighterProvider` gives a highlighter to every `CodeBlock.Root` below
-it. It renders no DOM element. The nearest provider wins. The CodeSnippet
-pattern also uses it.
+it. It renders no DOM element. When providers are nested, each
+`CodeBlock.Root` uses the nearest one. The CodeSnippet pattern also uses it.
 
 The example below uses a small custom highlighter, because extra grammars need
 imports that are not available in live examples:
@@ -635,12 +727,26 @@ type CodeToken = { content: string; types: readonly string[] };
 - `types` lists the token types from the outermost to the innermost element, for
   example `["tag", "punctuation"]`. An empty list means plain text.
 - `highlight` may return a Promise, for engines that load grammars on demand.
-  The code shows as plain text until the Promise resolves. If `code` or
-  `language` changes before it resolves, the outdated result is discarded.
-  While a new result is pending, the last result for the same block stays
-  visible.
+  Before the first result is ready, the code shows as plain text. When `code`
+  changes, the new text appears at once. Lines that did not change keep their
+  colors. New or changed lines show as plain text until the new result is
+  ready. A result for outdated input is not shown.
 
 Provide your engine with `CodeHighlighterProvider`, and create it once.
+
+#### Token types that get colors
+
+These token type names get a color in the code area:
+
+`keyword`, `atrule`, `attr-name`, `string`, `char`, `comment`, `prolog`,
+`doctype`, `cdata`, `number`, `boolean`, `constant`, `symbol`, `entity`, `url`,
+`variable`, `function`, `class-name`, `tag`, `selector`, `property`,
+`attr-value`, `punctuation`, `operator`, `regex`, `important`, `inserted` and
+`deleted`.
+
+Tokens with other type names use the plain text color. These are the token
+names that Prism uses. If your engine uses other names, map them to these
+names in `types`.
 
 ## Component requirements
 
@@ -650,19 +756,24 @@ CodeBlock meets these requirements internally:
 
 - **Region:** `CodeBlock.Root` renders a `section`. It has `role="region"` and
   an accessible name only when `aria-label` is set on it, or when it contains a
-  `CodeBlock.Title`. `aria-label` wins. Unnamed blocks are plain sections, so
-  several blocks on one page do not create duplicate landmarks. The `code`
-  element has no accessible name.
+  `CodeBlock.Title`. When both are set, `aria-label` takes priority. Unnamed
+  blocks are plain sections, so several blocks on one page do not create
+  duplicate landmarks. The `code` element has no accessible name.
+- **Server rendering:** A block that is named only by `CodeBlock.Title` becomes
+  a region after hydration. Set `aria-label` to have the region in the server
+  HTML.
 - **Language label:** `CodeBlock.LanguageLabel` has `aria-hidden="true"`.
 - **Scrollable code:** The `pre` has `tabIndex={0}`, so keyboard users can scroll
   overflowing code (WCAG 2.1.1). No other non-interactive part is a tab stop.
 - **Copy feedback:** A polite live region announces "Copied" or "Copy failed".
-- **Marked lines:** Highlighted lines have a start-edge bar. Added and removed
-  lines have `+` and `−` markers. Each group has visually hidden start and end
-  text (WCAG 1.4.1). These texts are not selectable and are not copied.
+- **Marked lines:** Highlighted lines have a bar on the left side. Added and
+  removed lines have `+` and `−` markers. Each group has visually hidden start
+  and end text (WCAG 1.4.1). These texts are not selectable and are not copied.
+- **Line numbers:** When shown, line numbers are read by screen readers. The
+  `+` and `−` markers and the prompt are hidden from screen readers.
 - **Not copied or selectable:** Line numbers, prompts and markers.
-- **Hit area:** Every trigger has a hit area of at least 44 × 44 pixels in every
-  size.
+- **Target size:** Every trigger has a clickable area of at least 44 × 44
+  pixels in every size.
 - **Dark mode:** Colors resolve from design tokens. The DOM does not change.
 - **Safe rendering:** The code is rendered as text. Markup in the code is shown,
   not created.
@@ -670,7 +781,7 @@ CodeBlock meets these requirements internally:
 If you track this component in analytics, add a **persistent**, **unique** `id`:
 
 ```tsx
-const PERSISTENT_ID = 'code-block-install-example';
+const PERSISTENT_ID = "code-block-install-example";
 
 export const Example = () => (
   <CodeBlock.Root id={PERSISTENT_ID} code="npm install @commercetools/nimbus">
@@ -682,13 +793,15 @@ export const Example = () => (
 #### Keyboard navigation
 
 Focus follows the DOM order. Triggers in the header come before the code area.
-Triggers after the code, such as `CodeBlock.ExpandTrigger`, come after it.
+Triggers inside `CodeBlock.Content`, and triggers after the code such as
+`CodeBlock.ExpandTrigger`, come after the code area.
 
-| Key               | Action                                                                          |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `Tab`             | Moves focus to the header triggers (for example Download, then Copy), then to the code area (`pre`), then to `CodeBlock.ExpandTrigger` |
-| `Enter` / `Space` | Activates the focused trigger                                                   |
-| `Arrow keys`      | Scroll overflowing code when the code area has focus                            |
+| Key               | Action                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `Tab`             | Moves focus to the header triggers, then to the code area (`pre`), then to the triggers after the code |
+| `Shift` + `Tab`   | Moves focus to the previous stop                                                                       |
+| `Enter` / `Space` | Activates the focused trigger                                                                          |
+| `Arrow keys`      | Scroll overflowing code when the code area has focus                                                   |
 
 ## API reference
 
@@ -702,7 +815,13 @@ the props that are described in the examples above. Their types are exported as
 `CodeBlockHeaderProps`, `CodeBlockTitleProps`, `CodeBlockLanguageLabelProps`,
 `CodeBlockActionsProps`, `CodeBlockCopyTriggerProps`,
 `CodeBlockDownloadTriggerProps`, `CodeBlockContentProps`,
-`CodeBlockExpandTriggerProps` and `CodeBlockFooterProps`.
+`CodeBlockExpandTriggerProps` and `CodeBlockFooterProps`. The object that a
+function child of `CodeBlock.ExpandTrigger` receives has the type
+`CodeBlockExpandTriggerRenderProps`.
+
+The highlighting engine exports the types `CodeHighlighter`, `CodeLine`,
+`CodeToken`, `CodeLineSelection`, `PrismLanguageDefinition`,
+`CreatePrismHighlighterOptions` and `CodeHighlighterProviderProps`.
 
 ## Testing your implementation
 
