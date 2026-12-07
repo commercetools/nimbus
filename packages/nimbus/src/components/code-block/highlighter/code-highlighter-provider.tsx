@@ -49,8 +49,8 @@ export const useCodeHighlighter = (): CodeHighlighter =>
 
 /**
  * Supplies a highlighter to every `CodeBlock.Root` below it. Renders no DOM
- * element. Without a provider, code blocks use a shared default Prism
- * highlighter with `defaultCodeLanguages`.
+ * element. Without a provider, code blocks use a shared default highlighter,
+ * created by `createPrismHighlighter()` with its default languages.
  *
  * Create the highlighter once (outside render, or with `useMemo`), so that
  * code blocks do not highlight again on every render.

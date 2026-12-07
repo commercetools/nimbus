@@ -23,7 +23,11 @@ import { hasContent } from "../utils/has-content";
  *   highlightedLines={[3]}
  * />
  * ```
+ *
+ * @see {@link https://nimbus-documentation.vercel.app/patterns/code/code-snippet}
  * @supportsStyleProps
+ *
+ * @beta This component is in beta and may change in future minor versions.
  */
 export const CodeSnippet = ({
   code,

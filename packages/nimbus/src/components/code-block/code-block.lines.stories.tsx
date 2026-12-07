@@ -250,6 +250,35 @@ export const DiffMarkers: Story = {
 };
 
 // ---------------------------------------------------------------------------
+// NoMarkersWithoutDiffLines
+// ---------------------------------------------------------------------------
+
+/**
+ * Without added or removed lines there is no marker column, also when lines
+ * are highlighted.
+ */
+export const NoMarkersWithoutDiffLines: Story = {
+  render: () => (
+    <CodeBlock.Root code={eightLines} language="js">
+      <CodeBlock.Content showLineNumbers highlightedLines={[2, [4, 5]]} />
+    </CodeBlock.Root>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await step("Highlighted lines render no + or − markers", async () => {
+      await expect(
+        getMarkedLinePositions(canvasElement, "highlighted")
+      ).toEqual([2, 4, 5]);
+      await expect(
+        canvasElement.querySelectorAll(".nimbus-code-block__marker")
+      ).toHaveLength(0);
+      await expect(canvasElement.querySelector("code")).not.toHaveTextContent(
+        /[+−]/
+      );
+    });
+  },
+};
+
+// ---------------------------------------------------------------------------
 // AnnouncementPerRun
 // ---------------------------------------------------------------------------
 
@@ -335,7 +364,8 @@ export const WordHighlight: Story = {
 // ---------------------------------------------------------------------------
 
 /**
- * A prompt is shown before every line except output lines, and is not copied.
+ * A prompt is shown before every line except output lines. Copying leaves
+ * out the prompt and the output lines.
  */
 export const PromptAndOutputLines: Story = {
   beforeEach: withCapturedClipboard,
@@ -361,11 +391,9 @@ export const PromptAndOutputLines: Story = {
       ).toBeNull();
     });
 
-    await step("Copying excludes the prompt", async () => {
+    await step("Copying excludes the prompt and the output line", async () => {
       await userEvent.click(canvas.getByRole("button", { name: "Copy code" }));
-      await waitFor(() =>
-        expect(clipboard.copied).toEqual(["npm whoami\nalice"])
-      );
+      await waitFor(() => expect(clipboard.copied).toEqual(["npm whoami"]));
     });
   },
 };

@@ -23,13 +23,13 @@ const extendedHitArea = {
  * Defines the styling variants and base styles using Chakra UI's recipe system.
  *
  * Token-driven theming: every syntax-token color is a namespaced CSS custom
- * property (`--code-token-*`) declared on the root slot. `CodeBlock.Content`
+ * property (`--code-block-token-*`) declared on the root slot. `CodeBlock.Content`
  * renders each token as a `span` with the classes `token <type>…` (Prism
  * token types), and the `code` slot maps those classes to the variables.
  * Switching color mode changes only the resolved token values — never the
  * component structure or logic.
  *
- * @see {@link https://nimbus-documentation.vercel.app/components/data-display/code-block}
+ * @see {@link https://nimbus-documentation.vercel.app/components/data-display/codeblock}
  */
 export const codeBlockSlotRecipe = defineSlotRecipe({
   slots: [
@@ -71,18 +71,18 @@ export const codeBlockSlotRecipe = defineSlotRecipe({
       // All shade-11 (or shade-12 for plain) to meet the APCA 60Lc threshold
       // on the neutral.2 light background. Comments use neutral.11 rather than
       // neutral.10 (which resolves to ~#bababa, failing at 34Lc).
-      "--code-token-plain": "colors.neutral.12",
-      "--code-token-keyword": "colors.purple.11",
-      "--code-token-string": "colors.green.11",
-      "--code-token-comment": "colors.neutral.11",
-      "--code-token-number": "colors.orange.11",
-      "--code-token-function": "colors.blue.11",
-      "--code-token-tag": "colors.red.11",
-      "--code-token-attr": "colors.cyan.11",
-      "--code-token-punctuation": "colors.neutral.11",
-      "--code-token-operator": "colors.teal.11",
-      "--code-token-inserted": "colors.green.11",
-      "--code-token-deleted": "colors.red.11",
+      "--code-block-token-plain": "colors.neutral.12",
+      "--code-block-token-keyword": "colors.purple.11",
+      "--code-block-token-string": "colors.green.11",
+      "--code-block-token-comment": "colors.neutral.11",
+      "--code-block-token-number": "colors.orange.11",
+      "--code-block-token-function": "colors.blue.11",
+      "--code-block-token-tag": "colors.red.11",
+      "--code-block-token-attr": "colors.cyan.11",
+      "--code-block-token-punctuation": "colors.neutral.11",
+      "--code-block-token-operator": "colors.teal.11",
+      "--code-block-token-inserted": "colors.green.11",
+      "--code-block-token-deleted": "colors.red.11",
     },
     header: {
       display: "flex",
@@ -128,7 +128,11 @@ export const codeBlockSlotRecipe = defineSlotRecipe({
     },
     content: {
       display: "flex",
-      alignItems: "flex-start",
+      // The scroll area stretches to the height of this box. A one-line flex
+      // container clamps that height to its own `maxHeight`, so a height cap
+      // set on Content (for example `maxH="200px"`) makes the code area
+      // scroll inside it. Floating actions align to the top themselves.
+      alignItems: "stretch",
       minWidth: 0,
     },
     pre: {
@@ -152,7 +156,7 @@ export const codeBlockSlotRecipe = defineSlotRecipe({
       minWidth: "100%",
       backgroundColor: "transparent",
       fontFamily: "mono",
-      color: "var(--code-token-plain)",
+      color: "var(--code-block-token-plain)",
       // The "\n" text nodes between lines keep `textContent` equal to the
       // code; `normal` collapses them so they add no empty rows.
       whiteSpace: "normal",
@@ -163,39 +167,39 @@ export const codeBlockSlotRecipe = defineSlotRecipe({
       // Later rules win, so container types (tag, attr-value, string) come
       // before the types that occur inside them (punctuation, keyword, …).
       "& .token.tag, & .token.selector, & .token.property": {
-        color: "var(--code-token-tag)",
+        color: "var(--code-block-token-tag)",
       },
       "& .token.attr-value": {
-        color: "var(--code-token-attr)",
+        color: "var(--code-block-token-attr)",
       },
       "& .token.string, & .token.char": {
-        color: "var(--code-token-string)",
+        color: "var(--code-block-token-string)",
       },
       "& .token.keyword, & .token.atrule, & .token.attr-name": {
-        color: "var(--code-token-keyword)",
+        color: "var(--code-block-token-keyword)",
       },
       "& .token.function, & .token.class-name": {
-        color: "var(--code-token-function)",
+        color: "var(--code-block-token-function)",
       },
       "& .token.number, & .token.boolean, & .token.constant, & .token.symbol, & .token.entity, & .token.url, & .token.variable":
         {
-          color: "var(--code-token-number)",
+          color: "var(--code-block-token-number)",
         },
       "& .token.operator, & .token.regex, & .token.important": {
-        color: "var(--code-token-operator)",
+        color: "var(--code-block-token-operator)",
       },
       "& .token.punctuation": {
-        color: "var(--code-token-punctuation)",
+        color: "var(--code-block-token-punctuation)",
       },
       "& .token.comment, & .token.prolog, & .token.doctype, & .token.cdata": {
-        color: "var(--code-token-comment)",
+        color: "var(--code-block-token-comment)",
         fontStyle: "italic",
       },
       "& .token.inserted": {
-        color: "var(--code-token-inserted)",
+        color: "var(--code-block-token-inserted)",
       },
       "& .token.deleted": {
-        color: "var(--code-token-deleted)",
+        color: "var(--code-block-token-deleted)",
       },
       "& .token.important, & .token.bold": {
         fontWeight: "700",

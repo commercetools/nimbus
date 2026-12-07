@@ -140,6 +140,141 @@ export const CustomCopyText: Story = {
 };
 
 // ---------------------------------------------------------------------------
+// CopyWithoutOutputLines
+// ---------------------------------------------------------------------------
+
+/**
+ * Copy leaves out the `outputLines` of `CodeBlock.Content`, so only the
+ * commands reach the clipboard. Output lines are displayed line numbers. When
+ * every line is output, the full code is copied. The `text` prop takes
+ * priority, and download keeps the full code.
+ */
+export const CopyWithoutOutputLines: Story = {
+  beforeEach: () => {
+    clipboard = captureCopiedText();
+    downloads = captureDownloads();
+    return () => {
+      clipboard.restore();
+      downloads.restore();
+    };
+  },
+  render: () => (
+    <Stack gap="400">
+      <CodeBlock.Root
+        code={"npm whoami\nalice"}
+        language="bash"
+        aria-label="One command"
+      >
+        <CodeBlock.Content prompt="$" outputLines={[2]}>
+          <CodeBlock.Actions>
+            <CodeBlock.DownloadTrigger fileName="whoami.sh" />
+            <CodeBlock.CopyTrigger />
+            <CodeBlock.CopyTrigger
+              text={"npm whoami\nalice"}
+              aria-label="Copy with text"
+            />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
+      <CodeBlock.Root
+        code={"npm whoami\nalice\nnpm --version\n10.8.0"}
+        language="bash"
+        aria-label="Two commands"
+      >
+        <CodeBlock.Content prompt="$" outputLines={[2, 4]}>
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
+      <CodeBlock.Root
+        code={"npm whoami\nalice"}
+        language="bash"
+        aria-label="Numbered from 10"
+      >
+        <CodeBlock.Content prompt="$" startLineNumber={10} outputLines={[11]}>
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
+      <CodeBlock.Root
+        code={"added 3 packages\naudited 4 packages"}
+        language="bash"
+        aria-label="Only output"
+      >
+        <CodeBlock.Content outputLines={[1, 2]}>
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
+    </Stack>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const block = (name: string) =>
+      within(canvas.getByRole("region", { name }));
+
+    await step("Copy puts only the command on the clipboard", async () => {
+      await userEvent.click(
+        block("One command").getByRole("button", { name: "Copy code" })
+      );
+      await waitFor(() => expect(clipboard.copied).toEqual(["npm whoami"]));
+    });
+
+    await step("The text prop wins over the output lines", async () => {
+      await userEvent.click(
+        block("One command").getByRole("button", { name: "Copy with text" })
+      );
+      await waitFor(() =>
+        expect(clipboard.copied).toEqual(["npm whoami", "npm whoami\nalice"])
+      );
+    });
+
+    await step("Download keeps the full code", async () => {
+      await userEvent.click(
+        block("One command").getByRole("button", { name: "Download code" })
+      );
+      await expect(downloads.downloads).toHaveLength(1);
+      await expect(await downloads.downloads[0].blob.text()).toBe(
+        "npm whoami\nalice"
+      );
+    });
+
+    await step("Every output line is left out", async () => {
+      await userEvent.click(
+        block("Two commands").getByRole("button", { name: "Copy code" })
+      );
+      await waitFor(() =>
+        expect(clipboard.copied[2]).toBe("npm whoami\nnpm --version")
+      );
+    });
+
+    await step("Output lines are displayed line numbers", async () => {
+      await userEvent.click(
+        block("Numbered from 10").getByRole("button", { name: "Copy code" })
+      );
+      await waitFor(() => expect(clipboard.copied[3]).toBe("npm whoami"));
+    });
+
+    await step(
+      "When every line is output, the full code is copied",
+      async () => {
+        await userEvent.click(
+          block("Only output").getByRole("button", { name: "Copy code" })
+        );
+        await waitFor(() =>
+          expect(clipboard.copied[4]).toBe(
+            "added 3 packages\naudited 4 packages"
+          )
+        );
+      }
+    );
+  },
+};
+
+// ---------------------------------------------------------------------------
 // CopyFallback
 // ---------------------------------------------------------------------------
 
@@ -376,6 +511,65 @@ export const ExpandCollapse: Story = {
       await userEvent.click(canvas.getByRole("button", { name: "Show less" }));
       await expect(getLines(canvasElement)).toHaveLength(10);
       await expect(onExpandedChange).toHaveBeenLastCalledWith(false);
+    });
+  },
+};
+
+// ---------------------------------------------------------------------------
+// ExpandTriggerCustomLabel
+// ---------------------------------------------------------------------------
+
+/**
+ * A function as `children` receives `{ isExpanded }` and returns the label;
+ * a node as `children` is the label in both states.
+ */
+export const ExpandTriggerCustomLabel: Story = {
+  render: () => (
+    <Stack gap="400">
+      <CodeBlock.Root
+        code={thirtyLines}
+        language="js"
+        maxLines={3}
+        aria-label="Function label"
+      >
+        <CodeBlock.Content />
+        <CodeBlock.ExpandTrigger>
+          {({ isExpanded }) => (isExpanded ? "Collapse code" : "Expand code")}
+        </CodeBlock.ExpandTrigger>
+      </CodeBlock.Root>
+      <CodeBlock.Root
+        code={thirtyLines}
+        language="js"
+        maxLines={3}
+        aria-label="Fixed label"
+      >
+        <CodeBlock.Content />
+        <CodeBlock.ExpandTrigger>Toggle lines</CodeBlock.ExpandTrigger>
+      </CodeBlock.Root>
+    </Stack>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const block = (name: string) =>
+      within(canvas.getByRole("region", { name }));
+
+    await step("The function returns the label for each state", async () => {
+      const button = block("Function label").getByRole("button", {
+        name: "Expand code",
+      });
+      await expect(button).toHaveAttribute("aria-expanded", "false");
+      await userEvent.click(button);
+      await expect(button).toHaveAccessibleName("Collapse code");
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+    });
+
+    await step("A node label stays the same in both states", async () => {
+      const button = block("Fixed label").getByRole("button", {
+        name: "Toggle lines",
+      });
+      await userEvent.click(button);
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      await expect(button).toHaveAccessibleName("Toggle lines");
     });
   },
 };

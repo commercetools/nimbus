@@ -8,14 +8,15 @@ import { codeBlockMessagesStrings } from "../code-block.messages";
 import { useCodeBlockContext } from "../hooks/use-code-block-context";
 
 /**
- * CodeBlock.CopyTrigger - An icon button that copies the code (or `text`) to
- * the clipboard. It shows a "copied" icon and announces the result in the
+ * CodeBlock.CopyTrigger - An icon button that copies the code to the
+ * clipboard, without the `outputLines` of `CodeBlock.Content`, or copies
+ * `text` when set. It shows a "copied" icon and announces the result in the
  * live region of `CodeBlock.Root`. Works anywhere inside `CodeBlock.Root`.
  *
  * @supportsStyleProps
  */
 export const CodeBlockCopyTrigger = (props: CodeBlockCopyTriggerProps) => {
-  const { code, announce } = useCodeBlockContext("CopyTrigger");
+  const { getCopyText, announce } = useCodeBlockContext("CopyTrigger");
   const msg = useLocalizedStringFormatter(codeBlockMessagesStrings);
   const {
     text,
@@ -30,15 +31,16 @@ export const CodeBlockCopyTrigger = (props: CodeBlockCopyTriggerProps) => {
   // Increases with every copy result, so the reset timer restarts.
   const [resultCount, setResultCount] = useState(0);
 
+  // Without an error the copy succeeded.
   const reportResult = useCallback(
     (error?: Error) => {
-      const isSuccess = error === undefined;
-      setIsCopied(isSuccess);
+      setIsCopied(error === undefined);
       setResultCount((count) => count + 1);
-      announce(msg.format(isSuccess ? "copied" : "copyFailed"));
-      if (isSuccess) {
+      if (error === undefined) {
+        announce(msg.format("copied"));
         onCopy?.();
       } else {
+        announce(msg.format("copyFailed"));
         onCopyError?.(error);
       }
     },
@@ -75,10 +77,10 @@ export const CodeBlockCopyTrigger = (props: CodeBlockCopyTriggerProps) => {
     return () => clearTimeout(id);
   }, [resultCount, timeout, announce]);
 
-  // Copies the string, not the DOM text, so line numbers, prompts and
-  // markers are never included. Browser APIs are used only on press.
+  // Copies a string, not the DOM text, so line numbers, prompts and markers
+  // are never included. Browser APIs are used only on press.
   const handlePress = async () => {
-    const value = text ?? code;
+    const value = text ?? getCopyText();
     let isWritten = false;
     if (navigator.clipboard?.writeText !== undefined) {
       try {

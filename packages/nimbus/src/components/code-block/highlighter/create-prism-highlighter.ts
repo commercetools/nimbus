@@ -15,7 +15,7 @@ import typescript from "refractor/typescript";
 import yaml from "refractor/yaml";
 import type {
   CodeHighlighter,
-  CodeLanguageDefinition,
+  PrismLanguageDefinition,
   CodeLine,
   CodeToken,
 } from "./code-highlighter.types";
@@ -39,13 +39,18 @@ const defaultLanguageDefinitions = [
 
 /**
  * Ids of the languages that `createPrismHighlighter` supports by default.
+ * Not part of the public API; the JSDoc of `createPrismHighlighter` lists the
+ * same languages.
+ *
+ * @internal
  */
 export const defaultCodeLanguages: readonly string[] =
   defaultLanguageDefinitions.map((definition) => definition.displayName);
 
 /**
  * Aliases added on top of the aliases that the grammars define themselves.
- * The shell aliases follow the commercetools docs kit.
+ * The shell aliases follow the commercetools docs kit. Keys are lowercase;
+ * names are matched without regard to letter case.
  */
 const defaultAliases: Readonly<Record<string, string>> = {
   ts: "typescript",
@@ -65,7 +70,7 @@ const defaultAliases: Readonly<Record<string, string>> = {
 };
 
 /**
- * Language names that always mean "no highlighting".
+ * Language names that always mean "no highlighting", in lowercase.
  */
 const plainTextLanguages: ReadonlySet<string> = new Set([
   "plaintext",
@@ -85,17 +90,24 @@ export type CreatePrismHighlighterOptions = {
   /**
    * Extra grammars, for example the default export of `refractor/java`.
    */
-  additionalLanguages?: readonly CodeLanguageDefinition[];
+  additionalLanguages?: readonly PrismLanguageDefinition[];
   /**
    * Extra aliases, as alias → language id (for example `{ jsonc: "json" }`).
-   * They win over the default aliases.
+   * They win over the default aliases. Letter case is ignored, as for all
+   * language names.
    */
   aliases?: Readonly<Record<string, string>>;
 };
 
 /**
  * Creates a synchronous `CodeHighlighter` that uses Prism grammars through
- * `refractor`. It supports `defaultCodeLanguages` plus `additionalLanguages`.
+ * `refractor`. By default it supports `tsx`, `typescript`, `javascript`,
+ * `jsx`, `json`, `css`, `markup` (HTML, XML, SVG), `bash`, `yaml`, `graphql`,
+ * `diff`, `sql`, `markdown` and `http`, plus `additionalLanguages`.
+ *
+ * Language names and aliases are matched without regard to letter case, so
+ * `"TSX"` resolves like `"tsx"`. `resolveLanguage` returns the id of the
+ * grammar (lowercase for all Prism grammars).
  *
  * Each highlighter only resolves the languages and aliases it was created
  * with. The grammars themselves live in one registry shared by all
@@ -114,7 +126,9 @@ export const createPrismHighlighter = ({
   additionalLanguages = [],
   aliases = {},
 }: CreatePrismHighlighterOptions = {}): CodeHighlighter => {
-  const languageIds = new Set<string>();
+  // Both maps are keyed by the lowercase name, so lookups ignore letter case.
+  // `languageIds` maps to the id the grammar is registered under.
+  const languageIds = new Map<string, string>();
   const aliasTargets = new Map<string, string>();
 
   for (const definition of [
@@ -122,24 +136,31 @@ export const createPrismHighlighter = ({
     ...additionalLanguages,
   ]) {
     refractor.register(definition);
-    languageIds.add(definition.displayName);
+    languageIds.set(
+      definition.displayName.toLowerCase(),
+      definition.displayName
+    );
     for (const alias of definition.aliases ?? []) {
-      aliasTargets.set(alias, definition.displayName);
+      aliasTargets.set(alias.toLowerCase(), definition.displayName);
     }
   }
 
-  for (const [alias, target] of Object.entries({
-    ...defaultAliases,
-    ...aliases,
-  })) {
-    aliasTargets.set(alias, target);
+  // Set in this order, so the `aliases` option wins over the default aliases.
+  for (const extraAliases of [defaultAliases, aliases]) {
+    for (const [alias, target] of Object.entries(extraAliases)) {
+      aliasTargets.set(alias.toLowerCase(), target);
+    }
   }
 
   const resolveLanguage = (language: string): string | undefined => {
-    if (plainTextLanguages.has(language)) return undefined;
-    if (languageIds.has(language)) return language;
-    const target = aliasTargets.get(language);
-    return target !== undefined && languageIds.has(target) ? target : undefined;
+    const name = language.toLowerCase();
+    if (plainTextLanguages.has(name)) return undefined;
+    const languageId = languageIds.get(name);
+    if (languageId !== undefined) return languageId;
+    const target = aliasTargets.get(name);
+    return target === undefined
+      ? undefined
+      : languageIds.get(target.toLowerCase());
   };
 
   const highlight = (code: string, language: string): readonly CodeLine[] => {

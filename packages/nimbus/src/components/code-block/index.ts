@@ -9,11 +9,11 @@ export type {
   CodeBlockDownloadTriggerProps,
   CodeBlockContentProps,
   CodeBlockExpandTriggerProps,
+  CodeBlockExpandTriggerRenderProps,
   CodeBlockFooterProps,
 } from "./code-block.types";
 export {
   createPrismHighlighter,
-  defaultCodeLanguages,
   type CreatePrismHighlighterOptions,
 } from "./highlighter/create-prism-highlighter";
 export {
@@ -22,7 +22,7 @@ export {
 } from "./highlighter/code-highlighter-provider";
 export type {
   CodeHighlighter,
-  CodeLanguageDefinition,
+  PrismLanguageDefinition,
   CodeLine,
   CodeLineSelection,
   CodeToken,

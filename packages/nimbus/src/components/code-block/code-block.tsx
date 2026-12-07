@@ -18,7 +18,7 @@ import {
  * from parts. For a common layout, use the pattern `CodeSnippet`; use
  * `CodeBlock` directly for custom layouts.
  *
- * @see {@link https://nimbus-documentation.vercel.app/components/data-display/code-block}
+ * @see {@link https://nimbus-documentation.vercel.app/components/data-display/codeblock}
  *
  * @example
  * ```tsx
@@ -33,6 +33,8 @@ import {
  *   <CodeBlock.Content showLineNumbers />
  * </CodeBlock.Root>
  * ```
+ *
+ * @beta This component is in beta and may change in future minor versions.
  */
 export const CodeBlock = {
   /**
@@ -110,7 +112,8 @@ export const CodeBlock = {
   /**
    * # CodeBlock.CopyTrigger
    *
-   * An icon button that copies the code (or `text`) and announces the result.
+   * An icon button that copies the code without its output lines (or
+   * `text`) and announces the result.
    *
    * @example
    * ```tsx

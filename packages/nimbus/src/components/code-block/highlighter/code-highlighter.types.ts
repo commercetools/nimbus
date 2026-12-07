@@ -48,7 +48,7 @@ export type CodeHighlighter = {
  * A Prism grammar in the `refractor` format, for example the default export of
  * `refractor/java`. Pass it to `createPrismHighlighter({ additionalLanguages })`.
  */
-export type CodeLanguageDefinition = Syntax;
+export type PrismLanguageDefinition = Syntax;
 
 /**
  * Line numbers and inclusive `[start, end]` ranges of displayed line numbers,

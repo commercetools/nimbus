@@ -69,14 +69,27 @@ export type CodeBlockFooterSlotProps = HTMLChakraProps<"div">;
 export type CodeBlockActionsPlacement = "header" | "content";
 
 /**
+ * The state that `CodeBlock.ExpandTrigger` passes to a function as
+ * `children`.
+ */
+export type CodeBlockExpandTriggerRenderProps = {
+  /**
+   * Whether all lines are shown.
+   */
+  isExpanded: boolean;
+};
+
+/**
  * Button props the triggers pass to their button. The triggers set
  * `children` and `onPress` themselves, and `aria-label` is optional because a
  * localized default exists. The DOM `onCopy` clipboard-event handler is
  * omitted because `CodeBlock.CopyTrigger` uses `onCopy` for a successful copy.
+ * `isDisabled` is omitted because copying and downloading are always
+ * available; render no trigger when the action does not apply.
  */
 type CodeBlockTriggerButtonProps = Omit<
   IconButtonProps,
-  "children" | "onPress" | "aria-label" | "onCopy"
+  "children" | "onPress" | "aria-label" | "onCopy" | "isDisabled"
 >;
 
 // ============================================================
@@ -87,13 +100,16 @@ type CodeBlockTriggerButtonProps = Omit<
 export type CodeBlockRootProps = OmitInternalProps<CodeBlockRootSlotProps> & {
   /**
    * The source code to display. It is rendered as text, never as markup, so
-   * untrusted code is safe. Copy and download use this exact string.
+   * untrusted code is safe. Download uses this exact string; copy uses it
+   * without the `outputLines` of `CodeBlock.Content`.
    */
   code: string;
   /**
    * The language used for syntax highlighting, as a language id or alias
-   * (for example `"tsx"`, `"sh"`). Unsupported values, `"plaintext"`,
-   * `"text"` and `"txt"` show plain text.
+   * (for example `"tsx"`, `"sh"`). The default highlighter ignores letter
+   * case, so `"TSX"` works like `"tsx"`. Unsupported values, `"plaintext"`,
+   * `"text"` and `"txt"` show plain text. `CodeBlock.LanguageLabel` shows the
+   * value as given.
    */
   language?: string;
   /**
@@ -197,7 +213,8 @@ export type CodeBlockCopyTriggerProps =
      */
     "aria-label"?: string;
     /**
-     * The text to copy. Defaults to the `code` of `CodeBlock.Root`.
+     * The text to copy. Defaults to the `code` of `CodeBlock.Root` without
+     * the `outputLines` of `CodeBlock.Content`.
      */
     text?: string;
     /**
@@ -206,9 +223,10 @@ export type CodeBlockCopyTriggerProps =
     onCopy?: () => void;
     /**
      * Called once when copying fails: the Clipboard API is missing or rejects,
-     * and the `execCommand("copy")` fallback fails too.
+     * and the `execCommand("copy")` fallback fails too. Receives the error
+     * that describes the failure.
      */
-    onCopyError?: (error?: Error) => void;
+    onCopyError?: (error: Error) => void;
     /**
      * Time in milliseconds until the "copied" state resets.
      * @default 2000
@@ -283,7 +301,9 @@ export type CodeBlockContentProps =
      */
     prompt?: string;
     /**
-     * Lines that show command output and therefore no `prompt`.
+     * Lines that show command output: they get no `prompt`, and
+     * `CodeBlock.CopyTrigger` leaves them out of the copied text (download
+     * keeps them). Uses displayed line numbers, like `highlightedLines`.
      */
     outputLines?: CodeLineSelection;
     /**
@@ -302,15 +322,21 @@ export type CodeBlockContentProps =
     ref?: React.Ref<HTMLDivElement>;
   };
 
-/** Props for the CodeBlock.ExpandTrigger component. */
+/**
+ * Props for the CodeBlock.ExpandTrigger component. The trigger sets
+ * `onPress` itself. `isDisabled` is omitted because the trigger renders only
+ * when the block is collapsible, and then it must always work.
+ */
 export type CodeBlockExpandTriggerProps = OmitInternalProps<
-  Omit<ButtonProps, "children" | "onPress">
+  Omit<ButtonProps, "children" | "onPress" | "isDisabled">
 > & {
   /**
    * A custom label, or a function that returns the label for the current
    * state. Defaults to the localized "Show more" / "Show less".
    */
-  children?: React.ReactNode | ((isExpanded: boolean) => React.ReactNode);
+  children?:
+    | React.ReactNode
+    | ((renderProps: CodeBlockExpandTriggerRenderProps) => React.ReactNode);
 };
 
 /** Props for the CodeBlock.Footer component. */

@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { useDisclosureState } from "react-stately";
 import { useSlotRecipe } from "@chakra-ui/react/styled-system";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
@@ -11,6 +11,9 @@ import {
 import type { CodeBlockRootProps } from "../code-block.types";
 import { useCodeHighlighter } from "../highlighter/code-highlighter-provider";
 import { useHighlightedLines } from "../hooks/use-highlighted-lines";
+import { removeLines } from "../utils/remove-lines";
+
+const noLines: ReadonlySet<number> = new Set();
 
 /**
  * CodeBlock.Root - Holds the code, highlights it, and provides shared state to
@@ -55,6 +58,29 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
     return () => setTitleCount((count) => count - 1);
   }, []);
 
+  // The output lines of `CodeBlock.Content` are read only when the user
+  // copies, so a ref is enough and registering them causes no extra render.
+  const outputLineIndexesRef = useRef(noLines);
+  const registerOutputLines = useCallback(
+    (lineIndexes: ReadonlySet<number>) => {
+      outputLineIndexesRef.current = lineIndexes;
+      return () => {
+        // Under StrictMode the effect runs, cleans up and runs again; only
+        // remove the lines that this registration set.
+        if (outputLineIndexesRef.current === lineIndexes) {
+          outputLineIndexesRef.current = noLines;
+        }
+      };
+    },
+    []
+  );
+  // When every line is an output line, nothing would be left, so the full
+  // code is copied instead of an empty string.
+  const getCopyText = useCallback(() => {
+    const commands = removeLines(code, outputLineIndexesRef.current);
+    return commands === "" ? code : commands;
+  }, [code]);
+
   // `count` re-keys the message node, so an identical message (a second copy)
   // is announced again.
   const [announcement, setAnnouncement] = useState({ message: "", count: 0 });
@@ -78,6 +104,8 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
       setExpanded: expandedState.setExpanded,
       titleId,
       registerTitle,
+      registerOutputLines,
+      getCopyText,
       contentId,
       announce,
     }),
@@ -91,6 +119,8 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
       expandedState.setExpanded,
       titleId,
       registerTitle,
+      registerOutputLines,
+      getCopyText,
       contentId,
       announce,
     ]

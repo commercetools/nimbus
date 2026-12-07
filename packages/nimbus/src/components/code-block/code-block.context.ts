@@ -6,7 +6,7 @@ import type { CodeBlockActionsPlacement } from "./code-block.types";
  * Shared state that `CodeBlock.Root` provides to its parts.
  */
 export type CodeBlockContextValue = {
-  /** The original `code` string; copy and download use it. */
+  /** The original `code` string; download uses it. */
   code: string;
   /** The `language` prop as given (not resolved). */
   language: string | undefined;
@@ -24,6 +24,16 @@ export type CodeBlockContextValue = {
   titleId: string;
   /** Registers a rendered title; returns a function that removes it. */
   registerTitle: () => () => void;
+  /**
+   * Registers the output lines of `CodeBlock.Content`, as 0-based line
+   * indexes; returns a function that removes them.
+   */
+  registerOutputLines: (lineIndexes: ReadonlySet<number>) => () => void;
+  /**
+   * Returns the text that `CodeBlock.CopyTrigger` copies by default: `code`
+   * without the registered output lines. Call it only in event handlers.
+   */
+  getCopyText: () => string;
   /** The id of the scrollable code element, for `aria-controls`. */
   contentId: string;
   /** Writes a message to the polite live region of the block. */

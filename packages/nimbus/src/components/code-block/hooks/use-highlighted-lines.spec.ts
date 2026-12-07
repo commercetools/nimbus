@@ -14,25 +14,40 @@ const marked = (...lines: string[]): CodeLine[] =>
   lines.map((line) => [{ content: line, types: ["marked"] }]);
 
 /**
- * A highlighter whose results resolve only when the test calls `resolve`.
+ * Joins lines of tokens back into code, to compare the visible text.
+ */
+const toText = (lines: readonly CodeLine[]): string =>
+  lines.map((line) => line.map((token) => token.content).join("")).join("\n");
+
+/**
+ * A highlighter whose results settle only when the test calls `resolve` or
+ * `reject`.
  */
 const createAsyncHighlighter = () => {
-  const pending = new Map<string, (lines: CodeLine[]) => void>();
+  const pending = new Map<
+    string,
+    { resolve: (lines: CodeLine[]) => void; reject: (error: Error) => void }
+  >();
   const highlighter: CodeHighlighter = {
     resolveLanguage: (language) => language,
     highlight: vi.fn(
       (code: string) =>
-        new Promise<readonly CodeLine[]>((resolve) => {
-          pending.set(code, resolve);
+        new Promise<readonly CodeLine[]>((resolve, reject) => {
+          pending.set(code, { resolve, reject });
         })
     ),
   };
   const resolve = async (code: string) => {
     await act(async () => {
-      pending.get(code)?.(marked(...code.split("\n")));
+      pending.get(code)?.resolve(marked(...code.split("\n")));
     });
   };
-  return { highlighter, resolve };
+  const reject = async (code: string) => {
+    await act(async () => {
+      pending.get(code)?.reject(new Error("grammar failed to load"));
+    });
+  };
+  return { highlighter, resolve, reject };
 };
 
 type HookProps = {
@@ -144,7 +159,7 @@ describe("useHighlightedLines", () => {
     expect(result.current).toEqual(marked("a", "b"));
   });
 
-  it("keeps the last async result while a new one is pending", async () => {
+  it("shows the new code right away while a new result is pending", async () => {
     const { highlighter, resolve } = createAsyncHighlighter();
     const { result, rerender } = renderLines({
       code: "a",
@@ -155,11 +170,89 @@ describe("useHighlightedLines", () => {
 
     rerender({ code: "b", language: "x", highlighter });
 
-    expect(result.current).toEqual(marked("a"));
+    expect(result.current).toEqual(plain("b"));
 
     await resolve("b");
 
     expect(result.current).toEqual(marked("b"));
+  });
+
+  it("reuses the tokens of unchanged lines while a result is pending", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a\nb",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a\nb");
+
+    rerender({ code: "a\nc\nd", language: "x", highlighter });
+
+    expect(result.current).toEqual([...marked("a"), ...plain("c", "d")]);
+    expect(toText(result.current)).toBe("a\nc\nd");
+
+    await resolve("a\nc\nd");
+
+    expect(result.current).toEqual(marked("a", "c", "d"));
+  });
+
+  it("keeps highlighted lines while streamed lines are appended", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a");
+
+    rerender({ code: "a\nb", language: "x", highlighter });
+    expect(result.current).toEqual([...marked("a"), ...plain("b")]);
+
+    rerender({ code: "a\nb\nc", language: "x", highlighter });
+    expect(result.current).toEqual([...marked("a"), ...plain("b", "c")]);
+  });
+
+  it("reuses tokens only for the same text at the same index", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a\nb",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a\nb");
+
+    rerender({ code: "x\na\nb", language: "x", highlighter });
+
+    expect(result.current).toEqual(plain("x", "a", "b"));
+  });
+
+  it("falls back to plain lines when a newer async result fails", async () => {
+    const { highlighter, resolve, reject } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a");
+
+    rerender({ code: "a\nb", language: "x", highlighter });
+    await reject("a\nb");
+
+    expect(result.current).toEqual(plain("a", "b"));
+  });
+
+  it("does not reuse tokens of a discarded result", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a\nb",
+      language: "x",
+      highlighter,
+    });
+    rerender({ code: "a\nc", language: "x", highlighter });
+
+    await resolve("a\nb");
+
+    expect(result.current).toEqual(plain("a", "c"));
   });
 
   it("discards outdated async results", async () => {

@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useMemo, type ReactNode } from "react";
+import { useLayoutEffect } from "@react-aria/utils";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
 import { extractStyleProps } from "@/utils";
 import { useLocalizedStringFormatter } from "@/hooks";
@@ -51,13 +52,20 @@ const renderTokens = (tokens: readonly CodeToken[]): ReactNode[] =>
  * highlighted lines with optional line numbers, marked lines, word highlights
  * and prompts. While the block is collapsed, only the first `maxLines` lines
  * are rendered. `CodeBlock.Actions` placed inside floats in the top-end
- * corner.
+ * corner. Shares its `outputLines` with `CodeBlock.Root`, so that
+ * `CodeBlock.CopyTrigger` leaves them out.
  *
  * @supportsStyleProps
  */
 export const CodeBlockContent = (props: CodeBlockContentProps) => {
-  const { lines, maxLines, isCollapsible, isExpanded, contentId } =
-    useCodeBlockContext("Content");
+  const {
+    lines,
+    maxLines,
+    isCollapsible,
+    isExpanded,
+    contentId,
+    registerOutputLines,
+  } = useCodeBlockContext("Content");
   const msg = useLocalizedStringFormatter(codeBlockMessagesStrings);
   const {
     showLineNumbers = false,
@@ -86,10 +94,21 @@ export const CodeBlockContent = (props: CodeBlockContentProps) => {
   const hasDiffLines = marks.some(
     (mark) => mark === "added" || mark === "removed"
   );
-  const outputLineNumbers = toLineNumberSet(
-    outputLines,
-    startLineNumber,
-    lastLineNumber
+  // 0-based indexes, the form that `CodeBlock.Root` uses to copy the code
+  // without these lines.
+  const outputLineIndexes = useMemo(
+    () =>
+      new Set(
+        Array.from(
+          toLineNumberSet(outputLines, startLineNumber, lastLineNumber),
+          (lineNumber) => lineNumber - startLineNumber
+        )
+      ),
+    [outputLines, startLineNumber, lastLineNumber]
+  );
+  useLayoutEffect(
+    () => registerOutputLines(outputLineIndexes),
+    [registerOutputLines, outputLineIndexes]
   );
   const visibleLines =
     isCollapsible && !isExpanded ? lines.slice(0, maxLines) : lines;
@@ -154,7 +173,7 @@ export const CodeBlockContent = (props: CodeBlockContentProps) => {
                         {mark === undefined ? " " : markerText[mark]}
                       </CodeBlockMarkerSlot>
                     )}
-                    {hasPrompt && !outputLineNumbers.has(lineNumber) && (
+                    {hasPrompt && !outputLineIndexes.has(index) && (
                       <CodeBlockPromptSlot aria-hidden="true">
                         {prompt}
                       </CodeBlockPromptSlot>

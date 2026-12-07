@@ -1,18 +1,23 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { CodeSnippet, NimbusProvider } from "@commercetools/nimbus";
 
 const renderWithProvider = (ui: React.ReactElement) =>
   render(<NimbusProvider>{ui}</NimbusProvider>);
 
+const longCode = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join(
+  "\n"
+);
+
 /**
- * @docs-section named-snippet
- * @docs-title Find a snippet by its name
- * @docs-description A snippet with a `title` or an `aria-label` is a region. Use the name to find it. A snippet without a name is not a region.
+ * @docs-section find-snippet
+ * @docs-title Find a Snippet in Your Test
+ * @docs-description Query a snippet by its role and name. A snippet with a `title` or an `aria-label` is a region.
  * @docs-order 1
  */
-describe("CodeSnippet - Accessible name", () => {
+describe("CodeSnippet - Find a snippet", () => {
   it("finds the snippet by its title", () => {
     renderWithProvider(
       <CodeSnippet title="button.tsx" language="tsx" code="const a = 1;" />
@@ -20,28 +25,28 @@ describe("CodeSnippet - Accessible name", () => {
 
     expect(
       screen.getByRole("region", { name: "button.tsx" })
-    ).toBeInTheDocument();
+    ).toHaveTextContent("const a = 1;");
   });
 
   it("finds the snippet by its aria-label", () => {
     renderWithProvider(
       <CodeSnippet
         aria-label="Install step"
-        language="js"
+        language="bash"
         showLanguage={false}
-        code="const a = 1;"
+        code="npm install @commercetools/nimbus"
       />
     );
 
     expect(
       screen.getByRole("region", { name: "Install step" })
-    ).toBeInTheDocument();
+    ).toHaveTextContent("npm install @commercetools/nimbus");
   });
 });
 
 /**
  * @docs-section copy
- * @docs-title Copy the code
+ * @docs-title Copy the Code
  * @docs-description The copy button writes the code to the clipboard and calls `onCopy` once after a successful copy.
  * @docs-order 2
  */
@@ -68,69 +73,58 @@ describe("CodeSnippet - Copy", () => {
 });
 
 /**
- * @docs-section header-and-actions
- * @docs-title Header, download button and footer
- * @docs-description The header shows the language label. The download button appears only when `downloadFileName` is set. The footer is shown below the code.
+ * @docs-section controlled-expand
+ * @docs-title Control the Expanded State
+ * @docs-description With `maxLines`, long code starts collapsed. Use `isExpanded` and `onExpandedChange` to keep the state in your app, for example to expand the snippet from your own button.
  * @docs-order 3
  */
-describe("CodeSnippet - Header, download and footer", () => {
-  it("shows a download button only with downloadFileName", () => {
-    const { rerender } = renderWithProvider(
-      <CodeSnippet title="a.env" language="bash" code="A=1" />
-    );
+describe("CodeSnippet - Controlled expand", () => {
+  const ControlledSnippet = () => {
+    const [isExpanded, setIsExpanded] = useState(false);
 
-    expect(
-      screen.queryByRole("button", { name: "Download code" })
-    ).not.toBeInTheDocument();
-
-    rerender(
+    return (
       <NimbusProvider>
+        <button type="button" onClick={() => setIsExpanded(true)}>
+          Show all lines
+        </button>
         <CodeSnippet
-          title="a.env"
-          language="bash"
-          code="A=1"
-          downloadFileName="a.env"
+          title="list.txt"
+          language="text"
+          code={longCode}
+          maxLines={3}
+          isExpanded={isExpanded}
+          onExpandedChange={setIsExpanded}
         />
+        <output data-testid="expanded-state">
+          {isExpanded ? "expanded" : "collapsed"}
+        </output>
       </NimbusProvider>
     );
+  };
 
+  it("updates the app state when the user expands the snippet", async () => {
+    const user = userEvent.setup();
+    render(<ControlledSnippet />);
+
+    expect(screen.getByTestId("expanded-state")).toHaveTextContent("collapsed");
+
+    await user.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(screen.getByTestId("expanded-state")).toHaveTextContent("expanded");
     expect(
-      screen.getByRole("button", { name: "Download code" })
+      screen.getByRole("button", { name: "Show less" })
     ).toBeInTheDocument();
   });
 
-  it("renders the footer content", () => {
-    renderWithProvider(
-      <CodeSnippet
-        title="a.env"
-        language="bash"
-        code="A=1"
-        footer="Do not commit this file."
-      />
-    );
+  it("expands the snippet from a button in your app", async () => {
+    const user = userEvent.setup();
+    render(<ControlledSnippet />);
 
-    expect(screen.getByText("Do not commit this file.")).toBeInTheDocument();
-  });
-});
+    await user.click(screen.getByRole("button", { name: "Show all lines" }));
 
-/**
- * @docs-section collapsible
- * @docs-title Long code with maxLines
- * @docs-description With `maxLines`, long code starts collapsed and shows an expand button.
- * @docs-order 4
- */
-describe("CodeSnippet - Collapsible", () => {
-  it("shows an expand button for code longer than maxLines", () => {
-    const code = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join(
-      "\n"
-    );
-
-    renderWithProvider(
-      <CodeSnippet title="list.txt" language="text" code={code} maxLines={3} />
-    );
-
+    expect(screen.getByTestId("expanded-state")).toHaveTextContent("expanded");
     expect(
-      screen.getByRole("button", { name: "Show more" })
+      screen.getByRole("button", { name: "Show less" })
     ).toBeInTheDocument();
   });
 });

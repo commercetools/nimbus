@@ -8,7 +8,8 @@ import { useCodeBlockContext } from "../hooks/use-code-block-context";
 /**
  * CodeBlock.ExpandTrigger - A button that shows all lines of a collapsed block
  * or collapses it again. Renders only when the code has more lines than
- * `maxLines`. Focus stays on the button when it is pressed.
+ * `maxLines`. Focus stays on the button when it is pressed. A function as
+ * `children` receives `{ isExpanded }` and returns the label.
  *
  * @supportsStyleProps
  */
@@ -22,7 +23,7 @@ export const CodeBlockExpandTrigger = (props: CodeBlockExpandTriggerProps) => {
 
   const label =
     typeof children === "function"
-      ? children(isExpanded)
+      ? children({ isExpanded })
       : (children ?? msg.format(isExpanded ? "showLess" : "showMore"));
 
   return (

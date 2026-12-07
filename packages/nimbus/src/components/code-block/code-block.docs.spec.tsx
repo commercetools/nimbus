@@ -8,7 +8,6 @@ import {
   CodeHighlighterProvider,
   NimbusProvider,
   createPrismHighlighter,
-  defaultCodeLanguages,
   type CodeHighlighter,
 } from "@commercetools/nimbus";
 
@@ -19,88 +18,41 @@ import {
 const renderWithProvider = (ui: React.ReactElement) =>
   render(<NimbusProvider>{ui}</NimbusProvider>);
 
-const exampleCode = [
-  "function greet(name) {",
-  '  const message = "Hello, " + name;',
-  "  console.log(message);",
-  "  return message;",
-  "}",
-].join("\n");
+const longCode = Array.from(
+  { length: 12 },
+  (_, index) => `const value${index + 1} = ${index + 1};`
+).join("\n");
 
 // ---------------------------------------------------------------------------
 // Consumer integration examples
 // ---------------------------------------------------------------------------
 
 /**
- * @docs-section basic-usage
- * @docs-title Basic Usage
- * @docs-description
- *   Render a code block from `CodeBlock.Root` and `CodeBlock.Content`. Name
- *   the block with `aria-label` or `CodeBlock.Title` to make it a region that
- *   your tests can query by role and name.
+ * @docs-section find-code-block
+ * @docs-title Find a Code Block in Your Test
+ * @docs-description Query a code block by its role and name. A block is a `region` when `CodeBlock.Root` has an `aria-label` or the block contains a `CodeBlock.Title`. A title is detected after the first render, so use a `findBy` query for it.
  * @docs-order 1
  */
-describe("CodeBlock - Basic usage", () => {
-  it("renders a named code region that a consumer can query", () => {
+describe("CodeBlock - Find a code block", () => {
+  it("finds a block by its aria-label", () => {
     renderWithProvider(
       <CodeBlock.Root
-        code="const greeting = (name) => `Hello, ${name}!`;"
-        language="js"
-        aria-label="Greeting example"
+        code="npm install @commercetools/nimbus"
+        language="bash"
+        aria-label="Installation command"
       >
         <CodeBlock.Content />
       </CodeBlock.Root>
     );
 
     expect(
-      screen.getByRole("region", { name: "Greeting example" })
-    ).toBeInTheDocument();
+      screen.getByRole("region", { name: "Installation command" })
+    ).toHaveTextContent("npm install @commercetools/nimbus");
   });
 
-  it("renders the code as text that a consumer can read", () => {
-    const code = "export const add = (a: number, b: number) => a + b;";
-
+  it("finds a block by its title", async () => {
     renderWithProvider(
-      <CodeBlock.Root code={code} language="tsx" aria-label="Add function">
-        <CodeBlock.Content />
-      </CodeBlock.Root>
-    );
-
-    const region = screen.getByRole("region", { name: "Add function" });
-    expect(region.querySelector("code")).toHaveTextContent(code);
-  });
-});
-
-/**
- * @docs-section title-and-header
- * @docs-title Title and Header
- * @docs-description
- *   `CodeBlock.Title` shows a visible title, for example a file name, and
- *   names the region. `aria-label` on `CodeBlock.Root` wins over the title.
- *   The language label is decorative and hidden from assistive technology.
- * @docs-order 2
- */
-describe("CodeBlock - Title and header", () => {
-  it("names the region with the title", async () => {
-    renderWithProvider(
-      <CodeBlock.Root code="export const a = 1;" language="ts">
-        <CodeBlock.Header>
-          <CodeBlock.Title>button.tsx</CodeBlock.Title>
-          <CodeBlock.LanguageLabel />
-        </CodeBlock.Header>
-        <CodeBlock.Content />
-      </CodeBlock.Root>
-    );
-
-    // The title is detected after mount.
-    expect(
-      await screen.findByRole("region", { name: "button.tsx" })
-    ).toBeInTheDocument();
-  });
-
-  it("uses aria-label instead of the title when both are set", async () => {
-    renderWithProvider(
-      <CodeBlock.Root code="a: 1" language="yaml" aria-label="Settings">
+      <CodeBlock.Root code="name: nimbus" language="yaml">
         <CodeBlock.Header>
           <CodeBlock.Title>config.yaml</CodeBlock.Title>
         </CodeBlock.Header>
@@ -109,120 +61,28 @@ describe("CodeBlock - Title and header", () => {
     );
 
     expect(
-      await screen.findByRole("region", { name: "Settings" })
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", { name: "config.yaml" })
-    ).not.toBeInTheDocument();
-  });
-
-  it("renders several blocks with distinct names", () => {
-    renderWithProvider(
-      <div>
-        <CodeBlock.Root
-          code="npm install @commercetools/nimbus"
-          language="bash"
-          aria-label="Installation command"
-        >
-          <CodeBlock.Content />
-        </CodeBlock.Root>
-        <CodeBlock.Root
-          code="import { Button } from '@commercetools/nimbus';"
-          language="tsx"
-          aria-label="Import example"
-        >
-          <CodeBlock.Content />
-        </CodeBlock.Root>
-      </div>
-    );
-
-    expect(
-      screen.getByRole("region", { name: "Installation command" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("region", { name: "Import example" })
-    ).toBeInTheDocument();
+      await screen.findByRole("region", { name: "config.yaml" })
+    ).toHaveTextContent("name: nimbus");
   });
 });
 
 /**
- * @docs-section copy-without-header
- * @docs-title Copy Button Without a Header
- * @docs-description
- *   Place `CodeBlock.Actions` inside `CodeBlock.Content` to show the copy
- *   button in the top corner of the code, with no header. Use `onCopy` to
- *   react to a successful copy and `onCopyError` to react to a failure.
- * @docs-order 3
+ * @docs-section copy
+ * @docs-title Copying Code
+ * @docs-description Use `onCopy` to update your app after a successful copy, for example to count copies. Use `text` on `CodeBlock.CopyTrigger` to copy a value that is different from the shown code.
+ * @docs-order 2
  */
-describe("CodeBlock - Copy without a header", () => {
-  it("copies the full code and calls onCopy once", async () => {
+describe("CodeBlock - Copy", () => {
+  it("copies the code and updates the app state", async () => {
     const user = userEvent.setup();
-    const handleCopy = vi.fn();
     const code = "npm install @commercetools/nimbus";
 
-    renderWithProvider(
-      <CodeBlock.Root code={code} language="bash" aria-label="Install">
-        <CodeBlock.Content>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger onCopy={handleCopy} />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
-    );
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-
-    await waitFor(() => expect(handleCopy).toHaveBeenCalledTimes(1));
-    expect(await navigator.clipboard.readText()).toBe(code);
-  });
-
-  it("announces the result in a polite live region", async () => {
-    const user = userEvent.setup();
-
-    renderWithProvider(
-      <CodeBlock.Root code="const x = 1;" language="js" aria-label="Example">
-        <CodeBlock.Content>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
-    );
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-
-    expect(await screen.findByText("Copied")).toBeInTheDocument();
-  });
-
-  it("copies the text prop instead of the code", async () => {
-    const user = userEvent.setup();
-
-    renderWithProvider(
-      <CodeBlock.Root code="API_KEY=***" language="bash" aria-label="Key">
-        <CodeBlock.Content>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger text="API_KEY=real-value" />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
-    );
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-
-    await waitFor(async () =>
-      expect(await navigator.clipboard.readText()).toBe("API_KEY=real-value")
-    );
-  });
-
-  it("tracks how many times the code was copied", async () => {
-    const user = userEvent.setup();
-
-    const TrackingExample = () => {
+    const CopyCounter = () => {
       const [count, setCount] = useState(0);
 
       return (
         <NimbusProvider>
-          <CodeBlock.Root code="const x = 1;" language="js" aria-label="Count">
+          <CodeBlock.Root code={code} language="bash" aria-label="Install">
             <CodeBlock.Content>
               <CodeBlock.Actions>
                 <CodeBlock.CopyTrigger
@@ -236,7 +96,7 @@ describe("CodeBlock - Copy without a header", () => {
       );
     };
 
-    render(<TrackingExample />);
+    render(<CopyCounter />);
 
     expect(screen.getByTestId("copy-count")).toHaveTextContent("0");
 
@@ -245,152 +105,117 @@ describe("CodeBlock - Copy without a header", () => {
     await waitFor(() =>
       expect(screen.getByTestId("copy-count")).toHaveTextContent("1")
     );
-  });
-});
-
-/**
- * @docs-section line-numbers-and-marks
- * @docs-title Line Numbers and Marked Lines
- * @docs-description
- *   Use `showLineNumbers` and `startLineNumber` to number the lines. Use
- *   `highlightedLines`, `addedLines` and `removedLines` to mark lines. The
- *   line numbers in these props are the displayed numbers, so they follow
- *   `startLineNumber`. Line numbers and markers are never part of the code
- *   text.
- * @docs-order 4
- */
-describe("CodeBlock - Line numbers and marked lines", () => {
-  it("numbers an excerpt at its real line numbers", () => {
-    renderWithProvider(
-      <CodeBlock.Root code={exampleCode} language="js" aria-label="Excerpt">
-        <CodeBlock.Content showLineNumbers startLineNumber={42} />
-      </CodeBlock.Root>
-    );
-
-    const numbers = Array.from(
-      document.querySelectorAll(".nimbus-code-block__lineNumber")
-    ).map((element) => element.textContent);
-    expect(numbers).toEqual(["42", "43", "44", "45", "46"]);
+    expect(await navigator.clipboard.readText()).toBe(code);
   });
 
-  it("highlights the line that matches the displayed line number", () => {
-    renderWithProvider(
-      <CodeBlock.Root code={exampleCode} language="js" aria-label="Highlight">
-        <CodeBlock.Content
-          showLineNumbers
-          startLineNumber={42}
-          highlightedLines={[43]}
-        />
-      </CodeBlock.Root>
-    );
-
-    const highlighted = document.querySelectorAll(
-      ".nimbus-code-block__line[data-mark='highlighted']"
-    );
-    expect(highlighted).toHaveLength(1);
-    expect(
-      highlighted[0].querySelector(".nimbus-code-block__lineNumber")
-    ).toHaveTextContent("43");
-  });
-});
-
-/**
- * @docs-section command-prompt
- * @docs-title Commands With a Prompt
- * @docs-description
- *   Use `prompt` to show a shell prompt before each line, and `outputLines`
- *   for lines that show output. The prompt is hidden from assistive
- *   technology and is not part of the copied text.
- * @docs-order 5
- */
-describe("CodeBlock - Command prompt", () => {
-  it("shows the prompt on command lines only and copies without it", async () => {
+  it("copies the text prop instead of the shown code", async () => {
     const user = userEvent.setup();
-    const code = "npm install\nadded 42 packages";
+    const handleCopy = vi.fn();
 
     renderWithProvider(
-      <CodeBlock.Root code={code} language="bash" aria-label="Command">
-        <CodeBlock.Content prompt="$" outputLines={[2]}>
-          <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger />
-          </CodeBlock.Actions>
-        </CodeBlock.Content>
-      </CodeBlock.Root>
-    );
-
-    expect(
-      document.querySelectorAll(".nimbus-code-block__prompt")
-    ).toHaveLength(1);
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-    await waitFor(async () =>
-      expect(await navigator.clipboard.readText()).toBe(code)
-    );
-  });
-});
-
-/**
- * @docs-section collapse-with-expand-trigger
- * @docs-title Collapsing Long Code
- * @docs-description
- *   Set `maxLines` on `CodeBlock.Root` and render `CodeBlock.ExpandTrigger`
- *   to show only the first lines of long code. Copy and download always use
- *   the full code. Use `isExpanded` with `onExpandedChange` to control the
- *   state.
- * @docs-order 6
- */
-describe("CodeBlock - Collapse with ExpandTrigger", () => {
-  const longCode = Array.from(
-    { length: 12 },
-    (_, index) => `const value${index + 1} = ${index + 1};`
-  ).join("\n");
-
-  const renderLongBlock = () =>
-    renderWithProvider(
-      <CodeBlock.Root
-        code={longCode}
-        language="js"
-        maxLines={3}
-        aria-label="Long"
-      >
+      <CodeBlock.Root code="API_KEY=***" language="bash" aria-label="Key">
         <CodeBlock.Content>
           <CodeBlock.Actions>
-            <CodeBlock.CopyTrigger />
+            <CodeBlock.CopyTrigger
+              text="API_KEY=real-value"
+              onCopy={handleCopy}
+            />
           </CodeBlock.Actions>
         </CodeBlock.Content>
-        <CodeBlock.ExpandTrigger />
       </CodeBlock.Root>
     );
 
-  it("renders only the first lines until the user expands the block", async () => {
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+
+    await waitFor(() => expect(handleCopy).toHaveBeenCalledTimes(1));
+    expect(await navigator.clipboard.readText()).toBe("API_KEY=real-value");
+  });
+});
+
+/**
+ * @docs-section copy-commands
+ * @docs-title Copying Commands Without Their Output
+ * @docs-description When `CodeBlock.Content` has `outputLines`, the copy button copies only the other lines, which are the commands. The prompt is never copied.
+ * @docs-order 3
+ */
+describe("CodeBlock - Copy commands without output", () => {
+  it("copies only the command", async () => {
     const user = userEvent.setup();
-    renderLongBlock();
+    const handleCopy = vi.fn();
 
-    const code = () => document.querySelector("code") as HTMLElement;
-    expect(code().querySelectorAll(".nimbus-code-block__line")).toHaveLength(3);
-
-    await user.click(screen.getByRole("button", { name: "Show more" }));
-
-    expect(code().querySelectorAll(".nimbus-code-block__line")).toHaveLength(
-      12
+    renderWithProvider(
+      <CodeBlock.Root
+        code={"npm install @commercetools/nimbus\nadded 42 packages in 3s"}
+        language="bash"
+        aria-label="Install with output"
+      >
+        <CodeBlock.Content prompt="$" outputLines={[2]}>
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger onCopy={handleCopy} />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
     );
+
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+
+    await waitFor(() => expect(handleCopy).toHaveBeenCalledTimes(1));
+    expect(await navigator.clipboard.readText()).toBe(
+      "npm install @commercetools/nimbus"
+    );
+  });
+});
+
+/**
+ * @docs-section controlled-expand
+ * @docs-title Controlling the Collapsed State
+ * @docs-description Keep the expanded state in your app with `isExpanded` and `onExpandedChange`. A function as children of `CodeBlock.ExpandTrigger` receives `{ isExpanded }` and returns the label.
+ * @docs-order 4
+ */
+describe("CodeBlock - Controlled expand", () => {
+  it("updates the app state when the user expands the block", async () => {
+    const user = userEvent.setup();
+
+    const ControlledBlock = () => {
+      const [showAll, setShowAll] = useState(false);
+
+      return (
+        <NimbusProvider>
+          <CodeBlock.Root
+            code={longCode}
+            language="js"
+            maxLines={3}
+            isExpanded={showAll}
+            onExpandedChange={setShowAll}
+            aria-label="Long code"
+          >
+            <CodeBlock.Content />
+            <CodeBlock.ExpandTrigger>
+              {({ isExpanded }) =>
+                isExpanded ? "Collapse code" : "Expand code"
+              }
+            </CodeBlock.ExpandTrigger>
+          </CodeBlock.Root>
+          <output data-testid="expanded-state">
+            {showAll ? "expanded" : "collapsed"}
+          </output>
+        </NimbusProvider>
+      );
+    };
+
+    render(<ControlledBlock />);
+
+    expect(screen.getByTestId("expanded-state")).toHaveTextContent("collapsed");
+
+    await user.click(screen.getByRole("button", { name: "Expand code" }));
+
+    expect(screen.getByTestId("expanded-state")).toHaveTextContent("expanded");
     expect(
-      screen.getByRole("button", { name: "Show less" })
+      screen.getByRole("button", { name: "Collapse code" })
     ).toBeInTheDocument();
   });
 
-  it("copies the full code while the block is collapsed", async () => {
-    const user = userEvent.setup();
-    renderLongBlock();
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-
-    await waitFor(async () =>
-      expect(await navigator.clipboard.readText()).toBe(longCode)
-    );
-  });
-
-  it("reports state changes when the block is controlled", async () => {
+  it("calls onExpandedChange with the requested state", async () => {
     const user = userEvent.setup();
     const handleExpandedChange = vi.fn();
 
@@ -401,6 +226,7 @@ describe("CodeBlock - Collapse with ExpandTrigger", () => {
         maxLines={3}
         isExpanded={false}
         onExpandedChange={handleExpandedChange}
+        aria-label="Long code"
       >
         <CodeBlock.Content />
         <CodeBlock.ExpandTrigger />
@@ -416,11 +242,8 @@ describe("CodeBlock - Collapse with ExpandTrigger", () => {
 /**
  * @docs-section download
  * @docs-title Downloading Code
- * @docs-description
- *   `CodeBlock.DownloadTrigger` downloads the code as a file. Set `fileName`,
- *   and optionally `mimeType` and `text`. Use `onDownload` to react when a
- *   download starts.
- * @docs-order 7
+ * @docs-description `CodeBlock.DownloadTrigger` downloads the code as a file. Set `fileName`, and optionally `mimeType` and `text`. Use `onDownload` to react when a download starts. jsdom does not implement object URLs or file downloads, so the test replaces them.
+ * @docs-order 5
  */
 describe("CodeBlock - Download", () => {
   // jsdom does not implement object URLs; keep the originals to restore them.
@@ -476,12 +299,8 @@ describe("CodeBlock - Download", () => {
 /**
  * @docs-section additional-languages
  * @docs-title Adding Languages With createPrismHighlighter
- * @docs-description
- *   The default highlighter supports the languages in `defaultCodeLanguages`.
- *   Create your own highlighter once, with `additionalLanguages` and
- *   `aliases`, and give it to your code blocks with `CodeHighlighterProvider`.
- *   Your app needs `refractor` as a dependency to import extra grammars.
- * @docs-order 8
+ * @docs-description Create your own highlighter once, with `additionalLanguages` and `aliases`, and give it to your code blocks with `CodeHighlighterProvider`. Use `resolveLanguage` to check whether a highlighter supports a language. Your app needs `refractor` as a dependency to import extra grammars.
+ * @docs-order 6
  */
 describe("CodeBlock - Additional languages", () => {
   // Create highlighters once, outside of render.
@@ -492,13 +311,7 @@ describe("CodeBlock - Additional languages", () => {
 
   const javaCode = 'public class Hello { String name = "nimbus"; }';
 
-  it("lists the default languages", () => {
-    expect(defaultCodeLanguages).toContain("tsx");
-    expect(defaultCodeLanguages).toContain("bash");
-    expect(defaultCodeLanguages).not.toContain("java");
-  });
-
-  it("resolves added languages and aliases on the new highlighter only", () => {
+  it("checks which languages a highlighter supports", () => {
     expect(highlighter.resolveLanguage("java")).toBe("java");
     expect(highlighter.resolveLanguage("jsonc")).toBe("json");
     expect(highlighter.resolveLanguage("sh")).toBe("bash");
@@ -514,20 +327,11 @@ describe("CodeBlock - Additional languages", () => {
       </CodeHighlighterProvider>
     );
 
-    expect(document.querySelector(".token.keyword")).toBeInTheDocument();
-  });
-
-  it("shows plain text for a language that is not supported", () => {
-    renderWithProvider(
-      <CodeBlock.Root code={javaCode} language="java" aria-label="Plain">
-        <CodeBlock.Content />
-      </CodeBlock.Root>
-    );
-
-    expect(document.querySelector(".token")).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Plain" })).toHaveTextContent(
-      javaCode
-    );
+    expect(
+      screen
+        .getByRole("region", { name: "Java" })
+        .querySelector(".token.keyword")
+    ).toBeInTheDocument();
   });
 
   it("creates the highlighter once with useMemo", () => {
@@ -547,18 +351,19 @@ describe("CodeBlock - Additional languages", () => {
 
     renderWithProvider(<Example />);
 
-    expect(document.querySelector(".token.keyword")).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("region", { name: "Memo" })
+        .querySelector(".token.keyword")
+    ).toBeInTheDocument();
   });
 });
 
 /**
  * @docs-section custom-highlighter
  * @docs-title Using a Custom Highlighter
- * @docs-description
- *   Implement the `CodeHighlighter` type to use another engine. `highlight`
- *   may return a Promise. The code shows as plain text until the Promise
- *   resolves.
- * @docs-order 9
+ * @docs-description Implement the `CodeHighlighter` type to use another engine. `highlight` may return a Promise. The code shows as plain text until the first result is ready. Use the token type names from the "Token types that get colors" list.
+ * @docs-order 7
  */
 describe("CodeBlock - Custom highlighter", () => {
   const asyncHighlighter: CodeHighlighter = {
@@ -567,7 +372,7 @@ describe("CodeBlock - Custom highlighter", () => {
       code
         .split("\n")
         .map((line) =>
-          line === "" ? [] : [{ content: line, types: ["custom"] }]
+          line === "" ? [] : [{ content: line, types: ["keyword"] }]
         ),
   };
 
@@ -580,11 +385,10 @@ describe("CodeBlock - Custom highlighter", () => {
       </CodeHighlighterProvider>
     );
 
-    expect(screen.getByRole("region", { name: "Async" })).toHaveTextContent(
-      "a = 1"
-    );
+    const region = screen.getByRole("region", { name: "Async" });
+    expect(region).toHaveTextContent("a = 1");
     await waitFor(() =>
-      expect(document.querySelector(".token.custom")).toBeInTheDocument()
+      expect(region.querySelector(".token.keyword")).toBeInTheDocument()
     );
   });
 });

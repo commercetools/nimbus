@@ -4,7 +4,10 @@ import {
   createPrismHighlighter,
   defaultCodeLanguages,
 } from "./create-prism-highlighter";
-import type { CodeLine } from "./code-highlighter.types";
+import type {
+  CodeLine,
+  PrismLanguageDefinition,
+} from "./code-highlighter.types";
 
 /**
  * The prism highlighter is synchronous; this narrows the return type.
@@ -142,6 +145,85 @@ describe("createPrismHighlighter", () => {
     expect(highlighter.resolveLanguage("jsonc")).toBe("json");
     expect(highlighter.resolveLanguage("js")).toBe("typescript");
     expect(highlighter.resolveLanguage("foo")).toBeUndefined();
+  });
+
+  it.each([
+    ["TSX", "tsx"],
+    ["Json", "json"],
+    ["JavaScript", "javascript"],
+    ["YML", "yaml"],
+    ["Sh", "bash"],
+    ["HTML", "markup"],
+  ])("resolves %s like its lowercase form, to %s", (language, languageId) => {
+    const highlighter = createPrismHighlighter();
+
+    expect(highlighter.resolveLanguage(language)).toBe(languageId);
+    expect(highlighter.resolveLanguage(language.toLowerCase())).toBe(
+      languageId
+    );
+  });
+
+  it("highlights a language name in any letter case", () => {
+    const code = "const a = <Button />;";
+
+    expect(highlightSync(code, "TSX")).toEqual(highlightSync(code, "tsx"));
+  });
+
+  it.each(["PlainText", "TEXT", "Txt"])(
+    "treats the plain-text name %s as plain text",
+    (language) => {
+      const highlighter = createPrismHighlighter();
+
+      expect(highlighter.resolveLanguage(language)).toBeUndefined();
+      expect(highlightSync("const a = 1;", language, highlighter)).toEqual([
+        [{ content: "const a = 1;", types: [] }],
+      ]);
+    }
+  );
+
+  it("ignores letter case in the aliases option, keys and targets", () => {
+    const highlighter = createPrismHighlighter({
+      aliases: { JSONC: "json", Mjs: "JavaScript" },
+    });
+
+    expect(highlighter.resolveLanguage("jsonc")).toBe("json");
+    expect(highlighter.resolveLanguage("JsonC")).toBe("json");
+    expect(highlighter.resolveLanguage("MJS")).toBe("javascript");
+  });
+
+  it("lets the aliases option win over a default alias in another case", () => {
+    const highlighter = createPrismHighlighter({
+      aliases: { JS: "typescript" },
+    });
+
+    expect(highlighter.resolveLanguage("js")).toBe("typescript");
+    expect(highlighter.resolveLanguage("Js")).toBe("typescript");
+  });
+
+  it("ignores letter case for additional languages and their aliases", () => {
+    const additionalLanguages: PrismLanguageDefinition[] = [java];
+    const highlighter = createPrismHighlighter({ additionalLanguages });
+
+    expect(highlighter.resolveLanguage("Java")).toBe("java");
+    expect(
+      hasTypedToken(highlightSync("public class A {}", "JAVA", highlighter))
+    ).toBe(true);
+  });
+
+  it("ignores letter case for the aliases a grammar defines", () => {
+    const shout: PrismLanguageDefinition = Object.assign(
+      (prism: Parameters<PrismLanguageDefinition>[0]) => {
+        prism.languages.shout = { keyword: /\bHEY\b/ };
+      },
+      { displayName: "shout", aliases: ["Yell"] }
+    );
+    const highlighter = createPrismHighlighter({
+      additionalLanguages: [shout],
+    });
+
+    expect(highlighter.resolveLanguage("yell")).toBe("shout");
+    expect(highlighter.resolveLanguage("YELL")).toBe("shout");
+    expect(highlighter.resolveLanguage("SHOUT")).toBe("shout");
   });
 
   it("keeps highlighters isolated from each other", () => {

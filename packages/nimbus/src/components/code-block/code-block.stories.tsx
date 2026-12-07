@@ -619,115 +619,45 @@ export const CopyBehavior: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// SizeSmall
+// Sizes
 // ---------------------------------------------------------------------------
 
 /**
- * Renders with `size="sm"` — smaller typography and reduced padding.
- * Asserts that the sm pre has a smaller font size than the md pre.
+ * Both sizes in one story: `sm` has smaller typography, less padding and a
+ * smaller copy button than `md` (the default). The visual frame of both sizes
+ * is covered by `SmokeTest`.
  */
-export const SizeSmall: Story = {
+export const Sizes: Story = {
   render: () => (
     <Stack direction="column" gap="400">
-      <DefaultLayout
-        aria-label="Code block — size sm"
-        code={jsxSample}
-        language="jsx"
-        size="sm"
-        data-testid="size-sm"
-      />
-      <DefaultLayout
-        aria-label="Code block — size md"
-        code={jsxSample}
-        language="jsx"
-        size="md"
-        data-testid="size-md"
-      />
+      {sizes.map((size) => (
+        <DefaultLayout
+          key={size as string}
+          aria-label={`Code block size ${size as string}`}
+          code={jsxSample}
+          language="jsx"
+          size={size}
+        />
+      ))}
     </Stack>
   ),
   play: async ({ canvasElement, step }) => {
-    await step("sm pre has a smaller font size than md pre", async () => {
-      const smPre = canvasElement
-        .querySelector("[data-testid='size-sm']")
-        ?.querySelector("pre");
-      const mdPre = canvasElement
-        .querySelector("[data-testid='size-md']")
-        ?.querySelector("pre");
+    const canvas = within(canvasElement);
+    const sm = canvas.getByRole("region", { name: "Code block size sm" });
+    const md = canvas.getByRole("region", { name: "Code block size md" });
 
-      await expect(smPre).toBeInTheDocument();
-      await expect(mdPre).toBeInTheDocument();
-
-      const smFontSize = parseFloat(window.getComputedStyle(smPre!).fontSize);
-      const mdFontSize = parseFloat(window.getComputedStyle(mdPre!).fontSize);
-
-      await expect(smFontSize).toBeLessThan(mdFontSize);
+    await step("The sm code has a smaller font size than md", async () => {
+      const fontSize = (region: HTMLElement) =>
+        parseFloat(getComputedStyle(region.querySelector("pre")!).fontSize);
+      await expect(fontSize(sm)).toBeLessThan(fontSize(md));
     });
 
-    await step(
-      "sm copy button is smaller than the md copy button",
-      async () => {
-        const smButton = canvasElement
-          .querySelector("[data-testid='size-sm']")
-          ?.querySelector("button");
-        const mdButton = canvasElement
-          .querySelector("[data-testid='size-md']")
-          ?.querySelector("button");
-
-        await expect(smButton).toBeInTheDocument();
-        await expect(mdButton).toBeInTheDocument();
-
-        const smHeight = smButton!.getBoundingClientRect().height;
-        const mdHeight = mdButton!.getBoundingClientRect().height;
-
-        await expect(smHeight).toBeLessThan(mdHeight);
-      }
-    );
-  },
-};
-
-// ---------------------------------------------------------------------------
-// SizeMedium
-// ---------------------------------------------------------------------------
-
-/**
- * Renders with `size="md"` (explicit — matches the default).
- * Asserts that the md pre has a larger font size than the sm pre.
- */
-export const SizeMedium: Story = {
-  render: () => (
-    <Stack direction="column" gap="400">
-      <DefaultLayout
-        aria-label="Code block — size sm"
-        code={jsxSample}
-        language="jsx"
-        size="sm"
-        data-testid="size-sm"
-      />
-      <DefaultLayout
-        aria-label="Code block — size md"
-        code={jsxSample}
-        language="jsx"
-        size="md"
-        data-testid="size-md"
-      />
-    </Stack>
-  ),
-  play: async ({ canvasElement, step }) => {
-    await step("md pre has a larger font size than sm pre", async () => {
-      const smPre = canvasElement
-        .querySelector("[data-testid='size-sm']")
-        ?.querySelector("pre");
-      const mdPre = canvasElement
-        .querySelector("[data-testid='size-md']")
-        ?.querySelector("pre");
-
-      await expect(smPre).toBeInTheDocument();
-      await expect(mdPre).toBeInTheDocument();
-
-      const smFontSize = parseFloat(window.getComputedStyle(smPre!).fontSize);
-      const mdFontSize = parseFloat(window.getComputedStyle(mdPre!).fontSize);
-
-      await expect(mdFontSize).toBeGreaterThan(smFontSize);
+    await step("The sm copy button is smaller than the md one", async () => {
+      const buttonHeight = (region: HTMLElement) =>
+        within(region)
+          .getByRole("button", { name: "Copy code" })
+          .getBoundingClientRect().height;
+      await expect(buttonHeight(sm)).toBeLessThan(buttonHeight(md));
     });
   },
 };
@@ -993,8 +923,9 @@ export const Accessibility: Story = {
 // Snapshotted: SmokeTest, Rtl, DarkMode, Collapsed, WrapLongLines,
 // HighlightBandScrolled, CopiedState, FocusedCodeArea.
 // Not snapshotted: trigger focus rings and hover (owned by the IconButton and
-// Button recipes) and the expanded state (same rules as the default frame,
-// only more lines and another button label).
+// Button recipes), the expanded state (same rules as the default frame, only
+// more lines and another button label) and a height cap set with `maxH` (a
+// consumer style prop; HeightCap asserts the layout).
 
 const smokeSample = `import { Button } from "@commercetools/nimbus";
 
@@ -1679,6 +1610,122 @@ export const FloatingActionsBesideCode: Story = {
       await expect(pre.scrollWidth).toBeGreaterThan(pre.clientWidth);
       await expect(buttonBox.left).toBeGreaterThanOrEqual(preBox.right - 0.5);
       await expect(buttonBox.top).toBeLessThan(preBox.top + preBox.height / 2);
+    });
+  },
+};
+
+/**
+ * Forty lines; every fifth line is longer than the 400px container.
+ */
+const tallSample = Array.from({ length: 40 }, (_, index) =>
+  index % 5 === 0
+    ? `const line${index + 1} = someFunction(argumentOne, argumentTwo, argumentThree, argumentFour, argumentFive);`
+    : `const line${index + 1} = ${index + 1};`
+).join("\n");
+
+/**
+ * The `maxH` style prop on `CodeBlock.Content` caps its height. The code area
+ * scrolls inside that height, vertically and horizontally, and the floating
+ * actions stay in the top-end corner beside it.
+ */
+export const HeightCap: Story = {
+  render: () => (
+    <Box width="400px">
+      <CodeBlock.Root code={tallSample} language="js" aria-label="Height cap">
+        <CodeBlock.Content maxH="200px" showLineNumbers>
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger />
+          </CodeBlock.Actions>
+        </CodeBlock.Content>
+      </CodeBlock.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region", { name: "Height cap" });
+    const content = region.querySelector<HTMLElement>(
+      ".nimbus-code-block__content"
+    )!;
+    const pre = region.querySelector("pre")!;
+
+    await step("The content box is at most 200px tall", async () => {
+      await expect(content.getBoundingClientRect().height).toBeLessThanOrEqual(
+        200
+      );
+      await expect(pre.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        content.getBoundingClientRect().bottom + 0.5
+      );
+    });
+
+    await step("The code area scrolls vertically", async () => {
+      await expect(pre.scrollHeight).toBeGreaterThan(pre.clientHeight);
+      pre.scrollTop = 100;
+      await waitFor(() => expect(pre.scrollTop).toBeGreaterThan(0));
+    });
+
+    await step("The code area still scrolls horizontally", async () => {
+      await expect(pre.scrollWidth).toBeGreaterThan(pre.clientWidth);
+      pre.scrollLeft = 80;
+      await waitFor(() => expect(pre.scrollLeft).toBeGreaterThan(0));
+    });
+
+    await step("The actions stay in the top-end corner", async () => {
+      const preBox = pre.getBoundingClientRect();
+      const buttonBox = canvas
+        .getByRole("button", { name: "Copy code" })
+        .getBoundingClientRect();
+      await expect(buttonBox.left).toBeGreaterThanOrEqual(preBox.right - 0.5);
+      await expect(buttonBox.top).toBeLessThan(preBox.top + preBox.height / 2);
+    });
+  },
+};
+
+/**
+ * Whether the play function runs under the Vitest browser runner, which can
+ * send trusted key presses. Simulated key events from `storybook/test` do not
+ * scroll; see the note in `checkbox.stories.tsx`.
+ */
+const isVitestBrowser = (): boolean =>
+  Boolean((globalThis as { __vitest_browser__?: boolean }).__vitest_browser__);
+
+/**
+ * Arrow keys scroll the focused code area, so overflowing code can be read
+ * with the keyboard only (WCAG 2.1.1). The key presses must be trusted, so
+ * those steps run only under the Vitest browser runner.
+ */
+export const ArrowKeysScrollCode: Story = {
+  render: () => (
+    <Box width="400px">
+      <CodeBlock.Root code={tallSample} language="js" aria-label="Arrow keys">
+        <CodeBlock.Content maxH="200px" />
+      </CodeBlock.Root>
+    </Box>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const pre = within(canvasElement)
+      .getByRole("region", { name: "Arrow keys" })
+      .querySelector("pre")!;
+
+    await step("The code area overflows in both directions", async () => {
+      await expect(pre.scrollWidth).toBeGreaterThan(pre.clientWidth);
+      await expect(pre.scrollHeight).toBeGreaterThan(pre.clientHeight);
+      await expect(pre.scrollLeft).toBe(0);
+      await expect(pre.scrollTop).toBe(0);
+    });
+
+    if (!isVitestBrowser()) return;
+    const { userEvent: realUserEvent } = await import("vitest/browser");
+
+    await step("ArrowRight scrolls the focused code area", async () => {
+      pre.focus();
+      await expect(pre).toHaveFocus();
+      await realUserEvent.keyboard("{ArrowRight}");
+      await waitFor(() => expect(pre.scrollLeft).toBeGreaterThan(0));
+    });
+
+    await step("ArrowDown scrolls the focused code area", async () => {
+      await realUserEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(pre.scrollTop).toBeGreaterThan(0));
     });
   },
 };
