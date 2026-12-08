@@ -65,6 +65,9 @@ const setup = (stickyIndexes: number[], scrollTop = 0) => {
     })
   );
   return {
+    // Tests read the root from here. The unit project shares one document
+    // between test files (`isolate: false`), so the document can already hold
+    // other elements, such as the live announcer of React Aria.
     root,
     rows,
     unmount: () => {
