@@ -160,9 +160,9 @@ const App = () => {
   `props.label` is the label, or an empty string when there is none or it is
   hidden. `props.items` has one entry for each series of the active data point,
   with `key`, `label`, `color` and `value`. The custom content is hidden from
-  assistive technology, and a screen reader still hears the default text. Do
-  not put information in it that is not also in the data. Because it replaces
-  the rows, `tooltipIndicator` has no effect while it is set.
+  assistive technology, and a screen reader still hears the default text. Do not
+  put information in it that is not also in the data. Because it replaces the
+  rows, `tooltipIndicator` has no effect while it is set.
 - `showTooltipCursor` (default `true`): shows the cursor (the highlight of the
   active category) while the tooltip is active.
 
@@ -219,20 +219,21 @@ const App = () => {
 
 ### Y axis and number formats
 
-- `showYAxis` (default `false`): shows an axis with value labels
-  on the left. The labels use the value format of the chart. The axis is as wide
-  as its longest label, so no label is partly hidden.
-- `valueFormatter`: `(value: number) => string`. Formats every
-  number that the chart shows: the tooltip values, the Y axis labels and the
-  text that a screen reader announces. Without it, the tooltip and the screen
-  reader text use the default number format of the user's locale, and the Y axis
-  labels show the plain numbers.
-- `categoryFormatter`: `(value: string) => string`. Formats the
-  labels on the X axis. The first and last label are still drawn. It does not
-  change the tooltip label.
-- `tooltipLabelFormatter`: `(label: string) => string`. Formats
-  the label at the top of the tooltip and the text that a screen reader
-  announces. It does not change the X axis labels.
+- `showYAxis` (default `false`): shows an axis with value labels on the left.
+  The labels use the value format of the chart. The axis is as wide as its
+  longest label, so no label is partly hidden.
+- `valueFormatter`: `(value: number) => string`. Formats every number that the
+  chart shows: the tooltip values, the Y axis labels and the text that a screen
+  reader announces. Without it, the tooltip and the screen reader text use the
+  default number format of the user's locale, and the Y axis labels show the
+  plain numbers.
+- `categoryFormatter`: `(value: string) => string`. Formats the labels on the X
+  axis and the category names that `showCategoryLabels` writes at the points.
+  The first and last label are still drawn. It does not change the tooltip
+  label.
+- `tooltipLabelFormatter`: `(label: string) => string`. Formats the label at the
+  top of the tooltip and the text that a screen reader announces. It does not
+  change the X axis labels.
 
 The next example shows a Y axis and a currency format for the values.
 
@@ -320,8 +321,8 @@ const App = () => {
 
 ### Dots
 
-- `showDots` (default `false`): draws a dot at each data point.
-  Each dot has the color of its series.
+- `showDots` (default `false`): draws a dot at each data point. Each dot has the
+  color of its series.
 - `dotSize`: the radius of the dots in px. Used with `showDots`.
 
 ```jsx live-dev
@@ -352,9 +353,9 @@ const App = () => {
 
 ### Custom dots
 
-- `renderDot`: `(point) => ReactElement | null`. Draws your own
-  mark at each data point. It replaces the default dot, so `showDots` has no
-  effect when `renderDot` is set. Return `null` to draw nothing at a point.
+- `renderDot`: `(point) => ReactElement | null`. Draws your own mark at each
+  data point. It replaces the default dot, so `showDots` has no effect when
+  `renderDot` is set. Return `null` to draw nothing at a point.
 
 The function receives one object for each point:
 
@@ -405,9 +406,8 @@ const App = () => {
 
 ### Missing values
 
-- `connectNulls` (default `false`): joins the line across missing
-  values (`null` or `undefined`). Without it, a missing value leaves a gap in
-  the line.
+- `connectNulls` (default `false`): joins the line across missing values (`null`
+  or `undefined`). Without it, a missing value leaves a gap in the line.
 
 The next example shows the same data with and without `connectNulls`. The Feb
 value of the desktop series is missing.
@@ -447,11 +447,11 @@ const App = () => {
 
 ### Labels
 
-- `showValueLabels` (default `false`): writes the value above each
-  point, formatted with `valueFormatter`. Without `valueFormatter`, the value
-  uses the default number format of the user's locale.
-- `showCategoryLabels` (default `false`): writes the category name
-  above each point. The category name is read from `xAxisKey`.
+- `showValueLabels` (default `false`): writes the value above each point,
+  formatted with `valueFormatter`. Without `valueFormatter`, the value uses the
+  default number format of the user's locale.
+- `showCategoryLabels` (default `false`): writes the category name above each
+  point. The category name is read from `xAxisKey`.
 - With both props set, the category name is drawn above the value.
 
 The next example shows both labels with a currency format for the values.
@@ -484,18 +484,17 @@ const App = () => {
 
 These props are optional.
 
-- `onActiveDataPointChange`:
-  `(point: ChartDataPoint | undefined) => void`. It is called when the active
-  data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
-  with `undefined` when the pointer or focus leaves the chart, or when Enter or
-  Escape closes the tooltip.
-- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is
-  called when the user clicks the chart, and when the user presses Space while a
-  data point is active. Enter still shows and hides the tooltip. Space calls
-  `preventDefault` only when this prop is set and a data point is active.
-- `defaultActiveIndex`: `number`, the position of a row in
-  `data`. The tooltip of that row is open when the chart first appears, and
-  screen readers announce it. Without this prop, the tooltip starts closed.
+- `onActiveDataPointChange`: `(point: ChartDataPoint | undefined) => void`. It
+  is called when the active data point changes, by pointer or by ArrowLeft and
+  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
+  chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is called when the
+  user clicks the chart, and when the user presses Space while a data point is
+  active. Enter still shows and hides the tooltip. Space calls `preventDefault`
+  only when this prop is set and a data point is active.
+- `defaultActiveIndex`: `number`, the position of a row in `data`. The tooltip
+  of that row is open when the chart first appears, and screen readers announce
+  it. Without this prop, the tooltip starts closed.
 
 A `ChartDataPoint` has two fields that matter here. `index` is the position of
 the row in `data`, and `datum` is the row itself. For `LineChart`, a click
@@ -702,9 +701,9 @@ export const Example = () => (
 - `ArrowLeft` and `ArrowRight`: move between the data points and show the
   tooltip.
 - `Enter`: hides the tooltip, and shows it again.
-- `Escape`: hides the tooltip while the chart has focus. The event stops there, so a parent such as a
-  dialog does not close with the same key press. The next arrow key or pointer
-  move shows the tooltip again.
+- `Escape`: hides the tooltip while the chart has focus. The event stops there,
+  so a parent such as a dialog does not close with the same key press. The next
+  arrow key or pointer move shows the tooltip again.
 - `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
   works only when `onDataPointClick` is set.
 

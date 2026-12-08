@@ -268,15 +268,13 @@ export type ChartCategoryFormatterProps = {
 
   /**
    * Formats the category labels on the X axis (or on the spokes of a radar
-   * chart). The first and last label are still always drawn. It does not
+   * chart), and the category names that `showCategoryLabels` writes on bars
+   * and points. The first and last label are still always drawn. It does not
    * change the tooltip label; use `tooltipLabelFormatter` for that.
    */
   categoryFormatter?: (value: string) => string;
 };
 
-/**
- * Props of the internal `ChartContainer`
- */
 /**
  * Content in the middle of a donut or a radial ring. Only `PieChart` and
  * `RadialChart` accept these props.
@@ -297,6 +295,9 @@ export type ChartCenterProps = {
   centerLabel?: string;
 };
 
+/**
+ * Props of the internal `ChartContainer`
+ */
 export type ChartContainerProps = ChartBaseProps &
   ChartCategoryFormatterProps &
   ChartCenterProps & {

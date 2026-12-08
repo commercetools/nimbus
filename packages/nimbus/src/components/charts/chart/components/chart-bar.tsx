@@ -128,7 +128,8 @@ export const ChartBar = ({
   colorByCategory = false,
   negativePalette,
 }: ChartBarProps) => {
-  const { data, series, isAnimationActive, valueFormatter } = useChartContext();
+  const { data, series, isAnimationActive, valueFormatter, categoryFormatter } =
+    useChartContext();
   const handleClick = useChartItemClick(dataKey);
   const numberFormatter = useNumberFormatter();
   // Recharts calls the layout of horizontal bars "vertical"
@@ -176,6 +177,9 @@ export const ChartBar = ({
         ? valueFormatter(value)
         : numberFormatter.format(value)
       : String(value);
+  // The category name on a bar uses the same format as the axis
+  const formatCategory = (value: unknown) =>
+    categoryFormatter ? categoryFormatter(String(value)) : String(value);
   return (
     <Bar
       dataKey={dataKey}
@@ -234,7 +238,7 @@ export const ChartBar = ({
                 className="recharts-label"
                 style={{ fill: getChartContrastColor(rowColor(row)) }}
               >
-                {String(row[categoryKey])}
+                {formatCategory(row[categoryKey])}
               </text>
             );
           }}
@@ -247,6 +251,7 @@ export const ChartBar = ({
           // when there is one. In a stack it sits inside the segment.
           position={stacked ? "insideTop" : "top"}
           offset={stacked ? 8 : showValueLabels ? 22 : 6}
+          formatter={formatCategory}
           content={stacked ? stackedLabel : undefined}
         />
       )}

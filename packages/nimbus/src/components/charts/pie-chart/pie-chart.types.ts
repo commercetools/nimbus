@@ -43,7 +43,9 @@ export type PieChartProps = ChartBaseProps &
      * Size of the hole in the middle of the pie, as a percent of the outer radius
      * of the pie. Use a value from `0` to `95`: `0` (the default) draws a full pie,
      * and a larger value makes a bigger hole. Values below `0` are set to `0`, and
-     * values above `95` are set to `95`. Slices keep their 2 px stroke in the
+     * values above `95` are set to `95`. With several `valueKey` entries, the
+     * hole is made smaller when the rings would be thinner than 4 percent of the
+     * outer radius. Slices keep their 2 px stroke in the
      * background color.
      */
     innerRadius?: number;

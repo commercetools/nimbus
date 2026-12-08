@@ -209,6 +209,30 @@ export const InnerRadiusClamped: Story = {
   },
 };
 
+/** With several rings and a large `innerRadius`, each ring is still drawn */
+export const RingsKeepThicknessAtLargeInnerRadius: Story = {
+  render: () => (
+    <SampleChart
+      data={[
+        { browser: "chrome", a: 275, b: 50, c: 30, d: 10 },
+        { browser: "safari", a: 200, b: 70, c: 40, d: 20 },
+        { browser: "firefox", a: 187, b: 20, c: 50, d: 30 },
+      ]}
+      valueKey={["a", "b", "c", "d"]}
+      innerRadius={95}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    // 3 categories in 4 rings
+    await waitFor(() => expect(slices(canvasElement)).toHaveLength(12));
+    for (const slice of slices(canvasElement)) {
+      const [outer, inner] = arcRadii(slice);
+      await expect(outer).toBeGreaterThan(inner);
+    }
+  },
+};
+
 /** Colors, in data order, of the drawn marks */
 const fillsOf = (root: HTMLElement) =>
   slices(root).map((el) => el.getAttribute("fill"));

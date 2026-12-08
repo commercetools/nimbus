@@ -714,6 +714,46 @@ export const ValueLabels: Story = {
   },
 };
 
+/** With both label types, the labels above the highest point stay inside the chart */
+export const BothLabelsStayInsideChart: Story = {
+  render: () => (
+    <SampleChart series={["desktop"]} showValueLabels showCategoryLabels />
+  ),
+  play: async ({ canvasElement }) => {
+    const svg = await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(8));
+    const top = svg.getBoundingClientRect().top;
+    for (const label of Array.from(
+      canvasElement.querySelectorAll(".recharts-label-list text")
+    )) {
+      await expect(label.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        top
+      );
+    }
+  },
+};
+
+/** `categoryFormatter` also formats the category names written at the points */
+export const CategoryLabelsUseFormatter: Story = {
+  render: () => (
+    <SampleChart
+      series={["desktop"]}
+      showCategoryLabels
+      categoryFormatter={(value) => value.toUpperCase()}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() => expect(labelTexts(canvasElement)).toHaveLength(4));
+    await expect(labelTexts(canvasElement)).toEqual([
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+    ]);
+  },
+};
+
 /** `showCategoryLabels` writes the category name at each point */
 export const CategoryLabels: Story = {
   render: () => <SampleChart series={["desktop"]} showCategoryLabels />,

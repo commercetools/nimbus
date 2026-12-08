@@ -520,15 +520,25 @@ export const ValueFormatterEverywhere: Story = {
   },
 };
 
-/** `categoryFormatter` changes the X axis labels only; first and last label are still drawn */
-export const CategoryFormatterChangesXAxisOnly: Story = {
+/** `categoryFormatter` changes the X axis labels and the category labels on the bars, not the tooltip; first and last axis label are still drawn */
+export const CategoryFormatterChangesAxisAndBarLabels: Story = {
   render: () => (
-    <SampleChart categoryFormatter={(value) => value.toUpperCase()} />
+    <SampleChart
+      series={["desktop"]}
+      showCategoryLabels
+      categoryFormatter={(value) => value.toUpperCase()}
+    />
   ),
   play: async ({ canvasElement }) => {
     await findSvg(canvasElement);
     await waitFor(() => expect(xLabelTexts(canvasElement)).toContain("JAN"));
     await expect(xLabelTexts(canvasElement)).toContain("APR");
+    await expect(labelTexts(canvasElement)).toEqual([
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+    ]);
     await userEvent.tab();
     // The tooltip label is not changed by `categoryFormatter`
     await waitFor(() =>

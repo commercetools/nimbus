@@ -91,8 +91,10 @@ add it inside `Chart.Plot`. It takes these props:
 - `valueFormatter` on `Chart.Root` formats every number of the chart: the
   tooltip, the y axis labels and the text that a screen reader announces.
   Without it, numbers use the default number format of the user's locale.
-- `categoryFormatter` on `Chart.Root` formats the labels of `Chart.XAxis`. The
-  first and last label are still drawn. It does not change the tooltip label.
+- `categoryFormatter` on `Chart.Root` formats the labels of `Chart.XAxis` and
+  the category names that `showCategoryLabels` of `Chart.Bar` and `Chart.Line`
+  writes. The first and last label are still drawn. It does not change the
+  tooltip label.
 - `tooltipLabelFormatter` on `Chart.Root` formats the label at the top of the
   tooltip and in the text that a screen reader announces. It does not change the
   x axis labels.
@@ -568,9 +570,10 @@ const App = () => {
 ### Plot margin, grid and axis lines
 
 - `margin` on `Chart.Plot` sets the space around the plot, in px. Pass an object
-  with any of `top`, `right`, `bottom` and `left`. Set only the sides you want to
-  change: they are merged over the default `{ left: 12, right: 12, top: 5, bottom: 5 }`. Leave space
-  for labels at the top, or for a wide axis label.
+  with any of `top`, `right`, `bottom` and `left`. Set only the sides you want
+  to change: they are merged over the default
+  `{ left: 12, right: 12, top: 5, bottom: 5 }`. Leave space for labels at the
+  top, or for a wide axis label.
 - `vertical` on `Chart.Grid` (default `false`) draws vertical grid lines.
   `horizontal` on `Chart.Grid` (default `true`) draws horizontal grid lines. Set
   `horizontal={false}` to show only the vertical lines.
@@ -656,8 +659,8 @@ const App = () => {
 ### Tooltip content and appearance
 
 - `tooltipIndicator` (`"swatch"`, `"line"`, `"dashed"` or `"none"`, default
-  `"swatch"`) sets the mark in front of each row of the tooltip. `"line"` draws a
-  narrow line and `"dashed"` draws a dashed line, both in the series color. An
+  `"swatch"`) sets the mark in front of each row of the tooltip. `"line"` draws
+  a narrow line and `"dashed"` draws a dashed line, both in the series color. An
   `icon` in `config` replaces the mark, unless `tooltipIndicator` is `"none"`.
   The series label stays in every case, and the text that a screen reader
   announces does not change.
@@ -666,12 +669,12 @@ const App = () => {
 - `showTooltipCursor` (default `true`) shows or hides the cursor, which is the
   highlight of the active category.
 - `renderTooltipContent` takes a function that receives `{ label, items }`. Its
-  return value replaces the label and the rows inside the tooltip box. `label` is
-  an empty string when there is no label or when it is hidden. `items` has one
-  entry for each series of the active data point, with `key`, `label`, `color`
-  and `value`. The custom content is hidden from assistive technology, and screen
-  readers still hear the default text. Do not put anything in it that is not also
-  in the data.
+  return value replaces the label and the rows inside the tooltip box. `label`
+  is an empty string when there is no label or when it is hidden. `items` has
+  one entry for each series of the active data point, with `key`, `label`,
+  `color` and `value`. The custom content is hidden from assistive technology,
+  and screen readers still hear the default text. Do not put anything in it that
+  is not also in the data.
 
 On `Chart.Tooltip`, the same props override the props of `Chart.Root`:
 
@@ -831,8 +834,8 @@ const App = () => {
   a dash or a color.
 - Custom tooltip content from `renderTooltipContent` is hidden from assistive
   technology. Screen readers still hear the default text of the tooltip.
-- With `showTooltipLabel={false}`, the label is hidden on screen. A screen reader
-  still announces it.
+- With `showTooltipLabel={false}`, the label is hidden on screen. A screen
+  reader still announces it.
 
 ## API reference
 

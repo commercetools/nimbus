@@ -120,7 +120,8 @@ export const ChartLine = ({
   showCategoryLabels = false,
   categoryKey,
 }: ChartLineProps) => {
-  const { series, isAnimationActive, valueFormatter } = useChartContext();
+  const { series, isAnimationActive, valueFormatter, categoryFormatter } =
+    useChartContext();
   const numberFormatter = useNumberFormatter();
   const index = series.findIndex((s) => s.key === dataKey);
   if (index === -1) return null;
@@ -178,6 +179,10 @@ export const ChartLine = ({
           dataKey={categoryKey}
           position="top"
           offset={showValueLabels ? 22 : 8}
+          // The category name uses the same format as the axis
+          formatter={(value: unknown) =>
+            categoryFormatter ? categoryFormatter(String(value)) : String(value)
+          }
         />
       )}
       {showValueLabels && (

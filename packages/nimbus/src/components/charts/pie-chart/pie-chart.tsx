@@ -80,6 +80,8 @@ const HIGHLIGHT_GROWTH = 10;
 /** The allowed range of the `innerRadius` prop, in percent of the outer radius */
 const MIN_INNER_RADIUS = 0;
 const MAX_INNER_RADIUS = 95;
+/** The smallest thickness of a ring in a pie with several rings, in percent */
+const MIN_RING_BAND = 4;
 
 /**
  * The Recharts chart. It reads the resolved categories, the animation setting
@@ -113,12 +115,20 @@ const PieChartPlot = ({
     MAX_INNER_RADIUS,
     Math.max(MIN_INNER_RADIUS, innerRadius)
   );
-  const innerRadiusPercent = clampedInnerRadius * OUTER_RADIUS_RATIO;
-
   // One ring per value key. A single key is the plain pie.
   const valueKeys = typeof valueKey === "string" ? [valueKey] : [...valueKey];
   const multi = valueKeys.length >= 2;
   const bandGap = 2;
+  // With several rings, the hole is reduced so that each ring keeps at least
+  // `MIN_RING_BAND` percent of thickness
+  const innerRadiusPercent = multi
+    ? Math.min(
+        clampedInnerRadius * OUTER_RADIUS_RATIO,
+        OUTER_PERCENT -
+          valueKeys.length * MIN_RING_BAND -
+          bandGap * (valueKeys.length - 1)
+      )
+    : clampedInnerRadius * OUTER_RADIUS_RATIO;
   const band =
     (OUTER_PERCENT - innerRadiusPercent - bandGap * (valueKeys.length - 1)) /
     valueKeys.length;

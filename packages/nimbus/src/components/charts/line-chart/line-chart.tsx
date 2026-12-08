@@ -6,14 +6,14 @@ import {
 } from "@/components/charts/chart/chart.context";
 import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
 import { ChartGrid } from "@/components/charts/chart/components/chart-grid";
-import { ChartLine } from "@/components/charts/chart/components/chart-line";
-import { ChartTooltipPart } from "@/components/charts/chart/components/chart-tooltip-part";
-import { ChartXAxis } from "@/components/charts/chart/components/chart-x-axis";
-import { ChartYAxis } from "@/components/charts/chart/components/chart-y-axis";
 import {
+  ChartLine,
   LINE_DASH_PATTERNS,
   MAX_SOLID_SERIES,
 } from "@/components/charts/chart/components/chart-line";
+import { ChartTooltipPart } from "@/components/charts/chart/components/chart-tooltip-part";
+import { ChartXAxis } from "@/components/charts/chart/components/chart-x-axis";
+import { ChartYAxis } from "@/components/charts/chart/components/chart-y-axis";
 import type { LineChartProps } from "./line-chart.types";
 
 type LineChartPlotProps = Pick<
@@ -61,11 +61,16 @@ const LineChartPlot = ({
       data={data}
       {...labelProps}
       onClick={handleClick}
-      // Labels above the points need room at the top
+      // Labels above the points need room at the top: 22 px for each label
+      // type, so a point at the axis maximum does not clip them
       margin={{
         left: 12,
         right: 12,
-        top: showValueLabels || showCategoryLabels ? 28 : 5,
+        top:
+          5 +
+          (Number(Boolean(showValueLabels)) +
+            Number(Boolean(showCategoryLabels))) *
+            22,
         bottom: 5,
       }}
     >
