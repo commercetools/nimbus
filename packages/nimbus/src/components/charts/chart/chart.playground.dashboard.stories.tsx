@@ -42,7 +42,13 @@ import {
   warehouseConfig,
   warehouses,
 } from "./chart.playground.data";
-import { Delta, figures, Sparkline, still } from "./chart.playground.parts";
+import {
+  Delta,
+  figures,
+  Sparkline,
+  still,
+  waitForChartWidths,
+} from "./chart.playground.parts";
 
 const meta: Meta<typeof DefaultPage.Root> = {
   title: "Playground/Charts/Dashboard",
@@ -647,10 +653,13 @@ const StoreDashboard = () => {
  * figures and the revenue chart.
  */
 export const Dashboard: Story = {
+  tags: ["vrt"],
+  parameters: { chromatic: { disableSnapshot: false } },
   render: () => <StoreDashboard />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    await waitForChartWidths(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Dashboard"
     );
@@ -666,5 +675,11 @@ export const Dashboard: Story = {
     await userEvent.click(bars[0]);
     await expect(canvas.getByText(/is marked/)).toBeInTheDocument();
     await expect(canvasElement.textContent).toContain("Capacity");
+
+    // A click leaves the radio and the bar focused, and the snapshot would
+    // paint their focus ring
+    (document.activeElement as HTMLElement | null)?.blur();
+    // The bar was re-drawn by the period change: wait for the final widths
+    await waitForChartWidths(canvasElement);
   },
 };

@@ -9,6 +9,7 @@ import {
   Text,
 } from "@commercetools/nimbus";
 import { ArrowDownward, ArrowUpward } from "@commercetools/nimbus-icons";
+import { expect, waitFor } from "storybook/test";
 
 /** Numbers line up in columns when every digit has the same width */
 export const figures = { fontVariantNumeric: "tabular-nums" } as const;
@@ -19,6 +20,30 @@ export const figures = { fontVariantNumeric: "tabular-nums" } as const;
  * drawing.
  */
 export const still = { isAnimationActive: false } as const;
+
+/**
+ * Waits until every chart has the width of its container. Chromatic takes the
+ * snapshot when the play ends, and a chart that was measured before the layout
+ * settled is drawn too small.
+ */
+export const waitForChartWidths = (canvasElement: HTMLElement) =>
+  waitFor(
+    () => {
+      const surfaces = Array.from(
+        canvasElement.querySelectorAll("svg.recharts-surface")
+      );
+      expect(surfaces.length).toBeGreaterThan(0);
+      for (const surface of surfaces) {
+        const container = surface.closest(".recharts-responsive-container");
+        const containerWidth = container?.getBoundingClientRect().width ?? 0;
+        expect(containerWidth).toBeGreaterThan(0);
+        expect(
+          Math.abs(surface.getBoundingClientRect().width - containerWidth)
+        ).toBeLessThanOrEqual(2);
+      }
+    },
+    { timeout: 5000 }
+  );
 
 /** A change against an earlier period. Green means better, also for a falling rate. */
 export const Delta = ({
