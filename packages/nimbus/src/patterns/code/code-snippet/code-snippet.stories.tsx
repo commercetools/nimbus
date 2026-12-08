@@ -191,6 +191,34 @@ export const NoHeader: Story = {
 };
 
 /**
+ * An empty `language` (for example a Markdown code fence without a language)
+ * shows no language label, so there is no header and the copy button sits
+ * next to the code.
+ */
+export const EmptyLanguage: Story = {
+  args: {
+    code: tsxSample,
+    language: "",
+  },
+  play: async ({ canvasElement, step }) => {
+    await step("No header and no language label", async () => {
+      await expect(
+        canvasElement.querySelector(".nimbus-code-block__header")
+      ).toBeNull();
+      await expect(
+        canvasElement.querySelector(".nimbus-code-block__languageLabel")
+      ).toBeNull();
+    });
+
+    await step("The copy button is beside the code", async () => {
+      await expect(
+        canvasElement.querySelector(".nimbus-code-block__actions")
+      ).toHaveAttribute("data-placement", "content");
+    });
+  },
+};
+
+/**
  * Without copy and download there is no actions container.
  */
 export const NoActions: Story = {

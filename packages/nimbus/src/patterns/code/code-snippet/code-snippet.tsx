@@ -41,7 +41,7 @@ export const CodeSnippet = ({
   // The line options and all other `CodeBlock.Root` props.
   ...rootProps
 }: CodeSnippetProps) => {
-  const isLanguageShown = showLanguage && language !== undefined;
+  const isLanguageShown = showLanguage && hasContent(language);
   const hasTitle = hasContent(title);
   const hasHeader = hasTitle || isLanguageShown;
   const actions =

@@ -19,7 +19,8 @@ export type CodeSnippetProps = Omit<
    */
   title?: ReactNode;
   /**
-   * Whether to show the language label in the header.
+   * Whether to show the language label in the header. The label is shown
+   * only when `language` is not empty.
    * @default true
    */
   showLanguage?: boolean;
