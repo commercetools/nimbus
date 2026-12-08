@@ -20,8 +20,8 @@ import { toLineNumberSet } from "../utils/line-selection";
  * the output lines that `CodeBlock.CopyTrigger` leaves out. Renders a
  * `section`.
  *
- * The section is a region only when it has a name: `aria-label`, else the
- * text of `CodeBlock.Title`. The Title is detected after mount, so
+ * The section is a region only when it has a name: a non-blank `aria-label`,
+ * else the text of `CodeBlock.Title`. The Title is detected after mount, so
  * server-rendered HTML has no region until then.
  *
  * @supportsStyleProps
@@ -150,13 +150,14 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
   );
 
   // A region only when named: unnamed blocks would otherwise be landmarks
-  // with the same name (axe `landmark-unique`).
-  const nameProps =
-    ariaLabel !== undefined
-      ? { role: "region", "aria-label": ariaLabel }
-      : titleCount > 0
-        ? { role: "region", "aria-labelledby": titleId }
-        : {};
+  // with the same name (axe `landmark-unique`). A blank `aria-label` is no
+  // name, so the Title names the block instead.
+  const hasAriaLabel = ariaLabel !== undefined && ariaLabel.trim() !== "";
+  const nameProps = hasAriaLabel
+    ? { role: "region", "aria-label": ariaLabel }
+    : titleCount > 0
+      ? { role: "region", "aria-labelledby": titleId }
+      : {};
 
   return (
     <CodeBlockContext.Provider value={contextValue}>

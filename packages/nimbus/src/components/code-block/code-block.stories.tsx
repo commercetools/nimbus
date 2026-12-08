@@ -1289,6 +1289,43 @@ export const AriaLabelWinsOverTitle: Story = {
 };
 
 /**
+ * A blank `aria-label` is no name: the Title names the region, and without a
+ * Title the block is not a landmark.
+ */
+export const BlankAriaLabel: Story = {
+  render: () => (
+    <Stack gap="400">
+      <CodeBlock.Root code={tsxSample} language="tsx" aria-label="">
+        <CodeBlock.Header>
+          <CodeBlock.Title>button.tsx</CodeBlock.Title>
+        </CodeBlock.Header>
+        <CodeBlock.Content />
+      </CodeBlock.Root>
+      <CodeBlock.Root code="npm test" language="bash" aria-label="  ">
+        <CodeBlock.Content />
+      </CodeBlock.Root>
+    </Stack>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const [, untitledRoot] = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>(".nimbus-code-block__root")
+    );
+
+    await step("With a Title, the Title names the region", async () => {
+      const region = canvas.getByRole("region", { name: "button.tsx" });
+      await expect(region).not.toHaveAttribute("aria-label");
+    });
+
+    await step("Without a Title, the block is not a landmark", async () => {
+      await expect(getCodeBlockRegions(canvasElement)).toHaveLength(1);
+      await expect(untitledRoot).not.toHaveAttribute("role");
+      await expect(untitledRoot).not.toHaveAttribute("aria-label");
+    });
+  },
+};
+
+/**
  * All names come from the messages of the active locale.
  */
 export const LocaleGerman: Story = {
