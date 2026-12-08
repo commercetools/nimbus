@@ -24,6 +24,16 @@ import { usePrefersReducedMotion } from "./hooks";
 import { resolveChartConfig, resolveIsAnimationActive } from "./utils";
 
 /**
+ * Milliseconds before a chart follows a new size of its container, so that a
+ * size that lasts only one frame is ignored. A full page screenshot in Chromium
+ * (Chromatic, Playwright `fullPage`) sets a 1×1 px viewport for one frame before
+ * the full size. Without the wait, the chart takes the narrow size, and the
+ * screenshot shows it scaled down: Recharts sizes the wrapper one render before
+ * the drawing in it.
+ */
+const RESIZE_DELAY_MS = 50;
+
+/**
  * # ChartContainer
  *
  * Shared root of all charts (internal). Sizes the chart with a default aspect
@@ -262,7 +272,11 @@ export const ChartContainer = (props: ChartContainerProps) => {
       >
         {isLegendShown && legendPosition === "top" && <ChartLegend />}
         <ChartPlotSlot>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            debounce={RESIZE_DELAY_MS}
+          >
             {children}
           </ResponsiveContainer>
           {centerContent !== undefined && (

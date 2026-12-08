@@ -24,6 +24,10 @@ compose your own.
   until the translations are added.
 - `isAnimationActive` turns the draw animation on or off. Without it, charts
   draw without animation when the user prefers reduced motion.
+- A chart fills the width of its container and follows a change of the
+  container's size after 50 ms. A size that lasts only one frame is ignored, so
+  full page screenshots, for example in Chromatic or with Playwright `fullPage`,
+  show each chart at the size of its container.
 - The legend is always shown for two or more series or categories. The tooltip
   is announced by screen readers, and the arrow keys move between data points.
 - `legendPosition` puts the legend on top of or below the chart.
