@@ -1,4 +1,4 @@
-import { spyOn } from "storybook/test";
+import { spyOn, within } from "storybook/test";
 
 /**
  * How the fake clipboard behaves in `captureCopiedText`.
@@ -85,6 +85,19 @@ export const captureDownloads = () => {
     },
   };
 };
+
+/**
+ * Returns the elements with the `region` role inside `container` that are a
+ * code block root or inside one.
+ *
+ * Use it instead of a plain `queryByRole("region")`: the story run is
+ * `isolate: false`, so after any story calls `toast()`, `NimbusProvider`
+ * renders its toast regions inside the canvas of every later story.
+ */
+export const getCodeBlockRegions = (container: HTMLElement): HTMLElement[] =>
+  within(container)
+    .queryAllByRole("region")
+    .filter((region) => region.closest(".nimbus-code-block__root") !== null);
 
 /**
  * Returns the `.nimbus-code-block__line` elements inside `container`.

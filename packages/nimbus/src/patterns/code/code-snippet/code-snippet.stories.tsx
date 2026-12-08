@@ -4,6 +4,7 @@ import { Link } from "@/components/link/link";
 import {
   captureCopiedText,
   captureDownloads,
+  getCodeBlockRegions,
   getLines,
   getMarkedLinePositions,
 } from "@/components/code-block/utils/code-block.test-utils";
@@ -251,8 +252,6 @@ export const EmptyTitleAndFooter: Story = {
     footer: null,
   },
   play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement);
-
     await step("No title, no footer and no region", async () => {
       await expect(
         canvasElement.querySelector(".nimbus-code-block__title")
@@ -260,7 +259,7 @@ export const EmptyTitleAndFooter: Story = {
       await expect(
         canvasElement.querySelector(".nimbus-code-block__footer")
       ).toBeNull();
-      await expect(canvas.queryByRole("region")).toBeNull();
+      await expect(getCodeBlockRegions(canvasElement)).toHaveLength(0);
     });
   },
 };

@@ -12,6 +12,7 @@ import { codeBlockMessagesStrings } from "./code-block.messages";
 import {
   captureCopiedText,
   captureDownloads,
+  getCodeBlockRegions,
 } from "./utils/code-block.test-utils";
 
 // ---------------------------------------------------------------------------
@@ -166,10 +167,8 @@ export const Base: Story = {
     language: "jsx",
   },
   play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement);
-
     await step("Without a name, the block is not a landmark", async () => {
-      await expect(canvas.queryByRole("region")).toBeNull();
+      await expect(getCodeBlockRegions(canvasElement)).toHaveLength(0);
       const root = getRoot(canvasElement);
       await expect(root.tagName).toBe("SECTION");
       await expect(root).not.toHaveAttribute("role");
@@ -1258,13 +1257,11 @@ export const UnnamedBlocksAreNotLandmarks: Story = {
     </Stack>
   ),
   play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement);
-
     await step("Neither block is a region", async () => {
       await expect(
         canvasElement.querySelectorAll(".nimbus-code-block__root")
       ).toHaveLength(2);
-      await expect(canvas.queryAllByRole("region")).toHaveLength(0);
+      await expect(getCodeBlockRegions(canvasElement)).toHaveLength(0);
     });
   },
 };
