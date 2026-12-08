@@ -600,6 +600,30 @@ export const Dots: Story = {
   },
 };
 
+/** A link inside a custom mark is not a tab stop: the mark is decorative */
+export const CustomDotLinkIsNotFocusable: Story = {
+  render: () => (
+    <SampleChart
+      series={["desktop"]}
+      renderDot={(point) => (
+        <a href="#dot">
+          <circle cx={point.x} cy={point.y} r={4} fill={point.color} />
+        </a>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll("a[href='#dot']").length).toBe(4)
+    );
+    for (let i = 0; i < 4; i++) await userEvent.tab();
+    await expect(
+      (document.activeElement as Element | null)?.closest("a[href='#dot']")
+    ).toBeNull();
+  },
+};
+
 /** `renderDot` draws your own mark, wrapped as decorative */
 export const CustomDot: Story = {
   render: () => {

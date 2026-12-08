@@ -81,14 +81,21 @@ export const useChartContext = (): ChartContextValue => {
 /**
  * Props for every Recharts `Tooltip` of a Nimbus chart: Escape hides it, and
  * `defaultActiveIndex` opens it at the start.
+ * @param plottedRows The index in `data` of each row that the chart draws, in
+ * drawing order. Pass it when the chart leaves rows out, so that
+ * `defaultActiveIndex` (an index in `data`) opens the right row. A row that is
+ * not drawn opens no tooltip.
  * @returns `active` (false while hidden, otherwise left to Recharts), `defaultIndex` and `cursor`
  */
-export const useChartTooltipProps = () => {
+export const useChartTooltipProps = (plottedRows?: readonly number[]) => {
   const { isTooltipHidden, defaultActiveIndex, showTooltipCursor } =
     useChartContext();
   return {
     active: isTooltipHidden ? false : undefined,
-    defaultIndex: defaultActiveIndex,
+    defaultIndex:
+      plottedRows === undefined || defaultActiveIndex === undefined
+        ? defaultActiveIndex
+        : plottedRows.indexOf(defaultActiveIndex),
     // `undefined` keeps the Recharts cursor
     cursor: showTooltipCursor ? undefined : false,
   };

@@ -67,12 +67,25 @@ const BarChartPlot = ({
     useChartContext();
   const tooltipProps = useChartTooltipProps();
   const horizontal = orientation === "horizontal";
+  const aboveLabels =
+    Number(Boolean(showValueLabels)) + Number(Boolean(showCategoryLabels));
+  const labelMargin =
+    stacked || aboveLabels === 0
+      ? undefined
+      : horizontal
+        ? showValueLabels
+          ? { top: 5, right: 40, bottom: 5, left: 5 }
+          : undefined
+        : { top: 5 + aboveLabels * 22, right: 5, bottom: 5, left: 5 };
 
   return (
     <RechartsBarChart
       data={data}
       layout={horizontal ? "vertical" : "horizontal"}
       barGap={barGap}
+      // Labels outside the bars (above, or to the right) need room beyond the
+      // plot: a bar that reaches the axis maximum would clip them
+      margin={labelMargin}
       {...labelProps}
     >
       {horizontal ? (

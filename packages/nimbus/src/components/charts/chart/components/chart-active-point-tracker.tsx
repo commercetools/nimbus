@@ -4,6 +4,14 @@ import { useChartContext } from "../chart.context";
 import type { ChartDataPoint } from "../chart.types";
 
 /**
+ * Key that a chart can set on the row copies it gives to Recharts, with the
+ * index of the row in `data`. `Pie` copies a row into its tooltip payload and
+ * keeps symbol keys, so the tracker finds the exact row, also when two rows
+ * have the same values.
+ */
+export const CHART_ROW_INDEX = Symbol("nimbus.chart.rowIndex");
+
+/**
  * Finds the row of `data` that an active tooltip payload came from. Cartesian
  * charts pass the row itself. `Pie` passes a copy that adds fields to the row,
  * and a payload from an earlier render can hold a row of an earlier `data`
@@ -13,6 +21,8 @@ import type { ChartDataPoint } from "../chart.types";
 const findRowIndex = (data: readonly object[], datum: object): number => {
   const byIdentity = data.indexOf(datum);
   if (byIdentity !== -1) return byIdentity;
+  const marked = (datum as { [CHART_ROW_INDEX]?: number })[CHART_ROW_INDEX];
+  if (marked !== undefined) return marked;
   const payload = datum as Record<string, unknown>;
   return data.findIndex((row) =>
     Object.entries(row).every(([key, value]) => Object.is(payload[key], value))

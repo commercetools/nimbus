@@ -664,6 +664,48 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+/** `defaultActiveIndex` counts the rows of `data`, also when a row is not drawn */
+export const DefaultActiveIndexSkipsUnconfiguredRows: Story = {
+  render: () => (
+    <SampleChart
+      data={[{ browser: "unknown", visitors: 50 }, ...data]}
+      defaultActiveIndex={1}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    // Row 1 of `data` is Chrome. Row 1 of the drawn slices would be Safari.
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(tooltipText(canvasElement)).not.toHaveTextContent("Safari");
+  },
+};
+
+const twinRows = [
+  { browser: "chrome", visitors: 100 },
+  { browser: "chrome", visitors: 100 },
+  { browser: "safari", visitors: 200 },
+];
+
+/** Two rows with the same values are two data points: the keyboard reports the row it is on */
+export const IdenticalRowsReportTheirOwnIndex: Story = {
+  args: { onActiveDataPointChange: fn(), onDataPointClick: fn() },
+  render: (args) => <SampleChart {...args} data={twinRows} />,
+  play: async ({ canvasElement, args }) => {
+    const active = args.onActiveDataPointChange as ReturnType<typeof fn>;
+    await findSvg(canvasElement);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(active).toHaveBeenLastCalledWith({
+        index: 1,
+        datum: twinRows[1],
+      })
+    );
+  },
+};
+
 // ============================================================
 // Angles, labels, center content and separators
 // ============================================================

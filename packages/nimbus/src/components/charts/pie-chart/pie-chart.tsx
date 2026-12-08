@@ -16,7 +16,10 @@ import {
   getCategories,
   getCategory,
 } from "@/components/charts/chart/utils/chart-categories";
-import { ChartActivePointTracker } from "@/components/charts/chart/components/chart-active-point-tracker";
+import {
+  CHART_ROW_INDEX,
+  ChartActivePointTracker,
+} from "@/components/charts/chart/components/chart-active-point-tracker";
 import { ChartTooltip } from "@/components/charts/chart/components/chart-tooltip";
 import { toRechartsAngles } from "@/components/charts/chart/utils/chart-angles";
 import { getChartContrastColor } from "@/components/charts/chart/utils/chart-config";
@@ -102,7 +105,6 @@ const PieChartPlot = ({
   const numberFormatter = useNumberFormatter();
   const percentFormatter = useNumberFormatter({ style: "percent" });
   const angles = toRechartsAngles(startAngle, endAngle);
-  const tooltipProps = useChartTooltipProps();
   const handleClick = useChartItemClick((row) =>
     String((row as Record<string, unknown>)[nameKey])
   );
@@ -129,10 +131,11 @@ const PieChartPlot = ({
       : { inner: innerRadiusPercent, outer: OUTER_PERCENT };
 
   // Rows whose category is not in `config` are not drawn
-  const slices = data.flatMap((row) => {
+  const slices = data.flatMap((row, index) => {
     const item = series.find((s) => s.key === getCategory(row, nameKey));
-    return item ? [{ row, item }] : [];
+    return item ? [{ row, item, index }] : [];
   });
+  const tooltipProps = useChartTooltipProps(slices.map(({ index }) => index));
 
   const labelText = (props: PieLabelProps) => {
     if (labelContent === "percent")
@@ -178,7 +181,12 @@ const PieChartPlot = ({
     );
   };
 
-  const rows = slices.map(({ row }) => row);
+  // Each copy knows its index in `data`, so that two rows with the same values
+  // are told apart by the keyboard and by `onActiveDataPointChange`
+  const rows = slices.map(({ row, index }) => ({
+    ...row,
+    [CHART_ROW_INDEX]: index,
+  }));
   const renderRing = (key: string, ringIndex: number) => {
     const radii = ringRadii(ringIndex);
     // Labels are drawn on the outer ring only
@@ -216,7 +224,7 @@ const PieChartPlot = ({
                   {...props}
                   outerRadius={
                     props.outerRadius +
-                    (data.indexOf(slices[props.index]?.row) === highlightedIndex
+                    (slices[props.index]?.index === highlightedIndex
                       ? HIGHLIGHT_GROWTH
                       : 0)
                   }

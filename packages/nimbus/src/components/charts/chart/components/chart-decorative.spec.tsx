@@ -20,6 +20,19 @@ describe("ChartDecorative", () => {
     expect(group.querySelector("circle")).not.toBeNull();
   });
 
+  it("takes a link and a control inside the mark out of the tab order", () => {
+    const { container } = render(
+      <svg>
+        <ChartDecorative>
+          <a href="#x" data-testid="link">
+            <circle r={4} />
+          </a>
+        </ChartDecorative>
+      </svg>
+    );
+    expect(container.querySelector("a")!.getAttribute("tabindex")).toBe("-1");
+  });
+
   it("draws nothing for null", () => {
     const { container } = render(
       <svg>

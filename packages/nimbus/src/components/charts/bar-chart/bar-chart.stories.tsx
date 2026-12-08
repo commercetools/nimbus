@@ -1027,6 +1027,48 @@ export const ValueLabels: Story = {
   },
 };
 
+/** A bar that reaches the axis maximum keeps its outside value label inside the chart */
+export const OutsideValueLabelsHaveRoom: Story = {
+  render: () => (
+    <Box width="600px">
+      {(["horizontal", "vertical"] as const).map((orientation) => (
+        <BarChart
+          key={orientation}
+          data={[{ month: "Jan", desktop: 100 }]}
+          config={config}
+          xAxisKey="month"
+          series={["desktop"]}
+          orientation={orientation}
+          showValueLabels
+          showYAxis
+          aria-label={orientation}
+          isAnimationActive={false}
+          data-testid={orientation}
+        />
+      ))}
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const orientation of ["horizontal", "vertical"]) {
+      const root = within(canvasElement).getByTestId(orientation);
+      await findSvg(root);
+      await waitFor(() =>
+        expect(root.querySelectorAll(".recharts-label-list text")).toHaveLength(
+          1
+        )
+      );
+      const svg = root
+        .querySelector("svg.recharts-surface")!
+        .getBoundingClientRect();
+      const label = root
+        .querySelector(".recharts-label-list text")!
+        .getBoundingClientRect();
+      await expect(label.right).toBeLessThanOrEqual(svg.right);
+      await expect(label.top).toBeGreaterThanOrEqual(svg.top);
+    }
+  },
+};
+
 /** Without `showValueLabels` no label is drawn */
 export const NoValueLabelsByDefault: Story = {
   render: () => <SampleChart />,

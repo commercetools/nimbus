@@ -703,6 +703,23 @@ export const DefaultActiveIndex: Story = {
     );
   },
 };
+
+/** `defaultActiveIndex` counts the rows of `data`, also when a row is not drawn */
+export const DefaultActiveIndexSkipsUnconfiguredRows: Story = {
+  render: () => (
+    <SampleChart
+      data={[{ browser: "unknown", visitors: 50 }, ...data]}
+      defaultActiveIndex={1}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await findSvg(canvasElement);
+    await waitFor(() =>
+      expect(tooltipText(canvasElement)).toHaveTextContent("Chrome")
+    );
+    await expect(tooltipText(canvasElement)).not.toHaveTextContent("Safari");
+  },
+};
 // ============================================================
 // Geometry, labels, center content and separators
 // ============================================================

@@ -98,16 +98,16 @@ const RadialChartPlot = ({
     MAX_INNER_RADIUS,
     Math.max(MIN_INNER_RADIUS, innerRadius)
   );
-  const tooltipProps = useChartTooltipProps();
   const handleClick = useChartItemClick((row) =>
     String((row as Record<string, unknown>)[nameKey])
   );
 
   // Rows whose category is not in `config` are not drawn
-  const rings = data.flatMap((row) => {
+  const rings = data.flatMap((row, index) => {
     const item = series.find((s) => s.key === getCategory(row, nameKey));
-    return item ? [{ row, item }] : [];
+    return item ? [{ row, item, index }] : [];
   });
+  const tooltipProps = useChartTooltipProps(rings.map(({ index }) => index));
 
   // The largest value is a full circle. A numeric domain from 0 to that value
   // keeps Recharts from rounding the maximum up to the next "nice" tick. When
@@ -221,8 +221,7 @@ const RadialChartPlot = ({
             : (props) => (
                 <Sector
                   {...props}
-                  {...(data.indexOf(rings[props.index]?.row) ===
-                  highlightedIndex
+                  {...(rings[props.index]?.index === highlightedIndex
                     ? {
                         stroke: "var(--nimbus-colors-fg)",
                         strokeDasharray: "4 2",
