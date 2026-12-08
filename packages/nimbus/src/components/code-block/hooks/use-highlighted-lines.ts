@@ -11,6 +11,10 @@ import { normalizeLines } from "../utils/normalize-lines";
 type SettledResult = {
   /** The Promise that produced the lines. */
   request: Promise<readonly CodeLine[]>;
+  /** The highlighter that produced the lines. */
+  highlighter: CodeHighlighter;
+  /** The resolved language id the lines were highlighted with. */
+  languageId: string;
   /** The text of each line that was highlighted. */
   sourceLines: readonly string[];
   /** The highlighted lines, or plain lines when the Promise rejected. */
@@ -25,10 +29,11 @@ type SettledResult = {
  *   the lines are plain text.
  * - When the highlighter returns a Promise, the lines always show the current
  *   `code`. While the Promise is pending, a line reuses the tokens of the last
- *   highlighted result when that result has the same text at the same line
- *   index; other lines are plain text. When the Promise resolves, its lines
- *   are used. Results for outdated input are discarded, and a rejected
- *   Promise gives plain lines.
+ *   highlighted result when that result came from the same highlighter and
+ *   language id and has the same text at the same line index; other lines
+ *   are plain text. When the Promise resolves, its lines are used. Results
+ *   for outdated input are discarded, and a rejected Promise gives plain
+ *   lines.
  *
  * @param code - The source code, with any line breaks.
  * @param language - The language id or alias, as given to `CodeBlock.Root`.
@@ -54,49 +59,53 @@ export const useHighlightedLines = (
     [lines]
   );
 
-  const result = useMemo(() => {
-    const languageId =
+  const languageId = useMemo(
+    () =>
       language === undefined
         ? undefined
-        : highlighter.resolveLanguage(language);
+        : highlighter.resolveLanguage(language),
+    [language, highlighter]
+  );
+
+  const result = useMemo(() => {
     if (languageId === undefined || lines.length === 0) return plainLines;
     return highlighter.highlight(lines.join("\n"), languageId);
-  }, [lines, plainLines, language, highlighter]);
+  }, [lines, plainLines, languageId, highlighter]);
 
   const [settled, setSettled] = useState<SettledResult>();
 
   useEffect(() => {
-    if (!(result instanceof Promise)) return;
+    // A Promise is only returned for a resolved language id.
+    if (!(result instanceof Promise) || languageId === undefined) return;
     let isCurrent = true;
-    result.then(
-      (highlightedLines) => {
-        if (isCurrent) {
-          setSettled({
-            request: result,
-            sourceLines: lines,
-            lines: highlightedLines,
-          });
-        }
-      },
-      () => {
-        if (isCurrent) {
-          setSettled({
-            request: result,
-            sourceLines: lines,
-            lines: plainLines,
-          });
-        }
+    const settle = (settledLines: readonly CodeLine[]) => {
+      if (isCurrent) {
+        setSettled({
+          request: result,
+          highlighter,
+          languageId,
+          sourceLines: lines,
+          lines: settledLines,
+        });
       }
-    );
+    };
+    result.then(settle, () => settle(plainLines));
     return () => {
       isCurrent = false;
     };
-  }, [result, lines, plainLines]);
+  }, [result, highlighter, languageId, lines, plainLines]);
 
   // While a Promise is pending: the current lines, with the tokens of the
   // last result for every line whose text is unchanged at the same index.
+  // Tokens from another highlighter or language would show wrong colors.
   const pendingLines = useMemo<readonly CodeLine[]>(() => {
-    if (settled === undefined) return plainLines;
+    if (
+      settled === undefined ||
+      settled.highlighter !== highlighter ||
+      settled.languageId !== languageId
+    ) {
+      return plainLines;
+    }
     return plainLines.map((plainLine, index) => {
       const settledLine = settled.lines[index];
       return settledLine !== undefined &&
@@ -104,7 +113,7 @@ export const useHighlightedLines = (
         ? settledLine
         : plainLine;
     });
-  }, [settled, lines, plainLines]);
+  }, [settled, highlighter, languageId, lines, plainLines]);
 
   if (!(result instanceof Promise)) return result;
   return settled?.request === result ? settled.lines : pendingLines;

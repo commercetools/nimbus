@@ -226,6 +226,39 @@ describe("useHighlightedLines", () => {
     expect(result.current).toEqual(plain("x", "a", "b"));
   });
 
+  it("does not reuse tokens of another language while a result is pending", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a");
+
+    rerender({ code: "a", language: "y", highlighter });
+
+    expect(result.current).toEqual(plain("a"));
+
+    await resolve("a");
+
+    expect(result.current).toEqual(marked("a"));
+  });
+
+  it("does not reuse tokens of another highlighter while a result is pending", async () => {
+    const first = createAsyncHighlighter();
+    const second = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a",
+      language: "x",
+      highlighter: first.highlighter,
+    });
+    await first.resolve("a");
+
+    rerender({ code: "a", language: "x", highlighter: second.highlighter });
+
+    expect(result.current).toEqual(plain("a"));
+  });
+
   it("falls back to plain lines when a newer async result fails", async () => {
     const { highlighter, resolve, reject } = createAsyncHighlighter();
     const { result, rerender } = renderLines({
