@@ -147,6 +147,26 @@ describe("createPrismHighlighter", () => {
     expect(highlighter.resolveLanguage("foo")).toBeUndefined();
   });
 
+  it("resolves an alias that points to another alias", () => {
+    const highlighter = createPrismHighlighter({
+      aliases: { mjs: "js", es: "mjs" },
+    });
+
+    expect(highlighter.resolveLanguage("mjs")).toBe("javascript");
+    expect(highlighter.resolveLanguage("es")).toBe("javascript");
+    expect(highlightSync("const a = 1;", "mjs", highlighter)).toEqual(
+      highlightSync("const a = 1;", "javascript", highlighter)
+    );
+  });
+
+  it("returns undefined for aliases that point to each other", () => {
+    const highlighter = createPrismHighlighter({
+      aliases: { a: "b", b: "a" },
+    });
+
+    expect(highlighter.resolveLanguage("a")).toBeUndefined();
+  });
+
   it.each([
     ["TSX", "tsx"],
     ["Json", "json"],

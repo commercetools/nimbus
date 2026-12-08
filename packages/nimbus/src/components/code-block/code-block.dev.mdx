@@ -670,7 +670,8 @@ export const App = () => (
 );
 ```
 
-Aliases that you pass take priority over the default aliases. Each highlighter
+Aliases that you pass take priority over the default aliases. An alias can
+point to another alias, for example `{ mjs: "js" }`. Each highlighter
 resolves only the languages and aliases that it was created with. No global
 object, such as `window.Prism`, is changed.
 

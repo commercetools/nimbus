@@ -92,9 +92,9 @@ export type CreatePrismHighlighterOptions = {
    */
   additionalLanguages?: readonly PrismLanguageDefinition[];
   /**
-   * Extra aliases, as alias → language id (for example `{ jsonc: "json" }`).
-   * They win over the default aliases. Letter case is ignored, as for all
-   * language names.
+   * Extra aliases, as alias → language id or another alias (for example
+   * `{ jsonc: "json" }` or `{ mjs: "js" }`). They win over the default
+   * aliases. Letter case is ignored, as for all language names.
    */
   aliases?: Readonly<Record<string, string>>;
 };
@@ -152,15 +152,21 @@ export const createPrismHighlighter = ({
     }
   }
 
+  // Follows aliases until it reaches a language id, so an alias can point to
+  // another alias (`mjs` → `js` → `javascript`). `visited` stops a cycle.
   const resolveLanguage = (language: string): string | undefined => {
-    const name = language.toLowerCase();
+    let name = language.toLowerCase();
     if (plainTextLanguages.has(name)) return undefined;
-    const languageId = languageIds.get(name);
-    if (languageId !== undefined) return languageId;
-    const target = aliasTargets.get(name);
-    return target === undefined
-      ? undefined
-      : languageIds.get(target.toLowerCase());
+    const visited = new Set<string>();
+    while (!visited.has(name)) {
+      const languageId = languageIds.get(name);
+      if (languageId !== undefined) return languageId;
+      visited.add(name);
+      const target = aliasTargets.get(name);
+      if (target === undefined) return undefined;
+      name = target.toLowerCase();
+    }
+    return undefined;
   };
 
   const highlight = (code: string, language: string): readonly CodeLine[] => {
