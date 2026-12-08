@@ -136,7 +136,10 @@ export const CodeBlockContent = (props: CodeBlockContentProps) => {
               return (
                 // Keyed by index so streamed updates reuse the line elements.
                 <Fragment key={index}>
-                  {/* Keeps the code element's text equal to the code. */}
+                  {/*
+                   * A line break between lines in the text of the code
+                   * element. The grid does not render white-space-only text.
+                   */}
                   {index > 0 && "\n"}
                   <CodeBlockLineSlot data-mark={mark}>
                     {showLineNumbers && (
