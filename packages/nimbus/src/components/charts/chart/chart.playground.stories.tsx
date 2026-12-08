@@ -565,6 +565,25 @@ export const Report: Story = {
         canvasElement.querySelectorAll("svg.recharts-surface").length
       ).toBeGreaterThanOrEqual(8)
     );
+    // The visual regression snapshot is taken when this play ends, so wait
+    // until every chart has the width of its container. A chart that was
+    // measured before the layout settled is drawn too small.
+    await waitFor(
+      () => {
+        for (const surface of Array.from(
+          canvasElement.querySelectorAll("svg.recharts-surface")
+        )) {
+          const container = surface.closest(".recharts-responsive-container");
+          const surfaceWidth = surface.getBoundingClientRect().width;
+          const containerWidth = container?.getBoundingClientRect().width ?? 0;
+          expect(containerWidth).toBeGreaterThan(0);
+          expect(Math.abs(surfaceWidth - containerWidth)).toBeLessThanOrEqual(
+            2
+          );
+        }
+      },
+      { timeout: 5000 }
+    );
     await expect(canvas.getAllByRole("meter").length).toBeGreaterThanOrEqual(7);
     await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(
       /Sales are 18% above last year/
