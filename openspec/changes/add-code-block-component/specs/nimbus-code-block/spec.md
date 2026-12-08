@@ -178,7 +178,9 @@ SHALL show the `language` value of `CodeBlock.Root` exactly as given.
 
 `createPrismHighlighter` SHALL accept `additionalLanguages` (refractor language
 definitions, typed as `PrismLanguageDefinition`) and `aliases` (alias → language
-id), and the returned highlighter SHALL resolve and highlight them.
+id or another alias), and the returned highlighter SHALL resolve and highlight
+them. An alias that points to another alias SHALL resolve to the language of
+that alias.
 
 #### Scenario: Additional language is highlighted
 
@@ -189,6 +191,11 @@ id), and the returned highlighter SHALL resolve and highlight them.
 #### Scenario: Added alias resolves
 
 - **WHEN** a highlighter is created with `aliases: { mjs: "javascript" }`
+- **THEN** its `resolveLanguage("mjs")` returns `"javascript"`
+
+#### Scenario: Alias of an alias resolves
+
+- **WHEN** a highlighter is created with `aliases: { mjs: "js" }`
 - **THEN** its `resolveLanguage("mjs")` returns `"javascript"`
 
 ### Requirement: Highlighter isolation
@@ -240,7 +247,8 @@ When `highlight` returns a Promise, the visible text of `CodeBlock.Content`
 SHALL always equal the current `code`. Before the first result arrives, every
 line SHALL render as plain text. When `code` changes, lines whose text did not
 change SHALL keep their tokens from the last result, and new or changed lines
-SHALL render as plain text until the new result arrives.
+SHALL render as plain text until the new result arrives. Tokens from a result
+of another highlighter or another language id MUST NOT be kept.
 
 #### Scenario: Plain text while pending
 
@@ -253,6 +261,12 @@ SHALL render as plain text until the new result arrives.
   new code is still pending
 - **THEN** the visible text equals the new code
 - **AND** lines 1–3 keep their tokens and line 4 renders as plain text
+
+#### Scenario: Language change while pending
+
+- **WHEN** `language` changes and `code` stays the same, and the result for the
+  new language is still pending
+- **THEN** every line renders as plain text until the new result arrives
 
 ### Requirement: Asynchronous results
 
@@ -393,7 +407,8 @@ least 3:1 (WCAG 2.1 AA) against their adjacent colors.
 `CodeBlock.Root` SHALL render a `section`. When the `aria-label` prop is set or
 a `CodeBlock.Title` is rendered, the section SHALL have `role="region"` and an
 accessible name, in this order: the `aria-label` prop; else the text of
-`CodeBlock.Title` through `aria-labelledby`.
+`CodeBlock.Title` through `aria-labelledby`. An `aria-label` that is empty or
+contains only white space SHALL be treated as not set.
 
 #### Scenario: Title names the region
 
@@ -405,6 +420,12 @@ accessible name, in this order: the `aria-label` prop; else the text of
 
 - **WHEN** Root has `aria-label="Example"` and a `Title` is present
 - **THEN** the region's accessible name is "Example"
+
+#### Scenario: Blank aria-label
+
+- **WHEN** Root has `aria-label=""` and a `Title` is present
+- **THEN** the region's accessible name is the title, and the section has no
+  `aria-label`
 
 ### Requirement: Region in server-rendered HTML
 
@@ -427,9 +448,9 @@ hydration, because the Title is detected after mount.
 
 ### Requirement: Unnamed blocks are not landmarks
 
-Without the `aria-label` prop and without a `CodeBlock.Title`, the section MUST
-NOT have a role or an accessible name, so that unnamed blocks do not create
-landmarks with the same name.
+The section MUST NOT have a role or an accessible name without a non-blank
+`aria-label` prop and without a `CodeBlock.Title`, so that unnamed blocks do not
+create landmarks with the same name.
 
 #### Scenario: Unnamed block is not a landmark
 
@@ -840,7 +861,9 @@ fail; a manual-copy prompt shown by the fallback SHALL count as a failure.
 On success, the copy trigger SHALL call `onCopy` exactly once, show a "copied"
 icon, and announce the localized "Copied" message in a polite live region owned
 by Root. The icon and message SHALL reset after `timeout` milliseconds (default
-2000).
+2000). Root SHALL clear the message, also when the trigger unmounts first. A
+newer message SHALL replace it and restart the timer, so the timer of an
+earlier copy MUST NOT clear a newer message.
 
 #### Scenario: Successful copy
 
@@ -853,6 +876,18 @@ by Root. The icon and message SHALL reset after `timeout` milliseconds (default
 - **WHEN** `timeout={500}` is set and the copy succeeds
 - **THEN** after 500 ms the icon is the copy icon again and the live region is
   empty
+
+#### Scenario: Trigger unmounts after copying
+
+- **WHEN** `timeout={500}` is set and the trigger unmounts right after a
+  successful copy
+- **THEN** after 500 ms the live region is empty
+
+#### Scenario: Newer message is kept
+
+- **WHEN** a block has two copy triggers with `timeout={300}` and
+  `timeout={5000}`, and the user copies with the first and then the second
+- **THEN** 300 ms after the first copy the live region still contains "Copied"
 
 ### Requirement: Copy failure feedback
 

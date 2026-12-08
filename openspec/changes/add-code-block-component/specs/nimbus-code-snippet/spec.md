@@ -70,11 +70,11 @@ recipe.
 ### Requirement: Header and action placement
 
 `CodeSnippet` SHALL render a `CodeBlock.Header` when `title` is set or the
-language label is shown (`showLanguage` is `true` and a `language` is set). The
-header SHALL contain the title (if set), the language label (if shown), and the
-actions. When no header is rendered, the actions SHALL float inside
-`CodeBlock.Content`. When neither the copy button nor the download button is
-shown, no actions container SHALL be rendered.
+language label is shown (`showLanguage` is `true` and `language` is set and not
+empty). The header SHALL contain the title (if set), the language label (if
+shown), and the actions. When no header is rendered, the actions SHALL float
+inside `CodeBlock.Content`. When neither the copy button nor the download button
+is shown, no actions container SHALL be rendered.
 
 #### Scenario: Title and language
 
@@ -87,6 +87,12 @@ shown, no actions container SHALL be rendered.
 - **WHEN** `showLanguage={false}` is set and no `title` is set
 - **THEN** no header is rendered and the copy button floats in the top-end
   corner of the code area
+
+#### Scenario: Empty language
+
+- **WHEN** `language=""` is set and no `title` is set
+- **THEN** no header and no language label are rendered, and the copy button
+  floats in the code area
 
 #### Scenario: No actions
 
