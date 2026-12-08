@@ -1,0 +1,857 @@
+---
+title: Chart component
+tab-title: Implementation
+tab-order: 3
+---
+
+## Getting started
+
+> [!NOTE]\
+> `Chart` is in **beta**. Its API may still change in future minor versions.
+
+### Import
+
+```tsx
+import { Chart, type ChartConfig } from "@commercetools/nimbus";
+```
+
+### Basic usage
+
+`Chart.Root` takes the rows as `data`, a `config` that maps each data key to a
+`label` and an optional `palette`, and `aria-label` or `aria-labelledby` (one is
+required). It takes one `Chart.Plot` as child. Inside the plot, add the grid,
+the axis, the tooltip and the series.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+## Usage examples
+
+### Series
+
+The legend and the tooltip list the `series` of `Chart.Root`. Without `series`,
+the series are the keys of `config`, in order. A series part draws only when its
+`dataKey` is one of the series. Its color is the `palette` in `config`, or the
+next palette of the default order.
+
+### Stacked series
+
+Set `stacked` on `Chart.Bar` or `Chart.Area` to put those series on top of each
+other.
+
+### Lines with many series
+
+A `Chart.Line` is solid by default. In a chart with several lines, give some of
+them a dash pattern with `strokeDasharray`, so color is not the only signal:
+
+```tsx
+<Chart.Line dataKey="trend" strokeDasharray="8 4" />
+```
+
+### Grid and tooltip
+
+Leave out `Chart.Grid` to hide the grid lines. Set `showTooltip={false}` on
+`Chart.Root` to hide the tooltip.
+
+### Y axis and number formats
+
+`Chart.YAxis` draws the value labels of the y axis. It is not drawn unless you
+add it inside `Chart.Plot`. It takes these props:
+
+- `tickCount` on `Chart.YAxis` sets the number of labels the axis aims for. The
+  axis may draw a slightly different number so that the labels are round
+  numbers. The width of the axis follows the longest label.
+- `valueFormatter` on `Chart.Root` formats every number of the chart: the
+  tooltip, the y axis labels and the text that a screen reader announces.
+  Without it, numbers use the default number format of the user's locale.
+- `categoryFormatter` on `Chart.Root` formats the labels of `Chart.XAxis` and
+  the category names that `showCategoryLabels` of `Chart.Bar` and `Chart.Line`
+  writes. The first and last label are still drawn. It does not change the
+  tooltip label.
+- `tooltipLabelFormatter` on `Chart.Root` formats the label at the top of the
+  tooltip and in the text that a screen reader announces. It does not change the
+  x axis labels.
+
+The example uses `tickCount={4}` and a currency `valueFormatter`. Its y axis
+labels start with the currency sign.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", revenue: 18600, target: 15000 },
+    { month: "Feb", revenue: 30500, target: 22000 },
+    { month: "Mar", revenue: 23700, target: 26000 },
+    { month: "Apr", revenue: 27300, target: 24000 },
+    { month: "May", revenue: 20900, target: 23000 },
+  ];
+  const usd = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  });
+  return (
+    <Chart.Root
+      aria-label="Revenue and target per month, in US dollars"
+      data={data}
+      config={{
+        revenue: { label: "Revenue", palette: "ctviolet" },
+        target: { label: "Target", palette: "orange" },
+      }}
+      valueFormatter={(value) => usd.format(value)}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis tickCount={4} />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="revenue" />
+        <Chart.Line dataKey="target" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Percent stacks
+
+- `stackMode` on `Chart.Plot` sets how stacked series are laid out. It is
+  `"none"` by default. With `"percent"`, each category adds up to the full
+  height, and a `Chart.YAxis` in the plot shows percent labels. Set `stacked` on
+  each `Chart.Area` or `Chart.Bar` that belongs to the stack.
+
+The example stacks two areas as percent. Each month shows how the visitors split
+between desktop and mobile.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Share of visitors per month, desktop and mobile"
+      data={data}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    >
+      <Chart.Plot stackMode="percent">
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis tickCount={5} />
+        <Chart.Tooltip />
+        <Chart.Area dataKey="desktop" stacked />
+        <Chart.Area dataKey="mobile" stacked />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Bar size and corners
+
+- `barSize` on `Chart.Bar` sets the thickness of each bar in px. Without it, the
+  chart chooses the size.
+- `barRadius` on `Chart.Bar` (number in px, default `0`) rounds the corners of
+  the bars. In a stack, only the outer ends of the stack are rounded. This
+  assumes that the stacked bars are the first and the last of `series`.
+
+The example draws two stacked bars with rounded outer corners.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Visitors per month, stacked bars with round corners"
+      data={data}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="desktop" stacked barSize={32} barRadius={6} />
+        <Chart.Bar dataKey="mobile" stacked barSize={32} barRadius={6} />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Value and category labels
+
+- `showValueLabels` on `Chart.Bar` or `Chart.Line` writes the value on each bar,
+  or above each point of a line. It uses the `valueFormatter` of `Chart.Root`
+  when it is set.
+- `showCategoryLabels` on `Chart.Bar` or `Chart.Line` writes the category name
+  in the same place. Set `categoryKey` on the same part too.
+- `categoryKey` on `Chart.Bar` or `Chart.Line` is the key of the data field that
+  holds the category name, for example `"month"`.
+
+The example writes the month and the value on each bar, and the month and the
+value above each point of the line.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 86, trend: 150 },
+    { month: "Feb", orders: 105, trend: 170 },
+    { month: "Mar", orders: 92, trend: 160 },
+    { month: "Apr", orders: 118, trend: 180 },
+    { month: "May", orders: 99, trend: 175 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with labels"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar
+          dataKey="orders"
+          showValueLabels
+          showCategoryLabels
+          categoryKey="month"
+        />
+        <Chart.Line
+          dataKey="trend"
+          showValueLabels
+          showCategoryLabels
+          categoryKey="month"
+        />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Bar colors by category and negative values
+
+- `colorByCategory` on `Chart.Bar` colors each bar with the `config` color of
+  its category. The category is the value of `categoryKey` in the row. The
+  `series` of `Chart.Root` must list the categories, not the data key, so the
+  legend shows them. Use it with one series. Set `categoryKey` too.
+- `negativePalette` on `Chart.Bar` takes a palette name, as `palette` in
+  `config` does. It is the color of the bars below zero. It takes priority over
+  `colorByCategory` for those bars. The legend does not list this color. The bar
+  also sits below the zero line, so color is not the only signal.
+
+The example has two quarters. Each bar takes the color of its quarter. The bars
+below zero are red.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", quarter: "Q1", change: 120 },
+    { month: "Feb", quarter: "Q1", change: -40 },
+    { month: "Mar", quarter: "Q1", change: 90 },
+    { month: "Apr", quarter: "Q2", change: 150 },
+    { month: "May", quarter: "Q2", change: -20 },
+    { month: "Jun", quarter: "Q2", change: 110 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Change per month, by quarter"
+      data={data}
+      series={["Q1", "Q2"]}
+      config={{
+        Q1: { label: "Q1", palette: "ctviolet" },
+        Q2: { label: "Q2", palette: "teal" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar
+          dataKey="change"
+          colorByCategory
+          categoryKey="quarter"
+          negativePalette="red"
+        />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Line curves and dots
+
+- `curve` on `Chart.Line` is `"monotone"`, `"linear"` or `"step"`. The default
+  is `"monotone"`, a smooth curve that never overshoots the data. `"linear"`
+  joins the points with straight lines. `"step"` draws steps.
+- `showDots` on `Chart.Line` (default `false`) draws a dot at each data point.
+- `dotSize` on `Chart.Line` sets the radius of the dots in px. Use it with
+  `showDots`.
+- `connectNulls` on `Chart.Line` (default `false`) joins the line across `null`
+  and `undefined` values, instead of leaving a gap.
+
+The example draws a straight line with dots. The row for March has no value, so
+the line joins the points on both sides of it.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", trend: 150 },
+    { month: "Feb", trend: 220 },
+    { month: "Mar", trend: null },
+    { month: "Apr", trend: 240 },
+    { month: "May", trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Trend per month, with a missing month"
+      data={data}
+      config={{ trend: { label: "Trend", palette: "orange" } }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Line
+          dataKey="trend"
+          curve="linear"
+          showDots
+          dotSize={5}
+          connectNulls
+        />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Custom marks on a line
+
+- `renderDot` on `Chart.Line` draws your own mark at each data point, instead of
+  the default dot. It is a function,
+  `(point: ChartDotPoint) => ReactElement | null`. Return `null` to draw nothing
+  at a point.
+
+`ChartDotPoint` has these fields:
+
+- `x` and `y`: the position of the point in the chart, in px.
+- `index`: the position of the row in `data`.
+- `datum`: the row of `data`.
+- `color`: the color of the series, a CSS value.
+- `seriesKey`: the data key of the series.
+
+The mark is decorative. Nimbus hides it from assistive technology, it takes no
+pointer events, and it cannot get focus. Do not use color as the only signal.
+Show any information of the mark in the tooltip or the legend too.
+
+The example draws a ring around the highest point. The tooltip still shows the
+value of that point.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", trend: 150 },
+    { month: "Feb", trend: 220 },
+    { month: "Mar", trend: 260 },
+    { month: "Apr", trend: 240 },
+    { month: "May", trend: 230 },
+  ];
+  const values = data.map((row) => row.trend);
+  const peakIndex = values.indexOf(Math.max(...values));
+  return (
+    <Chart.Root
+      aria-label="Trend per month, highest month marked"
+      data={data}
+      config={{ trend: { label: "Trend", palette: "orange" } }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Line
+          dataKey="trend"
+          renderDot={(point) =>
+            point.index === peakIndex ? (
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r={9}
+                fill="none"
+                stroke={point.color}
+                strokeWidth={3}
+              />
+            ) : null
+          }
+        />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Area fill
+
+- `areaFill` on `Chart.Area` is `"gradient"` or `"solid"`. The default is
+  `"gradient"`, which fades from the series color at the line to almost
+  transparent at the baseline. `"solid"` is one flat, lighter color of the
+  series.
+- `curve` and `connectNulls` on `Chart.Area` work as they do on `Chart.Line`.
+
+The example draws one area with a solid fill and straight edges. The second area
+joins the gap in its data.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", visitors: 186, signups: 40 },
+    { month: "Feb", visitors: 305, signups: null },
+    { month: "Mar", visitors: 237, signups: 60 },
+    { month: "Apr", visitors: 273, signups: 70 },
+    { month: "May", visitors: 209, signups: 55 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Visitors and sign-ups per month"
+      data={data}
+      config={{
+        visitors: { label: "Visitors", palette: "ctviolet" },
+        signups: { label: "Sign-ups", palette: "teal" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Area dataKey="visitors" areaFill="solid" curve="linear" />
+        <Chart.Area dataKey="signups" connectNulls />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Legend icons
+
+- `icon` on an entry of `config` (`ReactNode`) shows an icon in the legend and
+  the tooltip, in place of the color swatch. The icon takes the series color.
+  Use an icon that takes its color from the text color (`currentColor`). The
+  text label stays, so the icon is never the only signal.
+
+The example uses two icons from `@commercetools/nimbus-icons`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with icons in the legend"
+      data={data}
+      config={{
+        orders: {
+          label: "Orders",
+          palette: "ctviolet",
+          icon: <Icons.BarChart />,
+        },
+        trend: {
+          label: "Trend",
+          palette: "orange",
+          icon: <Icons.ShowChart />,
+        },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Reference marks
+
+- `Chart.ReferenceLine` draws a dashed line at a fixed value. Set `y` for a
+  horizontal line, in the units of the y axis. Set `x` for a vertical line at a
+  category of the x axis. A line outside the range of the axis is not drawn.
+- `Chart.ReferenceArea` draws a shaded area behind the series. Set `y1` and `y2`
+  for a range on the y axis, `x1` and `x2` for a range of categories, or both.
+- `label` is required on both parts. It is the text next to the line or inside
+  the area, so the meaning of the line or the area is never only a dash or a
+  color.
+
+The example draws a goal range from 200 to 300, a target line at 250, and a
+vertical line at March. The bars and the line are drawn in front of the range.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with a goal and a target"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.YAxis tickCount={4} />
+        <Chart.Tooltip />
+        <Chart.ReferenceArea y1={200} y2={300} label="Goal range" />
+        <Chart.ReferenceLine y={250} label="Target" />
+        <Chart.ReferenceLine x="Mar" label="Launch" />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Plot margin, grid and axis lines
+
+- `margin` on `Chart.Plot` sets the space around the plot, in px. Pass an object
+  with any of `top`, `right`, `bottom` and `left`. Set only the sides you want
+  to change: they are merged over the default
+  `{ left: 12, right: 12, top: 5, bottom: 5 }`. Leave space for labels at the
+  top, or for a wide axis label.
+- `vertical` on `Chart.Grid` (default `false`) draws vertical grid lines.
+  `horizontal` on `Chart.Grid` (default `true`) draws horizontal grid lines. Set
+  `horizontal={false}` to show only the vertical lines.
+- `showAxisLine` on `Chart.XAxis` or `Chart.YAxis` (default `false`) draws the
+  line of the axis. `showTickLine` (default `false`) draws the tick marks.
+
+The example draws vertical grid lines, the axis lines and a top margin. The top
+margin leaves space above the plot for the value labels of the bars.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with vertical grid lines"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot margin={{ top: 32 }}>
+        <Chart.Grid vertical />
+        <Chart.XAxis dataKey="month" showAxisLine showTickLine />
+        <Chart.YAxis tickCount={4} showAxisLine />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" showValueLabels />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Legend position
+
+- `legendPosition` on `Chart.Root` puts the legend above the plot with `"top"`,
+  or below it with `"bottom"`. The default is `"bottom"`. Every chart accepts
+  this prop too.
+
+The legend is shown for two or more series, or for one series with `showLegend`.
+The position applies only when the legend is shown.
+
+The example puts the legend above the plot.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with the legend on top"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+      legendPosition="top"
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Tooltip content and appearance
+
+- `tooltipIndicator` (`"swatch"`, `"line"`, `"dashed"` or `"none"`, default
+  `"swatch"`) sets the mark in front of each row of the tooltip. `"line"` draws
+  a narrow line and `"dashed"` draws a dashed line, both in the series color. An
+  `icon` in `config` replaces the mark, unless `tooltipIndicator` is `"none"`.
+  The series label stays in every case, and the text that a screen reader
+  announces does not change.
+- `showTooltipLabel` (default `true`) shows or hides the label at the top of the
+  tooltip. When it is `false`, a screen reader still announces the label.
+- `showTooltipCursor` (default `true`) shows or hides the cursor, which is the
+  highlight of the active category.
+- `renderTooltipContent` takes a function that receives `{ label, items }`. Its
+  return value replaces the label and the rows inside the tooltip box. `label`
+  is an empty string when there is no label or when it is hidden. `items` has
+  one entry for each series of the active data point, with `key`, `label`,
+  `color` and `value`. The custom content is hidden from assistive technology,
+  and screen readers still hear the default text. Do not put anything in it that
+  is not also in the data.
+
+On `Chart.Tooltip`, the same props override the props of `Chart.Root`:
+
+```tsx
+<Chart.Tooltip tooltipIndicator="none" showTooltipCursor={false} />
+```
+
+The example shows each row with a line mark, hides the cursor, and replaces the
+label and the rows with its own content. The values come from the same data.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month, with a custom tooltip"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+      tooltipIndicator="line"
+      showTooltipCursor={false}
+      renderTooltipContent={({ label, items }) => (
+        <div>
+          <Text fontWeight="600">{label}</Text>
+          {items.map((item) => (
+            <div key={item.key}>
+              {item.label}: {item.value}
+            </div>
+          ))}
+        </div>
+      )}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Loading and empty states
+
+`isLoading` on `Chart.Root` shows a skeleton and sets `aria-busy`. An empty
+`data` array shows the text "No data to display" in a status region. In both
+states the root has `role="group"` and the `aria-label`.
+
+### Animation
+
+`isAnimationActive` on `Chart.Root` turns the draw animation on or off. When you
+do not set it, the animation is off if the person prefers reduced motion.
+
+### Style props
+
+`Chart.Root` accepts Chakra style props. They apply to the root element.
+
+### Events and default point
+
+These props tell your code what the user does with the chart:
+
+- `onActiveDataPointChange` on `Chart.Root` is called with the active data point
+  when it changes, by pointer or by `ArrowLeft` and `ArrowRight`. It is called
+  with `undefined` when the pointer or focus leaves the chart, or when `Enter`
+  or `Escape` closes the tooltip.
+- `onDataPointClick` on `Chart.Root` is called with the data point when a user
+  clicks a bar. A click on a line or area part reports the active data point.
+  `Space` also calls it for the active data point, so keyboard users can use it.
+  `Enter` still shows and hides the tooltip. `Space` only calls `preventDefault`
+  when this prop is set. Do not make a click the only way to reach an action.
+- `defaultActiveIndex` on `Chart.Root` is the index in `data` of the row whose
+  tooltip is open when the chart loads. Screen readers announce it. Without it,
+  the tooltip starts closed.
+- `highlightedIndex` on `Chart.Bar` is the index in `data` of a row to highlight
+  with a dashed outline and a slightly lighter fill. It is visual only. It does
+  not open the tooltip, and it is not announced.
+
+`ChartDataPoint` is the type of a data point. Import it with
+`import { type ChartDataPoint } from "@commercetools/nimbus"`. It has three
+fields: `index` is the position of the row in `data`, `datum` is the row itself,
+and `seriesKey` is set for a click on a bar.
+
+Escape closes the tooltip while the chart has focus. The event stops there, so a
+dialog around the chart does not close with the same key press. A second Escape
+reaches the dialog. The next arrow key or pointer move shows the tooltip again.
+
+The example opens the tooltip on the third month when the chart loads. It shows
+the last clicked month above the chart.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  const [clickedIndex, setClickedIndex] = useState(null);
+
+  return (
+    <Stack gap="400">
+      <Text>
+        {clickedIndex === null
+          ? "Click a bar or a point to see its month"
+          : `Clicked: ${data[clickedIndex].month}, ${data[clickedIndex].orders} orders`}
+      </Text>
+      <Chart.Root
+        aria-label="Orders and trend per month"
+        data={data}
+        config={{
+          orders: { label: "Orders", palette: "ctviolet" },
+          trend: { label: "Trend", palette: "orange" },
+        }}
+        defaultActiveIndex={2}
+        onDataPointClick={(point) => setClickedIndex(point.index)}
+      >
+        <Chart.Plot>
+          <Chart.Grid />
+          <Chart.XAxis dataKey="month" />
+          <Chart.Tooltip />
+          <Chart.Bar dataKey="orders" />
+          <Chart.Line dataKey="trend" />
+        </Chart.Plot>
+      </Chart.Root>
+    </Stack>
+  );
+};
+```
+
+## Accessibility
+
+- `aria-label` on `Chart.Root` is required.
+- Keyboard: Tab moves focus to the chart. `ArrowLeft` and `ArrowRight` move
+  between the data points and show the tooltip. `Enter` hides the tooltip and
+  shows it again.
+- A polite live region (`role="status"`) in the chart root announces the active
+  data point. The visible tooltip is hidden from assistive technology.
+- The legend is always shown for two or more series.
+- A part used outside `Chart.Root` throws an error that names `Chart.Root`.
+- A custom mark from `renderDot` is decorative. Assistive technology skips it,
+  it takes no pointer events, and it cannot get focus. Do not use color as the
+  only signal.
+- A legend icon from `icon` is hidden from assistive technology. The text label
+  still names the series.
+- A reference line or area has a required `label`, so its meaning is never only
+  a dash or a color.
+- Custom tooltip content from `renderTooltipContent` is hidden from assistive
+  technology. Screen readers still hear the default text of the tooltip.
+- With `showTooltipLabel={false}`, the label is hidden on screen. A screen
+  reader still announces it.
+
+## API reference
+
+<PropsTable id="Chart" />
+
+## Testing your implementation
+
+These examples show how to test your implementation when using `Chart` in your
+application. Recharts needs a measured container to draw the marks, and JSDOM
+has no layout. In unit tests, test what your code controls: the legend, the
+series labels, the loading state and the empty state. Test the drawn marks in a
+browser test.
+
+{{docs-tests: chart.docs.spec.tsx}}
+
+## Resources
+
+- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-charts-chart-composition--docs)
+- [Recharts](https://recharts.github.io/)

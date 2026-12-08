@@ -1,0 +1,676 @@
+---
+title: AreaChart component
+tab-title: Implementation
+tab-order: 3
+---
+
+## Getting started
+
+> [!NOTE]\
+> `AreaChart` is in **beta**. Its API may still change in future minor versions.
+
+### Import
+
+```tsx
+import {
+  AreaChart,
+  type AreaChartProps,
+  type ChartConfig,
+} from "@commercetools/nimbus";
+```
+
+### Basic usage
+
+`AreaChart` takes the rows as `data`, the field for the x axis as `xAxisKey`,
+the data keys to draw as `series`, and a `config` that maps each data key to a
+`label` and an optional `palette`. `aria-label` or `aria-labelledby` is
+required.
+
+Each key in `series` must exist in `config`. A key that is missing in `config`
+is skipped, and a warning is logged in development.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+## Usage examples
+
+### Colors
+
+Choose the color of a series with a palette name in `config`. Only the 23 chart
+palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold,
+grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby,
+slate, teal, tomato, violet. The `ChartPalette` type lists them, so TypeScript
+reports any other name. The 7 palettes with a black contrast color (amber, lime,
+mint, sky, yellow, ctyellow and ctteal) are not available.
+
+Without `palette`, a series gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+More than 11 series use the same order again from the start.
+
+A chart uses the solid color of the palette, the same color that Nimbus
+components use as their main color. Nimbus verifies these colors with APCA.
+Color is never the only way to tell series apart: the legend and the tooltip
+name each one.
+
+```tsx
+const config: ChartConfig = {
+  desktop: { label: "Desktop", palette: "ctviolet" },
+  mobile: { label: "Mobile" }, // gets the next palette of the default order
+};
+```
+
+### Stacked series
+
+Set `stacked` to put the series on top of each other.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, stacked"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      stacked
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Percent stacking
+
+Set `stacked` to `"percent"` to show shares instead of values. Each category
+adds up to the full height, so the chart shows the share of each series. With
+`showYAxis`, the Y axis shows percent labels. The tooltip and the text that a
+screen reader announces still show the real values. The Y axis labels stay
+percents even when `valueFormatter` is set. `stacked={true}` still adds up the
+real values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Share of visitors per month, by device"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      stacked="percent"
+      showYAxis
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Curve types
+
+- `curve` (default `"monotone"`): how the lines join the points.
+  - `"monotone"`: a smooth line that never overshoots the data.
+  - `"linear"`: straight lines between the points.
+  - `"step"`: horizontal and vertical lines only.
+
+The example draws the lines as steps.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, step curve"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      curve="step"
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Fill: gradient or solid
+
+- `areaFill` (default `"gradient"`): the fill of each area.
+  - `"gradient"`: fades from the series color at the line to almost transparent
+    at the baseline.
+  - `"solid"`: one flat, lighter color of the series.
+
+The example uses a solid fill.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, solid fill"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      areaFill="solid"
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Missing values
+
+- `connectNulls` (default `false`): joins the lines across missing
+  values (`null` or `undefined`). By default the line stops at a missing value
+  and leaves a gap.
+
+The example shows the same data twice. The first chart leaves a gap at February.
+The second chart sets `connectNulls`.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186 },
+    { month: "Feb", desktop: null },
+    { month: "Mar", desktop: 237 },
+    { month: "Apr", desktop: 73 },
+  ];
+  const config = { desktop: { label: "Desktop", palette: "ctviolet" } };
+  return (
+    <Stack direction="column" gap="400">
+      <AreaChart
+        aria-label="Desktop visitors per month, with a gap"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        config={config}
+      />
+      <AreaChart
+        aria-label="Desktop visitors per month, connected"
+        data={data}
+        xAxisKey="month"
+        series={["desktop"]}
+        connectNulls
+        config={config}
+      />
+    </Stack>
+  );
+};
+```
+
+### Legend
+
+The legend is always shown for two or more series, so color is never the only
+signal. For one series, set `showLegend` to show it.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Desktop visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop"]}
+      showLegend
+      config={{ desktop: { label: "Desktop", palette: "teal" } }}
+    />
+  );
+};
+```
+
+### Grid and tooltip
+
+`showGrid` (default `true`) shows horizontal grid lines. `showTooltip` (default
+`true`) shows the tooltip with the values of the active data point.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month, without grid and tooltip"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      showGrid={false}
+      showTooltip={false}
+      config={{
+        desktop: { label: "Desktop" },
+        mobile: { label: "Mobile" },
+      }}
+    />
+  );
+};
+```
+
+### Tooltip and legend options
+
+- `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
+  above or below the plot. It has an effect only when the legend is shown.
+- `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
+  `"none"`. The mark in front of each tooltip row. The series label always
+  stays. An `icon` in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` (default `true`): shows the label at the top of the
+  tooltip. With `false`, the label is hidden, but a screen reader still
+  announces it.
+- `renderTooltipContent` (`(props: ChartTooltipContentProps) => ReactElement`):
+  draws your own content in the tooltip box, instead of the label and the rows.
+  `props.label` is the label, or an empty string when there is none or it is
+  hidden. `props.items` has one entry for each series of the active data point,
+  with `key`, `label`, `color` and `value`. The custom content is hidden from
+  assistive technology, and a screen reader still hears the default text. Do
+  not put information in it that is not also in the data. Because it replaces
+  the rows, `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` (default `true`): shows the cursor (the highlight of the
+  active category) while the tooltip is active.
+
+The first chart puts the legend on top, marks each row with a dashed line, and
+hides the tooltip label. The second chart draws its own tooltip, with the label
+and the value of each series.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  };
+  return (
+    <Stack direction="column" gap="400">
+      <AreaChart
+        aria-label="Visitors per month, with options"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={config}
+        legendPosition="top"
+        tooltipIndicator="dashed"
+        showTooltipLabel={false}
+      />
+      <AreaChart
+        aria-label="Visitors per month, custom tooltip"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={config}
+        renderTooltipContent={({ label, items }) => (
+          <Stack direction="column" gap="200">
+            <Text fontSize="sm">{label}</Text>
+            {items.map((item) => (
+              <Text key={item.key} fontSize="sm">
+                {item.label}: {item.value}
+              </Text>
+            ))}
+          </Stack>
+        )}
+      />
+    </Stack>
+  );
+};
+```
+
+### Y axis and number formats
+
+- `showYAxis` (default `false`): shows an axis with value labels
+  on the left. The labels use the value format of the chart. The axis is as wide
+  as its longest label, so no label is partly hidden.
+- `valueFormatter`: `(value: number) => string`. Formats every
+  number that the chart shows: the tooltip values, the Y axis labels and the
+  text that a screen reader announces. Without it, the tooltip and the screen
+  reader text use the default number format of the user's locale, and the Y axis
+  labels show the plain numbers. With `stacked="percent"`, the Y axis labels
+  stay percents and this prop does not change them.
+- `categoryFormatter`: `(value: string) => string`. Formats the
+  labels on the X axis. The first and last label are still drawn. It does not
+  change the tooltip label.
+- `tooltipLabelFormatter`: `(label: string) => string`. Formats
+  the label at the top of the tooltip and the text that a screen reader
+  announces. It does not change the X axis labels.
+
+The next example shows a Y axis and a currency format for the values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", online: 186, stores: 80 },
+    { month: "Feb", online: 305, stores: 200 },
+    { month: "Mar", online: 237, stores: 120 },
+    { month: "Apr", online: 273, stores: 190 },
+    { month: "May", online: 209, stores: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Revenue per month"
+      data={data}
+      xAxisKey="month"
+      series={["online", "stores"]}
+      showYAxis
+      valueFormatter={(value) => `$${value}`}
+      config={{
+        online: { label: "Online", palette: "ctviolet" },
+        stores: { label: "Stores", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+For an example of `tooltipLabelFormatter` with a date, see the
+[Bar chart](/components/charts/barchart) page, which has the same props.
+
+### Events and default point
+
+These props are optional.
+
+- `onActiveDataPointChange`:
+  `(point: ChartDataPoint | undefined) => void`. It is called when the active
+  data point changes, by pointer or by ArrowLeft and ArrowRight. It is called
+  with `undefined` when the pointer or focus leaves the chart, or when Enter or
+  Escape closes the tooltip.
+- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is
+  called when the user clicks the chart, and when the user presses Space while a
+  data point is active. Enter still shows and hides the tooltip. Space calls
+  `preventDefault` only when this prop is set and a data point is active.
+- `defaultActiveIndex`: `number`, the position of a row in
+  `data`. The tooltip of that row is open when the chart first appears, and
+  screen readers announce it. Without this prop, the tooltip starts closed.
+
+A `ChartDataPoint` has two fields that matter here. `index` is the position of
+the row in `data`, and `datum` is the row itself. For `AreaChart`, a click
+reports the active data point, the same point that Space reports. The point has
+no `seriesKey`.
+
+Do not make a click the only way to reach an action. Space on an active data
+point does the same as a click, so keyboard users can reach the same action.
+
+The example below opens the tooltip of the second row at the start. Click the
+chart to show the month of the active row.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [clicked, setClicked] = useState("Nothing clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <AreaChart
+        aria-label="Visitors per month, with clicks"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+        defaultActiveIndex={1}
+        onDataPointClick={(point) =>
+          setClicked(`Clicked: ${data[point.index].month}`)
+        }
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Time range
+
+The chart draws the rows that you pass as `data`. To show a time range, filter
+the rows before you pass them. The example below uses a Select and `slice` to
+keep the last 7, 30 or 90 rows.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { day: "Nov 9", visitors: 120 },
+    { day: "Nov 10", visitors: 150 },
+    { day: "Nov 11", visitors: 135 },
+    { day: "Nov 12", visitors: 170 },
+    { day: "Nov 13", visitors: 160 },
+    { day: "Nov 14", visitors: 140 },
+    { day: "Nov 15", visitors: 180 },
+    { day: "Nov 16", visitors: 190 },
+    { day: "Nov 17", visitors: 165 },
+    { day: "Nov 18", visitors: 200 },
+    { day: "Nov 19", visitors: 210 },
+    { day: "Nov 20", visitors: 195 },
+  ];
+  const [days, setDays] = useState(30);
+  // The sample has 12 rows, so "Last 30 days" and "Last 90 days" show the same rows.
+  const rows = data.slice(-days);
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={days}
+        onSelectionChange={(key) => setDays(Number(key))}
+        aria-label="Time range"
+      >
+        <Select.Options>
+          <Select.Option id={7}>Last 7 days</Select.Option>
+          <Select.Option id={30}>Last 30 days</Select.Option>
+          <Select.Option id={90}>Last 90 days</Select.Option>
+        </Select.Options>
+      </Select.Root>
+      <AreaChart
+        aria-label={`Visitors per day, last ${days} days`}
+        data={rows}
+        xAxisKey="day"
+        series={["visitors"]}
+        config={{ visitors: { label: "Visitors", palette: "ctviolet" } }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Loading and empty states
+
+`isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
+the text "No data to display" in a status region. In both states the root
+element has `role="group"` and the `aria-label`.
+
+```jsx live-dev
+const App = () => (
+  <Stack direction="column" gap="400">
+    <AreaChart
+      aria-label="Loading chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+      isLoading
+    />
+    <AreaChart
+      aria-label="Empty chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+    />
+  </Stack>
+);
+```
+
+### Animation
+
+`isAnimationActive` turns the draw animation on or off. When you do not set it,
+the animation is off if the person prefers reduced motion, and on otherwise.
+
+### Style props
+
+Chakra style props apply to the root element. Without a size, the chart fills
+the width of its container and uses a default aspect ratio.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <AreaChart
+      aria-label="Visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      maxWidth="600px"
+      config={{
+        desktop: { label: "Desktop" },
+        mobile: { label: "Mobile" },
+      }}
+    />
+  );
+};
+```
+
+## Component requirements
+
+### Accessibility
+
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors per month".
+
+- **Legend**: the legend is always shown for two or more series, so color is
+  never the only signal. `showLegend` only matters for one series.
+- **Marks**: each area has a line in the full series color at its edge, and the
+  fill fades toward the base.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
+- **Motion**: `isAnimationActive` defaults to off when the person prefers
+  reduced motion.
+
+If your use case requires tracking and analytics for this component, it is good
+practice to add a **persistent**, **unique** id:
+
+```tsx
+const PERSISTENT_ID = "visitors-per-month-chart";
+
+export const Example = () => (
+  <AreaChart
+    id={PERSISTENT_ID}
+    aria-label="Visitors per month"
+    data={[{ month: "Jan", desktop: 186 }]}
+    xAxisKey="month"
+    series={["desktop"]}
+    config={{ desktop: { label: "Desktop" } }}
+  />
+);
+```
+
+#### Keyboard navigation
+
+- `Tab`: moves focus to the chart.
+- `ArrowLeft` and `ArrowRight`: move between the data points and show the
+  tooltip.
+- `Enter`: hides the tooltip, and shows it again.
+- `Escape`: hides the tooltip while the chart has focus. The event stops there, so a parent such as a
+  dialog does not close with the same key press. The next arrow key or pointer
+  move shows the tooltip again.
+- `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
+  works only when `onDataPointClick` is set.
+
+## API reference
+
+<PropsTable id="AreaChart" />
+
+## Testing your implementation
+
+These examples demonstrate how to test your implementation when using AreaChart
+within your application. As the component's internal functionality is already
+tested by Nimbus, these patterns help you verify your integration and
+application-specific logic.
+
+Recharts needs a measured container to draw the marks, and JSDOM has no layout.
+In unit tests, test what your code controls: the legend, the series labels, the
+loading state and the empty state. Test the drawn marks in a browser test.
+
+{{docs-tests: area-chart.docs.spec.tsx}}
+
+## Resources
+
+- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-charts-areachart--docs)
+- [Recharts](https://recharts.github.io/)

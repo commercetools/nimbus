@@ -166,6 +166,36 @@ export const Menu = {
 | **Utils**           | `utils/`                         | Pure functions         |
 | **Constants**       | `constants/`                     | Static values          |
 
+### Component Families
+
+Components that depend on each other live together, so a developer who touches
+one sees the others.
+
+| Pattern                              | Use When                                               | Example                           |
+| ------------------------------------ | ------------------------------------------------------ | --------------------------------- |
+| `derivatives/` in the base component | One component is a spin-off of a single base component | `slider/derivatives/range-slider` |
+| Family folder (plural name)          | Several peer components share one foundation           | `charts/`                         |
+
+A family folder has this structure:
+
+```
+charts/
+├── README.md        # members, what the foundation holds, what to run on change
+├── index.ts         # barrel; components/index.ts exports only this file
+├── chart/           # the shared foundation and the composition parts
+├── bar-chart/       # one folder per member, with the standard file structure
+└── ...
+```
+
+- Each member keeps its own types, stories, docs and tests, as any component
+  does.
+- Members import the foundation from implementation files (for example
+  `@/components/charts/chart/chart-container`), as the cross-chunk import rule
+  requires.
+- Storybook titles and the docs menu use the family name
+  (`Components/Charts/...`).
+- The `README.md` lists the members and says what the foundation holds.
+
 ## State Management Decisions
 
 ### Local vs Context vs External

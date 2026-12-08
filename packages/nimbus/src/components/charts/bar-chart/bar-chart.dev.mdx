@@ -1,0 +1,800 @@
+---
+title: BarChart component
+tab-title: Implementation
+tab-order: 3
+---
+
+## Getting started
+
+> [!NOTE]\
+> `BarChart` is in **beta**. Its API may still change in future minor versions.
+
+### Import
+
+```tsx
+import {
+  BarChart,
+  type BarChartProps,
+  type ChartConfig,
+} from "@commercetools/nimbus";
+```
+
+### Basic usage
+
+`BarChart` takes the rows as `data`, the field for the x axis as `xAxisKey`, the
+data keys to draw as `series`, and a `config` that maps each data key to a
+`label` and an optional `palette`. `aria-label` or `aria-labelledby` is
+required.
+
+Each key in `series` must exist in `config`. A key that is missing in `config`
+is skipped, and a warning is logged in development.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+## Usage examples
+
+### Colors
+
+Choose the color of a series with a palette name in `config`. Only the 23 chart
+palettes are accepted: blue, bronze, brown, crimson, ctviolet, cyan, gold,
+grass, gray, green, indigo, iris, jade, orange, pink, plum, purple, red, ruby,
+slate, teal, tomato, violet. The `ChartPalette` type lists them, so TypeScript
+reports any other name. The 7 palettes with a black contrast color (amber, lime,
+mint, sky, yellow, ctyellow and ctteal) are not available.
+
+Without `palette`, a series gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+More than 11 series use the same order again from the start.
+
+A chart uses the solid color of the palette, the same color that Nimbus
+components use as their main color. Nimbus verifies these colors with APCA.
+Color is never the only way to tell series apart: the legend and the tooltip
+name each one.
+
+With `colorByCategory` or `negativePalette`, some bars get another color. See
+"Colors by category and by sign" in the usage examples.
+
+```tsx
+const config: ChartConfig = {
+  desktop: { label: "Desktop", palette: "ctviolet" },
+  mobile: { label: "Mobile" }, // gets the next palette of the default order
+};
+```
+
+### Stacked series
+
+Set `stacked` to put the series on top of each other.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, stacked"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      stacked
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Legend
+
+The legend is always shown for two or more series, so color is never the only
+signal. For one series, set `showLegend` to show it.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Desktop visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop"]}
+      showLegend
+      config={{ desktop: { label: "Desktop", palette: "teal" } }}
+    />
+  );
+};
+```
+
+### Grid and tooltip
+
+`showGrid` (default `true`) shows horizontal grid lines. `showTooltip` (default
+`true`) shows the tooltip with the values of the active data point.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, without grid and tooltip"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      showGrid={false}
+      showTooltip={false}
+      config={{
+        desktop: { label: "Desktop" },
+        mobile: { label: "Mobile" },
+      }}
+    />
+  );
+};
+```
+
+### Tooltip and legend options
+
+- `legendPosition` (default `"bottom"`): `"top"` or `"bottom"`. Puts the legend
+  above or below the plot. It has an effect only when the legend is shown.
+- `tooltipIndicator` (default `"swatch"`): `"swatch"`, `"line"`, `"dashed"` or
+  `"none"`. The mark in front of each tooltip row. The series label always
+  stays. An `icon` in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` (default `true`): shows the label at the top of the
+  tooltip. With `false`, the label is hidden, but a screen reader still
+  announces it.
+- `renderTooltipContent` (`(props: ChartTooltipContentProps) => ReactElement`):
+  draws your own content in the tooltip box, instead of the label and the rows.
+  `props.label` is the label, or an empty string when there is none or it is
+  hidden. `props.items` has one entry for each series of the active data point,
+  with `key`, `label`, `color` and `value`. The custom content is hidden from
+  assistive technology, and a screen reader still hears the default text. Do not
+  put information in it that is not also in the data. Because it replaces the
+  rows, `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` (default `true`): shows the cursor (the highlight of the
+  active category) while the tooltip is active.
+
+The first chart puts the legend on top, marks each row with a dashed line, and
+hides the tooltip label. The second chart draws its own tooltip, with the label
+and the value of each series.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const config = {
+    desktop: { label: "Desktop", palette: "ctviolet" },
+    mobile: { label: "Mobile", palette: "orange" },
+  };
+  return (
+    <Stack direction="column" gap="400">
+      <BarChart
+        aria-label="Visitors per month, with options"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={config}
+        legendPosition="top"
+        tooltipIndicator="dashed"
+        showTooltipLabel={false}
+      />
+      <BarChart
+        aria-label="Visitors per month, custom tooltip"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={config}
+        renderTooltipContent={({ label, items }) => (
+          <Stack direction="column" gap="200">
+            <Text fontSize="sm">{label}</Text>
+            {items.map((item) => (
+              <Text key={item.key} fontSize="sm">
+                {item.label}: {item.value}
+              </Text>
+            ))}
+          </Stack>
+        )}
+      />
+    </Stack>
+  );
+};
+```
+
+### Y axis and number formats
+
+- `showYAxis` (default `false`): shows an axis with value labels on the left.
+  The labels use the value format of the chart. The axis is as wide as its
+  longest label, so no label is partly hidden.
+- `valueFormatter`: `(value: number) => string`. Formats every number that the
+  chart shows: the tooltip values, the Y axis labels and the text that a screen
+  reader announces. Without it, the tooltip and the screen reader text use the
+  default number format of the user's locale, and the Y axis labels show the
+  plain numbers.
+- `categoryFormatter`: `(value: string) => string`. Formats the labels on the X
+  axis and the category names that `showCategoryLabels` writes on the bars. The
+  first and last label are still drawn. It does not change the tooltip label.
+- `tooltipLabelFormatter`: `(label: string) => string`. Formats the label at the
+  top of the tooltip and the text that a screen reader announces. It does not
+  change the X axis labels.
+
+The next example shows a Y axis and a currency format for the values.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", online: 186, stores: 80 },
+    { month: "Feb", online: 305, stores: 200 },
+    { month: "Mar", online: 237, stores: 120 },
+    { month: "Apr", online: 273, stores: 190 },
+    { month: "May", online: 209, stores: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Revenue per month"
+      data={data}
+      xAxisKey="month"
+      series={["online", "stores"]}
+      showYAxis
+      valueFormatter={(value) => `$${value}`}
+      config={{
+        online: { label: "Online", palette: "ctviolet" },
+        stores: { label: "Stores", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+The next example formats the date labels in the tooltip. The X axis keeps the
+raw dates. A date-only text such as `"2024-04-02"` is read as UTC, so the
+example sets `timeZone: "UTC"`. Without it, the date can show the day before in
+some time zones.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { date: "2024-04-01", orders: 120 },
+    { date: "2024-04-02", orders: 150 },
+    { date: "2024-04-03", orders: 135 },
+  ];
+  return (
+    <BarChart
+      aria-label="Orders per day"
+      data={data}
+      xAxisKey="date"
+      series={["orders"]}
+      tooltipLabelFormatter={(label) =>
+        new Date(label).toLocaleDateString("en-US", {
+          timeZone: "UTC",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })
+      }
+      config={{ orders: { label: "Orders", palette: "teal" } }}
+    />
+  );
+};
+```
+
+### Horizontal bars
+
+- `orientation` (default `"vertical"`): `"vertical" | "horizontal"`. With
+  `"horizontal"`, the bars grow from left to right, the category names are on
+  the left, and the grid lines are vertical. The value axis is hidden unless
+  `showYAxis` is set.
+- With `"horizontal"`, `ArrowDown` and `ArrowUp` move between the categories,
+  and `ArrowLeft` and `ArrowRight` do not move. See Keyboard navigation below.
+
+Press Tab to focus the chart, then press ArrowDown and ArrowUp to move between
+the categories.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { channel: "Search", orders: 420 },
+    { channel: "Social", orders: 310 },
+    { channel: "Email", orders: 180 },
+    { channel: "Direct", orders: 260 },
+  ];
+  return (
+    <BarChart
+      aria-label="Orders per channel"
+      data={data}
+      xAxisKey="channel"
+      series={["orders"]}
+      orientation="horizontal"
+      showYAxis
+      config={{ orders: { label: "Orders", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Bar size, gap and radius
+
+- `barSize` (number): the thickness of each bar, in px. Recharts chooses the
+  size when it is not set.
+- `barGap` (number): the space between the bars of one group, in px. Recharts
+  uses 4 when it is not set.
+- `barRadius` (number, default `0`): the corner radius of each bar, in px. In a
+  stack only the outer ends of the stack are rounded. The first series in
+  `series` is at the bottom (or at the left, when horizontal), and the last
+  series is at the top (or at the right).
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, thick rounded bars"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      barSize={20}
+      barGap={8}
+      barRadius={4}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Labels on bars
+
+- `showValueLabels` (default `false`): writes each value on its bar, formatted
+  with `valueFormatter`. Without `valueFormatter`, the value uses the default
+  number format of the user's locale. The label sits above a vertical bar, at
+  the end of a horizontal bar, and in the middle of each part of a stack.
+- `showCategoryLabels` (default `false`): writes the category name on each bar.
+  On a vertical bar the name sits above the bar, and above the value when
+  `showValueLabels` is also set. On a horizontal bar the name sits inside the
+  bar, at its start.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { channel: "Search", orders: 420 },
+    { channel: "Social", orders: 310 },
+    { channel: "Email", orders: 180 },
+    { channel: "Direct", orders: 260 },
+  ];
+  return (
+    <BarChart
+      aria-label="Orders per channel, with labels"
+      data={data}
+      xAxisKey="channel"
+      series={["orders"]}
+      orientation="horizontal"
+      showValueLabels
+      showCategoryLabels
+      valueFormatter={(value) => `$${value}`}
+      config={{ orders: { label: "Orders", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Colors by category and by sign
+
+- `colorByCategory` (default `false`): colors each bar with the `config` color
+  of its category, the value of `xAxisKey`, instead of one color for the series.
+  Use it with one series. With more than one series, the prop is ignored and a
+  warning is logged once in development. Each category needs an entry in
+  `config`. The legend lists the categories, and the tooltip shows the category
+  name and the value. With one category, set `showLegend` to show the legend.
+- `negativePalette` (`ChartPalette`): colors the bars whose value is below 0.
+  The legend does not list this color. For a negative value it wins over
+  `colorByCategory`. With several series, every negative bar gets this color.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", profit: 186 },
+    { month: "Feb", profit: -80 },
+    { month: "Mar", profit: 237 },
+    { month: "Apr", profit: 120 },
+  ];
+  return (
+    <BarChart
+      aria-label="Profit per month"
+      data={data}
+      xAxisKey="month"
+      series={["profit"]}
+      colorByCategory
+      negativePalette="red"
+      config={{
+        Jan: { label: "January", palette: "ctviolet" },
+        Feb: { label: "February", palette: "orange" },
+        Mar: { label: "March", palette: "teal" },
+        Apr: { label: "April", palette: "blue" },
+      }}
+    />
+  );
+};
+```
+
+### Icons in the legend and tooltip
+
+- `icon` (`ReactNode`, on a `ChartConfigEntry`): an icon for the series. It is
+  shown in the legend and in the tooltip, instead of the color swatch, in the
+  series color. The `label` stays. The icon is hidden from assistive technology.
+  Use an icon that inherits the text color (`currentColor`). A series without an
+  icon keeps its color swatch.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month, with icons"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      config={{
+        desktop: {
+          label: "Desktop",
+          palette: "ctviolet",
+          icon: (
+            <svg viewBox="0 0 10 10" width="10" height="10">
+              <circle cx="5" cy="5" r="5" fill="currentColor" />
+            </svg>
+          ),
+        },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Events and default point
+
+These props are optional.
+
+- `onActiveDataPointChange`: `(point: ChartDataPoint | undefined) => void`. It
+  is called when the active data point changes, by pointer or by ArrowLeft and
+  ArrowRight. It is called with `undefined` when the pointer or focus leaves the
+  chart, or when Enter or Escape closes the tooltip.
+- `onDataPointClick`: `(point: ChartDataPoint) => void`. It is called when the
+  user clicks a bar, and when the user presses Space while a data point is
+  active. Enter still shows and hides the tooltip. Space calls `preventDefault`
+  only when this prop is set and a data point is active.
+- `defaultActiveIndex`: `number`, the position of a row in `data`. The tooltip
+  of that row is open when the chart first appears, and screen readers announce
+  it. Without this prop, the tooltip starts closed.
+
+A `ChartDataPoint` has three fields. `index` is the position of the row in
+`data`, and `datum` is the row itself. `seriesKey` is the series of the clicked
+bar. Only a click on a bar sets `seriesKey`. Space does not set it, because
+Space reports the active data point, and that point has no series.
+
+Do not make a click the only way to reach an action. Space on an active data
+point does the same as a click, so keyboard users can reach the same action.
+
+The example below opens the tooltip of the second row at the start. Click a bar
+to show the month of its row.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [clicked, setClicked] = useState("Nothing clicked yet");
+
+  return (
+    <Stack direction="column" gap="400">
+      <BarChart
+        aria-label="Visitors per month, with clicks"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+        defaultActiveIndex={1}
+        onDataPointClick={(point) =>
+          setClicked(`Clicked: ${data[point.index].month}`)
+        }
+      />
+      <Text fontSize="sm">{clicked}</Text>
+    </Stack>
+  );
+};
+```
+
+### Highlight a bar
+
+`highlightedIndex` takes the position of a row in `data`. The bars of that row
+get a dashed outline and a slightly lighter fill. It is a visual hint only. It
+does not open the tooltip, and screen readers do not announce it. Set it from a
+control outside the chart, as the example does with a Select.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const [month, setMonth] = useState("Mar");
+  // Position of the chosen month in `data`
+  const highlightedIndex = data.findIndex((row) => row.month === month);
+
+  return (
+    <Stack direction="column" gap="400">
+      <Select.Root
+        selectedKey={month}
+        onSelectionChange={(key) => setMonth(String(key))}
+        aria-label="Month to highlight"
+      >
+        <Select.Options>
+          {data.map((row) => (
+            <Select.Option key={row.month} id={row.month}>
+              {row.month}
+            </Select.Option>
+          ))}
+        </Select.Options>
+      </Select.Root>
+      <BarChart
+        aria-label="Visitors per month, with a highlighted month"
+        data={data}
+        xAxisKey="month"
+        series={["desktop", "mobile"]}
+        highlightedIndex={highlightedIndex}
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Show and hide series
+
+Use a ToggleButtonGroup to choose which series the chart draws. The example
+keeps at least one series selected, and it keeps the series in their original
+order.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  const allSeries = ["desktop", "mobile"];
+  const [visible, setVisible] = useState(allSeries);
+
+  return (
+    <Stack direction="column" gap="400">
+      <ToggleButtonGroup.Root
+        selectionMode="multiple"
+        selectedKeys={visible}
+        onSelectionChange={(keys) => {
+          if (keys !== "all" && keys.size > 0) {
+            setVisible(allSeries.filter((key) => keys.has(key)));
+          }
+        }}
+        aria-label="Series to show"
+      >
+        <ToggleButtonGroup.Button id="desktop">
+          Desktop
+        </ToggleButtonGroup.Button>
+        <ToggleButtonGroup.Button id="mobile">Mobile</ToggleButtonGroup.Button>
+      </ToggleButtonGroup.Root>
+      <BarChart
+        aria-label="Visitors per month, by device"
+        data={data}
+        xAxisKey="month"
+        series={visible}
+        showLegend
+        config={{
+          desktop: { label: "Desktop", palette: "ctviolet" },
+          mobile: { label: "Mobile", palette: "orange" },
+        }}
+      />
+    </Stack>
+  );
+};
+```
+
+### Loading and empty states
+
+`isLoading` shows a skeleton and sets `aria-busy`. An empty `data` array shows
+the text "No data to display" in a status region. In both states the root
+element has `role="group"` and the `aria-label`.
+
+```jsx live-dev
+const App = () => (
+  <Stack direction="column" gap="400">
+    <BarChart
+      aria-label="Loading chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+      isLoading
+    />
+    <BarChart
+      aria-label="Empty chart"
+      data={[]}
+      xAxisKey="month"
+      series={["desktop"]}
+      config={{ desktop: { label: "Desktop" } }}
+    />
+  </Stack>
+);
+```
+
+### Animation
+
+`isAnimationActive` turns the draw animation on or off. When you do not set it,
+the animation is off if the person prefers reduced motion, and on otherwise.
+
+### Style props
+
+Chakra style props apply to the root element. Without a size, the chart fills
+the width of its container and uses a default aspect ratio.
+
+```jsx live-dev
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+    { month: "May", desktop: 209, mobile: 130 },
+  ];
+  return (
+    <BarChart
+      aria-label="Visitors per month"
+      data={data}
+      xAxisKey="month"
+      series={["desktop", "mobile"]}
+      maxWidth="600px"
+      config={{
+        desktop: { label: "Desktop" },
+        mobile: { label: "Mobile" },
+      }}
+    />
+  );
+};
+```
+
+## Component requirements
+
+### Accessibility
+
+Set `aria-label` or `aria-labelledby` (the id of a visible heading). Describe
+what the chart shows, for example "Visitors per month".
+
+- **Legend**: the legend is always shown for two or more series, so color is
+  never the only signal. `showLegend` only matters for one series.
+- **Marks**: adjacent bars are separated by a 2 px stroke in the `bg` color, so
+  each bar has a visible edge.
+- **Tooltip**: a polite live region (`role="status"`) in the chart root
+  announces the active data point to a screen reader. The visible tooltip is
+  hidden from assistive technology.
+- **Motion**: `isAnimationActive` defaults to off when the person prefers
+  reduced motion.
+
+If your use case requires tracking and analytics for this component, it is good
+practice to add a **persistent**, **unique** id:
+
+```tsx
+const PERSISTENT_ID = "visitors-per-month-chart";
+
+export const Example = () => (
+  <BarChart
+    id={PERSISTENT_ID}
+    aria-label="Visitors per month"
+    data={[{ month: "Jan", desktop: 186 }]}
+    xAxisKey="month"
+    series={["desktop"]}
+    config={{ desktop: { label: "Desktop" } }}
+  />
+);
+```
+
+#### Keyboard navigation
+
+- `Tab`: moves focus to the chart.
+- `ArrowLeft` and `ArrowRight`: move between the data points and show the
+  tooltip. With `orientation="horizontal"`, they do not move.
+- `ArrowDown` and `ArrowUp`: with `orientation="horizontal"`, move to the next
+  and the previous category and show the tooltip.
+- `Enter`: hides the tooltip, and shows it again.
+- `Escape`: hides the tooltip while the chart has focus. The event stops there,
+  so a parent such as a dialog does not close with the same key press. The next
+  arrow key or pointer move shows the tooltip again.
+- `Space`: calls `onDataPointClick` for the data point whose tooltip is open. It
+  works only when `onDataPointClick` is set.
+
+## API reference
+
+<PropsTable id="BarChart" />
+
+## Testing your implementation
+
+These examples demonstrate how to test your implementation when using BarChart
+within your application. As the component's internal functionality is already
+tested by Nimbus, these patterns help you verify your integration and
+application-specific logic.
+
+Recharts needs a measured container to draw the marks, and JSDOM has no layout.
+In unit tests, test what your code controls: the legend, the series labels, the
+loading state and the empty state. Test the drawn marks in a browser test.
+
+{{docs-tests: bar-chart.docs.spec.tsx}}
+
+## Resources
+
+- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-charts-barchart--docs)
+- [Recharts](https://recharts.github.io/)

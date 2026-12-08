@@ -33,9 +33,10 @@ function run(script, env = {}) {
 // here to the new measured size. The nimbus baseline was raised when the
 // Markdown component bundled react-markdown/remark-gfm/remend (~+14.6%). It was
 // raised again when the nimbus-tokens types started to resolve, which made the
-// internal theme token declaration files more exact (~+1%).
+// internal theme token declaration files more exact (~+1%). It was raised
+// again when the six chart components and the `Chart` parts were added (~+6.5%).
 const VALID_BASELINE = JSON.stringify({
-  "@commercetools/nimbus": { dist: 21813790 },
+  "@commercetools/nimbus": { dist: 23231137 },
   "@commercetools/nimbus-icons": { dist: 4902452 },
   "@commercetools/nimbus-tokens": { dist: 418031 },
 });

@@ -1,0 +1,323 @@
+---
+id: Components-Chart
+title: Chart
+exportName: Chart
+description:
+  Parts to build a custom chart, for example bars and a line in one chart.
+lifecycleState: Beta
+order: 999
+menu:
+  - Components
+  - Charts
+  - Chart
+tags:
+  - component
+  - chart
+  - composition
+  - combined chart
+  - data visualization
+---
+
+## Overview
+
+Use `Chart` when the ready-made charts do not fit, for example when you want
+bars and a line in one chart. `Chart` is a set of parts that you put together.
+Colors, labels, tooltip, legend, and the loading and empty states are the same
+as in the other charts.
+
+> [!NOTE]\
+> `Chart` is in **beta**. Its API may still change in future minor versions.
+
+For one bar, line or area chart, use `BarChart`, `LineChart` or `AreaChart`.
+They are simpler. Pie, radar and radial charts cannot be composed.
+
+### Parts
+
+- `Chart.Root`: the container. It takes the rows, the label and color of each
+  series, and the accessible name.
+- `Chart.Plot`: the drawing area inside the root. It can show stacked series as
+  100 percent.
+- `Chart.Grid`, `Chart.XAxis` and `Chart.Tooltip`: grid lines, the x axis and
+  the tooltip.
+- `Chart.YAxis`: the value labels of the y axis.
+- `Chart.ReferenceLine` and `Chart.ReferenceArea`: a line or a
+  shaded range at a fixed value. Each one has a label.
+- `Chart.Bar`, `Chart.Line` and `Chart.Area`: the series, drawn in any mix. Each
+  part has options for its shape, its labels and its colors.
+
+### Resources
+
+[W3C WAI: Complex images](https://www.w3.org/WAI/tutorials/images/complex/)
+
+## Variables
+
+### Bars and a line
+
+Each series part names its data key. Its color and label come from the config of
+the root, so the chart and its legend always match.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", orders: 186, trend: 150 },
+    { month: "Feb", orders: 305, trend: 220 },
+    { month: "Mar", orders: 237, trend: 260 },
+    { month: "Apr", orders: 273, trend: 240 },
+    { month: "May", orders: 209, trend: 230 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Orders and trend per month"
+      data={data}
+      config={{
+        orders: { label: "Orders", palette: "ctviolet" },
+        trend: { label: "Trend", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Bar dataKey="orders" />
+        <Chart.Line dataKey="trend" />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Stacked bars and an area
+
+Set `stacked` on `Chart.Bar` or `Chart.Area` to put those series on top of each
+other.
+
+```jsx live
+const App = () => {
+  const data = [
+    { month: "Jan", desktop: 186, mobile: 80 },
+    { month: "Feb", desktop: 305, mobile: 200 },
+    { month: "Mar", desktop: 237, mobile: 120 },
+    { month: "Apr", desktop: 273, mobile: 190 },
+  ];
+  return (
+    <Chart.Root
+      aria-label="Visitors per month, stacked"
+      data={data}
+      config={{
+        desktop: { label: "Desktop", palette: "ctviolet" },
+        mobile: { label: "Mobile", palette: "orange" },
+      }}
+    >
+      <Chart.Plot>
+        <Chart.Grid />
+        <Chart.XAxis dataKey="month" />
+        <Chart.Tooltip />
+        <Chart.Area dataKey="desktop" stacked />
+        <Chart.Area dataKey="mobile" stacked />
+      </Chart.Plot>
+    </Chart.Root>
+  );
+};
+```
+
+### Y axis and number formats
+
+`Chart.YAxis` shows the value labels of the y axis. The axis is not drawn unless
+the developer adds it inside the plot.
+
+The developer can set how many labels the axis aims for. The axis may draw a
+slightly different number, so that the labels are round numbers. The width of
+the axis follows the longest label, so no label is cut off.
+
+The developer can also set number formats for the whole chart:
+
+- **Value format**: the numbers in the tooltip, the y axis labels, and the text
+  that a screen reader announces. For example, a currency sign and no decimals.
+- **Category format**: the labels on the x axis. The first and last label are
+  always drawn.
+- **Tooltip label format**: the label at the top of the tooltip, for example a
+  readable date. It also changes the text that a screen reader announces. It
+  does not change the x axis labels.
+
+Without a value format, numbers use the default number format of the user's
+locale.
+
+### 100 percent stacks
+
+With `stackMode` set to `"percent"` on `Chart.Plot`, each category adds up to
+the full height of the chart. The chart then shows how each category is split
+between its series. The y axis shows percent labels, so add `Chart.YAxis` to
+show them. Set `stacked` on each `Chart.Area` or `Chart.Bar` that belongs to the
+stack.
+
+### Bar size and corners
+
+`barSize` sets the thickness of each bar. `barRadius` rounds the corners of the
+bars. In a stack, only the outer ends of the stack are rounded. This assumes
+that the stacked bars are the first and the last series of the chart.
+
+### Value and category labels
+
+`showValueLabels` writes the value on each bar, or above each point of a line.
+`showCategoryLabels` writes the category name in the same place. Set
+`categoryKey` to the data field that holds the name, for example the month. The
+value format of the chart formats the values.
+
+### Colors by category and negative values
+
+`colorByCategory` colors each bar with the color of its category, instead of one
+color for the series. The `series` of the chart then list the categories, so the
+legend shows them. Use it with one series.
+
+`negativePalette` sets the color of the bars that are below zero. It takes
+priority over `colorByCategory` for those bars. The legend does not list this
+color. The bar also sits below the zero line, so color is not the only signal.
+
+### Line curves and dots
+
+`curve` sets how the line joins its points. `"monotone"` is smooth and does not
+go past the data values. It is the default. `"linear"` joins the points with
+straight lines, and `"step"` draws steps. `showDots` draws a dot at each point,
+and `dotSize` sets the radius of the dots. `connectNulls` joins the line across
+missing values, instead of leaving a gap.
+
+### Custom marks on a line
+
+`renderDot` draws your own mark at each point of a line, instead of the default
+dot. Return `null` to draw nothing at a point. The mark is decorative. Assistive
+technology skips it, it does not react to the pointer, and it cannot get focus.
+Do not use color as the only signal. Show any information of the mark in the
+tooltip or the legend too.
+
+### Area fill
+
+`areaFill` sets the fill of an area. The default is a gradient. It fades from
+the series color at the line to almost transparent at the baseline. `"solid"` is
+one flat, lighter color of the series. `curve` and `connectNulls` on
+`Chart.Area` work as they do on `Chart.Line`.
+
+### Legend icons
+
+Set `icon` on a series in `config` to show an icon in the legend and the
+tooltip, in place of the color swatch. The icon takes the series color. The text
+label stays, so the icon is never the only signal.
+
+### Reference marks
+
+`Chart.ReferenceLine` draws a dashed line at one value, for example a target. Set
+`y` for a horizontal line at a value of the y axis. Set `x` for a vertical line at
+a category of the x axis. A line outside the range of the axis is not drawn.
+
+`Chart.ReferenceArea` shades a range behind the series, for example a goal range.
+Set `y1` and `y2` for a range of the y axis, `x1` and `x2` for a range of
+categories, or both. The bars and lines are drawn in front of the area.
+
+`label` is required on both parts, for example `"Target"` or `"Goal range"`. The
+text is drawn next to the line or inside the area. So the meaning is never only a
+dash or a color.
+
+### Plot margin, grid and axis lines
+
+`margin` on `Chart.Plot` sets the space around the plot, in pixels. The left and
+right sides have 12 px by default. Leave space for labels at the top, or for a
+wide axis label.
+
+`vertical` on `Chart.Grid` adds vertical grid lines. It is off by default.
+`horizontal` on `Chart.Grid` controls the horizontal grid lines. They are on by
+default. Set it to `false` to hide them.
+
+`showAxisLine` draws the line of an axis, and `showTickLine` draws its tick
+marks. Both are off by default on `Chart.XAxis` and `Chart.YAxis`.
+
+### Legend position
+
+`legendPosition` puts the legend above the plot with `"top"`, or below it with
+`"bottom"`. The default is `"bottom"`. Every chart accepts this option too. The
+legend is shown for two or more series. With one series, set `showLegend` to show
+it. The position applies only when the legend is shown.
+
+### Tooltip content and appearance
+
+`tooltipIndicator` sets the mark in front of each row of the tooltip. The mark is
+a color `"swatch"` (the default), a `"line"`, a `"dashed"` line, or `"none"`. An
+icon from `config` replaces the mark, unless the value is `"none"`. The series
+label stays in every case, so color is not the only signal.
+
+`showTooltipLabel` shows or hides the label at the top of the tooltip, for example
+the month. It is on by default. When it is off, a screen reader still announces
+the label.
+
+`showTooltipCursor` shows or hides the cursor, which is the highlight of the
+active category while the tooltip is open. It is on by default.
+
+`renderTooltipContent` replaces the label and the rows inside the tooltip box with
+your own content. Screen readers still hear the default text. Your content is
+hidden from assistive technology, so it must not hold anything that is not also
+in the data.
+
+Set these options on `Chart.Root` for the whole chart, or on `Chart.Tooltip` for
+one tooltip. A value on `Chart.Tooltip` overrides the same option of `Chart.Root`.
+Every chart accepts these options, not only `Chart.Root`.
+
+## Interaction
+
+People can use the chart with a pointer or with a keyboard.
+
+- **Pointer**: Move the pointer over a bar or a point to see its values in the
+  tooltip. When the pointer leaves the chart, no tooltip is shown.
+- **Keyboard**: Tab moves focus to the chart. ArrowLeft and ArrowRight move
+  between the data points and show the tooltip. Enter shows and hides the
+  tooltip. Escape hides the tooltip. The next arrow key or pointer move shows it
+  again.
+
+A developer sets them up:
+
+- **Click action**: A click on a bar, line or area can start an action. Space
+  does the same for the active data point, so keyboard users can start it too.
+  Do not make a click the only way to reach an action.
+- **Default point**: The tooltip of one data point can be open when the chart
+  loads. Screen readers announce that point.
+- **Highlight**: One bar can have a dashed outline and a slightly lighter fill.
+  The highlight is only visual. It does not open the tooltip, and screen readers
+  do not announce it.
+
+## Guidelines
+
+### Best practices
+
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
+- Keep the number of series low. In a chart with several lines, set
+  `strokeDasharray` on `Chart.Line`, so color is not the only signal.
+- Leave out `Chart.Grid` or `Chart.Tooltip` to hide them.
+- Show any information of a custom mark (`renderDot`) in the tooltip or the
+  legend too.
+
+### When to use
+
+> [!TIP]\
+> Use `Chart` for a chart that mixes bars, lines and areas, for example values
+> and their trend.
+
+> [!CAUTION]\
+> Do not use `Chart` for one bar, line or area chart. Use `BarChart`,
+> `LineChart` or `AreaChart`, which need less code.
+
+## Accessibility
+
+- Every chart needs an `aria-label` on `Chart.Root`.
+- Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
+  the data points and show the tooltip. Enter hides the tooltip and shows it
+  again.
+- A polite live region announces the values of the active data point to a screen
+  reader.
+- The legend is always shown for two or more series, so color is never the only
+  way to tell series apart.
+- Chart colors are the palette solids that Nimbus verifies with APCA.
+- A custom mark from `renderDot` is decorative. Assistive technology skips it.
+- A legend icon is hidden from assistive technology. The text label names the
+  series.
+- A reference line or area needs a `label`, so its meaning is never only a dash
+  or a color.
+- Custom tooltip content from `renderTooltipContent` is hidden from assistive
+  technology. A screen reader hears the default text of the tooltip.

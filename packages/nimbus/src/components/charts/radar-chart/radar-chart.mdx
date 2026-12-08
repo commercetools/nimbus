@@ -1,0 +1,316 @@
+---
+id: Components-RadarChart
+title: Radar chart
+exportName: RadarChart
+description: Compares measures of one or more series as polygons on spokes.
+lifecycleState: Beta
+order: 999
+menu:
+  - Components
+  - Charts
+  - Radar chart
+tags:
+  - component
+  - chart
+  - radar
+  - spider
+  - polygon
+  - comparison
+  - data visualization
+---
+
+## Overview
+
+Use `RadarChart` to compare several measures of one or more series, for example
+the skills of two players. Each measure is a spoke around the center, and each
+series is a polygon that connects its values on the spokes.
+
+> [!NOTE]\
+> `RadarChart` is in **beta**. Its API may still change in future minor versions.
+
+A chart is given the rows of data, the field that names each spoke (`xAxisKey`),
+the series to draw, and a label and color for each series. It fills the width of
+its container and has a default aspect ratio. The look is minimal: a light polar
+grid, polygons with a low-opacity fill and a full-color outline, and a tooltip
+with the values of one data point.
+
+### Resources
+
+[W3C WAI: Complex images](https://www.w3.org/WAI/tutorials/images/complex/)
+
+## Variables
+
+### One series
+
+A chart with one series does not show a legend by default. Set `showLegend` to
+show it.
+
+```jsx live
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills of player Alpha"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha"]}
+      config={{ alpha: { label: "Alpha", palette: "ctviolet" } }}
+    />
+  );
+};
+```
+
+### Several series
+
+With two or more series the legend is always shown. Each series has a `label`
+and an optional `palette` in `config`. Each series is a polygon with a
+low-opacity fill and a full-color outline, so overlapping polygons stay
+readable.
+
+```jsx live
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Grid
+
+The polar grid (rings and spokes) is shown by default. Set `showGrid={false}` to
+hide it when the values are easy to read from the tooltip.
+
+```jsx live
+const App = () => {
+  const data = [
+    { skill: "Speed", alpha: 120, beta: 80 },
+    { skill: "Power", alpha: 98, beta: 130 },
+    { skill: "Range", alpha: 86, beta: 100 },
+    { skill: "Skill", alpha: 99, beta: 90 },
+    { skill: "Focus", alpha: 85, beta: 110 },
+  ];
+  return (
+    <RadarChart
+      aria-label="Skills by player, without grid"
+      data={data}
+      xAxisKey="skill"
+      series={["alpha", "beta"]}
+      showGrid={false}
+      config={{
+        alpha: { label: "Alpha", palette: "ctviolet" },
+        beta: { label: "Beta", palette: "orange" },
+      }}
+    />
+  );
+};
+```
+
+### Grid options
+
+The grid options
+apply only when the grid is shown, so `showGrid` must be `true`.
+
+Set `gridShape` to change the shape of the rings. The default, `"polygon"`,
+draws rings that follow the spokes. Set it to `"circle"` for round rings. Use
+circles when the grid should look round.
+
+Set `showRadialLines` to `false` to hide the lines from the center to each spoke
+label. Use it when those lines add clutter and the spoke labels are still easy
+to find.
+
+Set `gridFill` to `true` to fill the area inside the grid with the color of the
+first series, at a low opacity. Use it when the grid itself should look like a
+filled area.
+
+Set `gridRadii` to the radius of each ring in pixels, for example `[40, 90]` for
+two rings. Without it, the grid draws its default rings. The radii do not change
+when the chart is resized, so use this when the rings need fixed sizes.
+
+### Dots and polygon fill
+
+Set `showDots` to `true` to draw a dot at each corner of each polygon. Each dot
+has the color of its series. Use dots when the reader must see where each value
+sits on its spoke.
+
+`dotSize` sets the radius of the dots in pixels. It works with `showDots`.
+
+`polygonFillOpacity` sets how strong the fill of each polygon is. Use a number
+from `0` to `1`. The default is `0.3`. Use `0` to show only the outline. A value
+below `0` or above `1` is set to the nearest limit. Lower the fill when several
+polygons overlap and their outlines must stay easy to see.
+
+### Radius axis
+
+Set `showRadiusAxis` to show value labels along one spoke. Use it when the
+reader needs the size of the values, not only the shape. The labels use the
+value format of the chart, which is set with `valueFormatter`.
+
+`radiusAxisAngle` moves the axis. The angle is in degrees. It is measured
+counterclockwise from the horizontal line to the right of the center. The
+default is `60`. At `0` the axis runs flat to the right. Change the angle when
+the labels overlap the data.
+
+### Custom spoke labels
+
+Set `renderCategoryLabel` to draw your own label for each spoke. Your label
+replaces the default spoke text. Use it, for example, to show the spoke names in
+upper case. Return `null` to draw nothing for a spoke.
+
+The label is decorative. Nimbus hides it from assistive technology, and it has
+no pointer events and no focus. Do not use color as the only signal. The spoke
+names stay in the tooltip. Any information that the label shows must also be in
+the tooltip or the legend.
+
+### Tooltip and legend options
+
+Every chart accepts these options.
+
+- `legendPosition` puts the legend above the plot (`"top"`) or below it
+  (`"bottom"`, the default). It has an effect only when the legend is shown.
+- `tooltipIndicator` sets the mark in front of each row of the tooltip: a color
+  swatch (`"swatch"`, the default), a line, a dashed line, or no mark
+  (`"none"`). The label of each series always stays, so color is not the only
+  signal. An icon in `config` replaces the mark, unless the value is `"none"`.
+- `showTooltipLabel` shows the label at the top of the tooltip (default `true`).
+  With `false`, the label is hidden, but a screen reader still announces it.
+- `renderTooltipContent` draws your own content in the tooltip box, instead of
+  the label and the rows. A screen reader still hears the default text. The
+  custom content is hidden from assistive technology, so do not put anything in
+  it that is not also in the data. Because it replaces the rows,
+  `tooltipIndicator` has no effect while it is set.
+- `showTooltipCursor` shows the cursor (the highlight of the active category)
+  while the tooltip is active (default `true`). Check the result in your chart.
+
+### States
+
+Set `isLoading` to show a placeholder while the data loads. An empty `data`
+array shows the text "No data to display".
+
+```jsx live
+const App = () => (
+  <Stack direction="column" gap="400">
+    <RadarChart
+      aria-label="Loading chart"
+      data={[]}
+      xAxisKey="skill"
+      series={["alpha"]}
+      config={{ alpha: { label: "Alpha" } }}
+      isLoading
+    />
+    <RadarChart
+      aria-label="Empty chart"
+      data={[]}
+      xAxisKey="skill"
+      series={["alpha"]}
+      config={{ alpha: { label: "Alpha" } }}
+    />
+  </Stack>
+);
+```
+
+### Spokes
+
+`xAxisKey` is the data field that names each spoke. Each row of `data` is one
+spoke. A polygon needs at least three spokes: with two spokes a series looks
+like a line, and with one spoke like a point. Every key in `series` must exist
+in `config`; a key that is missing there is skipped.
+
+### Number and label formats
+
+Use these formats to change the text of the chart. `categoryFormatter` changes
+the labels of the spokes, for example to upper case. `valueFormatter` changes
+the numbers in the tooltip, in the labels of the radius axis when it is shown,
+and in the text that a screen reader announces. `tooltipLabelFormatter` changes
+the label at the top of the tooltip and the label in the text that a screen
+reader announces. It does not change the spoke labels; use `categoryFormatter`
+for those. The legend shows only the series names, so it does not change.
+
+## Colors
+
+Each series has a color. Choose it with the name of a palette in `config`, for
+example `"ctviolet"` or `"orange"`. Only the 23 chart palettes are accepted:
+blue, bronze, brown, crimson, ctviolet, cyan, gold, grass, gray, green, indigo,
+iris, jade, orange, pink, plum, purple, red, ruby, slate, teal, tomato, violet.
+
+Seven palettes are not available, because their solid color is light and has a
+black contrast color: amber, lime, mint, sky, yellow, ctyellow and ctteal.
+
+When a series has no `palette`, it gets the next palette of the default order:
+ctviolet, orange, teal, crimson, blue, grass, plum, bronze, cyan, red and slate.
+A chart with more than 11 series uses the same order again from the start.
+
+A chart uses the solid color of the palette, the same color that Nimbus
+components use as their main color. Nimbus verifies these colors with APCA.
+Color is never the only way to tell series apart: the legend and the tooltip
+name each one.
+
+## Interaction
+
+- **Pointer:** Move the pointer over the chart to see the values of one data
+  point in the tooltip. The tooltip hides when the pointer or the focus leaves
+  the chart.
+- **Keyboard:** Press the arrow keys to move between the measures. Press Escape
+  to hide the tooltip. It shows again when the person presses an arrow key or
+  moves the pointer.
+- **Click:** A click on the chart can start an action for the active data point,
+  the one whose tooltip is open. Do not make the click the only way to reach
+  that action. Offer it in a second way too, such as a button or a list.
+
+## Guidelines
+
+### Best practices
+
+- Write an `aria-label` that says what the chart shows and for which period, or
+  point `aria-labelledby` at a visible heading that does.
+- Keep the number of series low. The default order has 11 palettes that are easy
+  to tell apart; more series reuse colors.
+- Use short, clear labels. They appear in the legend and the tooltip.
+- Do not rely on color alone. Keep the legend visible so series are told apart
+  by their labels.
+
+### When to use
+
+> [!TIP]\
+> Use `RadarChart` to compare the profile of a few series over 3 to 8 measures
+> that use the same scale.
+
+> [!CAUTION]\
+> Do not use `RadarChart` for measures with different scales or units, for fewer
+> than 3 measures, or when readers must read exact values (use a bar chart).
+
+## Accessibility
+
+- Every chart needs an `aria-label` that says what the chart shows, for example
+  "Skills by player".
+- Keyboard: Tab moves focus to the chart. ArrowLeft and ArrowRight move between
+  the data points and show the tooltip. Enter hides the tooltip and shows it
+  again.
+- A polite live region announces the values of the active data point to a screen
+  reader.
+- The legend is always shown for two or more series, so color is never the only
+  way to tell series apart. `showLegend` only matters for a chart with one
+  series.
+- The draw animation is off by default when the person prefers reduced motion.
+  Use `isAnimationActive` to set it yourself.
