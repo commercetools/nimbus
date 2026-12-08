@@ -37,14 +37,14 @@ export const CodeBlockCopyTrigger = (props: CodeBlockCopyTriggerProps) => {
       setIsCopied(error === undefined);
       setResultCount((count) => count + 1);
       if (error === undefined) {
-        announce(msg.format("copied"));
+        announce(msg.format("copied"), timeout);
         onCopy?.();
       } else {
-        announce(msg.format("copyFailed"));
+        announce(msg.format("copyFailed"), timeout);
         onCopyError?.(error);
       }
     },
-    [announce, msg, onCopy, onCopyError]
+    [announce, msg, onCopy, onCopyError, timeout]
   );
 
   // Fallback when the Clipboard API is missing or blocked: react-use copies
@@ -67,15 +67,12 @@ export const CodeBlockCopyTrigger = (props: CodeBlockCopyTriggerProps) => {
     );
   }, [fallbackState, reportResult]);
 
-  // Reset the icon and clear the live region after `timeout`
+  // Reset the icon after `timeout`. Root clears the live region.
   useEffect(() => {
     if (resultCount === 0) return;
-    const id = setTimeout(() => {
-      setIsCopied(false);
-      announce("");
-    }, timeout);
+    const id = setTimeout(() => setIsCopied(false), timeout);
     return () => clearTimeout(id);
-  }, [resultCount, timeout, announce]);
+  }, [resultCount, timeout]);
 
   // Copies a string, not the DOM text, so line numbers, prompts and markers
   // are never included. Browser APIs are used only on press.

@@ -56,8 +56,12 @@ export type CodeBlockContextValue = {
   getCopyText: () => string;
   /** The id of the scrollable code element, for `aria-controls`. */
   contentId: string;
-  /** Writes a message to the polite live region of the block. */
-  announce: (message: string) => void;
+  /**
+   * Writes a message to the polite live region of the block and clears it
+   * after `clearAfter` milliseconds. A newer message replaces it and restarts
+   * the timer.
+   */
+  announce: (message: string, clearAfter: number) => void;
 };
 
 /**

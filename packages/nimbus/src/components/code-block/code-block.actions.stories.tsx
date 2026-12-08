@@ -400,7 +400,96 @@ export const CopyResetsAfterTimeout: Story = {
       await waitFor(() => expect(button.innerHTML).toBe(idleIcon), {
         timeout: 1500,
       });
-      await expect(getLiveRegion(canvasElement)).toHaveTextContent("");
+      // Root clears the live region with its own timer.
+      await waitFor(() =>
+        expect(getLiveRegion(canvasElement)?.textContent).toBe("")
+      );
+    });
+  },
+};
+
+/**
+ * A trigger that unmounts after copying (here through `onCopy`), so that its
+ * own timers stop.
+ */
+const TriggerHiddenAfterCopy = () => {
+  const [isShown, setIsShown] = useState(true);
+  return (
+    <CodeBlock.Root code={sample} language="js">
+      <CodeBlock.Content>
+        {isShown && (
+          <CodeBlock.Actions>
+            <CodeBlock.CopyTrigger
+              timeout={500}
+              onCopy={() => setIsShown(false)}
+            />
+          </CodeBlock.Actions>
+        )}
+      </CodeBlock.Content>
+    </CodeBlock.Root>
+  );
+};
+
+/**
+ * The live region is cleared after `timeout` also when the trigger unmounts
+ * first, so "Copied" does not stay in the block.
+ */
+export const CopyMessageClearsAfterTriggerUnmounts: Story = {
+  beforeEach: withCapturedClipboard,
+  render: () => <TriggerHiddenAfterCopy />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step("Copying announces and hides the trigger", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Copy code" }));
+      await waitFor(() => expect(canvas.queryByRole("button")).toBeNull());
+      await expect(getLiveRegion(canvasElement)).toHaveTextContent("Copied");
+    });
+
+    await step("After 500ms the live region is empty", async () => {
+      await waitFor(
+        () => expect(getLiveRegion(canvasElement)?.textContent).toBe(""),
+        { timeout: 1500 }
+      );
+    });
+  },
+};
+
+/**
+ * With two triggers in one block, the timer of the first copy does not clear
+ * the message of a later copy: a new message restarts the timer.
+ */
+export const NewerCopyMessageIsKept: Story = {
+  beforeEach: withCapturedClipboard,
+  render: () => (
+    <CodeBlock.Root code={sample} language="js">
+      <CodeBlock.Header>
+        <CodeBlock.Actions>
+          <CodeBlock.CopyTrigger timeout={300} aria-label="Copy fast" />
+          <CodeBlock.CopyTrigger timeout={5000} aria-label="Copy slow" />
+        </CodeBlock.Actions>
+      </CodeBlock.Header>
+      <CodeBlock.Content />
+    </CodeBlock.Root>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const fast = canvas.getByRole("button", { name: "Copy fast" });
+    const slow = canvas.getByRole("button", { name: "Copy slow" });
+    const idleIcon = fast.innerHTML;
+
+    await step("Both triggers copy, one after the other", async () => {
+      await userEvent.click(fast);
+      await waitFor(() => expect(fast.innerHTML).not.toBe(idleIcon));
+      await userEvent.click(slow);
+      await waitFor(() => expect(slow.innerHTML).not.toBe(idleIcon));
+    });
+
+    await step("The first timer ends; the later message stays", async () => {
+      await waitFor(() => expect(fast.innerHTML).toBe(idleIcon), {
+        timeout: 1500,
+      });
+      await expect(getLiveRegion(canvasElement)).toHaveTextContent("Copied");
     });
   },
 };

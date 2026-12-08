@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useDisclosureState } from "react-stately";
 import { useSlotRecipe } from "@chakra-ui/react/styled-system";
 import { VisuallyHidden } from "@/components/visually-hidden/visually-hidden";
@@ -90,12 +90,32 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
 
   // `count` re-keys the message node, so an identical message (a second copy)
   // is announced again.
-  const [announcement, setAnnouncement] = useState({ message: "", count: 0 });
+  const [announcement, setAnnouncement] = useState({
+    message: "",
+    count: 0,
+    clearAfter: 0,
+  });
   const announce = useCallback(
-    (message: string) =>
-      setAnnouncement((previous) => ({ message, count: previous.count + 1 })),
+    (message: string, clearAfter: number) =>
+      setAnnouncement((previous) => ({
+        message,
+        count: previous.count + 1,
+        clearAfter,
+      })),
     []
   );
+
+  // Root owns the timer that clears the message, so a newer message cancels
+  // it, and the message is still cleared when the part that announced it
+  // unmounts.
+  useEffect(() => {
+    if (announcement.message === "") return;
+    const id = setTimeout(
+      () => setAnnouncement((previous) => ({ ...previous, message: "" })),
+      announcement.clearAfter
+    );
+    return () => clearTimeout(id);
+  }, [announcement]);
 
   const isCollapsible =
     maxLines !== undefined && maxLines >= 0 && lines.length > maxLines;
