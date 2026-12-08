@@ -1,5 +1,9 @@
 # @commercetools/nimbus-tokens
 
+## 3.10.0
+
+No changes in this release.
+
 ## 3.9.0
 
 ### Patch Changes
