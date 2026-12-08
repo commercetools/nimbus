@@ -1,5 +1,115 @@
 # @commercetools/nimbus
 
+## 3.10.0
+
+### Minor Changes
+
+- [#2160](https://github.com/commercetools/nimbus/pull/2160)
+  [`e77ddbb`](https://github.com/commercetools/nimbus/commit/e77ddbb7d0a66c4fd7263c36d3656db56847278b)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `DataTable`: new
+  `draggableKeys` prop to choose which rows can be dragged. Without it, every
+  row stays draggable.
+
+  - Rows outside the set have no visible drag handle. Screen readers still find
+    a disabled drag button labelled "Row cannot be reordered".
+  - Rows outside the set stay reachable with the arrow keys, keep `onRowAction`,
+    and accept drops.
+  - Custom row render functions receive a new `isDragDisabled` field.
+  - In development, a warning is logged when `draggableKeys` is used with
+    `selectionMode`, with expandable rows, or without `dragAndDropHooks`. The
+    first two combinations are not supported.
+  - The drag column is padded like the selection column. It is wider than before
+    and follows the table `size`.
+  - The grab cursor shows on the drag handle only, not on the whole row.
+  - In Firefox, header cells follow the height of their content, also when a
+    header text wraps onto two lines.
+  - In Safari, a row that is highlighted after a drag and drop is cleared when
+    the pointer moves. Before, it stayed highlighted until the pointer entered
+    and left it.
+
+- [#2169](https://github.com/commercetools/nimbus/pull/2169)
+  [`87a6a8c`](https://github.com/commercetools/nimbus/commit/87a6a8c4a35427ff138101ee69b42e685830f794)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `DataTable`: new `apiRef`
+  prop with `scrollToRow(key, options)` and `getScrollContainer()`. Use it to
+  scroll a row into view from your own code. The `ref` prop still points to the
+  root element.
+
+  - `align` is `"start"`, `"center"`, `"end"` or `"nearest"` (default). The
+    header never covers the row, and the first and last rows stop at the edges.
+  - `behavior` is `"auto"` (instant, default) or `"smooth"`. `"smooth"` scrolls
+    instantly when the user prefers reduced motion.
+  - The Promise resolves `true` when the row is at its final position. It
+    resolves `false` for a key that is not a shown row: an unknown key, a row
+    hidden by `search`, or a nested child row. It also resolves `false` when the
+    row is not in place when the scrolling ends: the user scrolled, the table
+    cannot scroll, or the row moved or was removed during a smooth scroll.
+  - The Promise rejects with an `AbortError` when a newer call replaces it or
+    the table unmounts. Ignore this error in your `catch`.
+  - React Aria's focused row is always set. Keyboard focus moves to the row only
+    with `focus: true`. A disabled row is scrolled to, but focus does not
+    change. When focus is already inside the table, the focused row stays as it
+    is unless you pass `focus: true`.
+  - New exported types: `DataTableApi` and `DataTableScrollToRowOptions`.
+
+- [#2180](https://github.com/commercetools/nimbus/pull/2180)
+  [`69db456`](https://github.com/commercetools/nimbus/commit/69db45614864e30738d283030a804dab3695edbd)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `DataTable`: new
+  `stickyRows` prop. Rows whose ids are in the `Set` stay visible at the top or
+  bottom edge of the table when they are scrolled out of view.
+
+  - Several sticky rows stack in row order, below the header at the top and at
+    the bottom edge, without overlap. A row that is pinned and sticky is first
+    in the top stack.
+  - Sticky rows need `maxHeight`, as the sticky header does. Without it no row
+    is sticky, and in development a warning says so. A warning also appears when
+    the sticky rows are together taller than half of the visible height.
+  - A sticky row has a slight background highlight. A row with a background of
+    its own keeps it. Use an opaque color, so rows that scroll under the sticky
+    row do not show through. A disabled sticky row keeps an opaque background
+    and dims its content.
+  - New `isSticky` field in `DataTableRowRenderProps`, for custom row render
+    functions.
+  - With the keyboard, the focused row is kept clear of the header and of the
+    rows that are stuck.
+  - `apiRef.scrollToRow` keeps the row clear of the stuck rows. A sticky row
+    that is stuck is already in view, so the Promise resolves `true` without
+    scrolling.
+  - A drag can start from a stuck row. Pointer drops over the stuck rows follow
+    React Aria's default.
+  - A table with sticky rows draws its row dividers as cell borders
+    (`border-collapse: separate`), so a divider moves with a stuck row and the
+    rows that scroll under it do not show through. Other tables are not changed.
+  - Pass a new `Set` to change the sticky rows. Virtualized tables are not
+    covered.
+
+  The sticky header now has a higher stacking level (`z-index` 15, was 14), so
+  that it stays above stuck rows.
+
+### Patch Changes
+
+- [#2160](https://github.com/commercetools/nimbus/pull/2160)
+  [`e77ddbb`](https://github.com/commercetools/nimbus/commit/e77ddbb7d0a66c4fd7263c36d3656db56847278b)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `createArrayHandlers`:
+  `onReorder` now places the moved items at the drop position when the drop
+  target is one of the moved items. Before, the items went to the end of the
+  list.
+
+- [#2180](https://github.com/commercetools/nimbus/pull/2180)
+  [`69db456`](https://github.com/commercetools/nimbus/commit/69db45614864e30738d283030a804dab3695edbd)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `DataTable`: in Safari on
+  macOS, a table with `maxHeight` now scrolls while a row is dragged near its
+  top or bottom edge, as it does in Chrome and Firefox, so a row can be dropped
+  at a place that was out of view. Before, the table scrolled down to the end
+  and did not scroll back up.
+
+- [#2217](https://github.com/commercetools/nimbus/pull/2217)
+  [`dfc3172`](https://github.com/commercetools/nimbus/commit/dfc31726a7ac1b98c2eab61c27381a70117545ac)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - Update runtime
+  dependencies: `@chakra-ui/react` and `@chakra-ui/cli` 3.37.0 → 3.38.0,
+  `react-hotkeys-hook` 5.3.3 → 5.4.0, `is-hotkey` 0.2.0 → 0.2.1 and `remend`
+  1.4.0 → 1.5.1. The `@chakra-ui/react` peer dependency range is `^3.38.0` now,
+  so consumers should use that version or newer.
+
 ## 3.9.0
 
 ### Minor Changes
