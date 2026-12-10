@@ -203,7 +203,15 @@ overrides:
   "lodash@<4.18.0": ">=4.18.0"
   "lodash-es@<4.18.0": ">=4.18.0"
   "ajv@>=8.0.0 <8.18.0": ">=8.18.0"
-  "minimatch@>=10.0.0 <10.2.3": ">=10.2.3"
+  # >=11.0.10 fixes GHSA-3924-r96c-gp9w (CVE-2026-141514, proto key bypasses
+  # cache-key weighting). Every parent that asks for 10.x or ^11.0.5 allows it.
+  "minimatch@>=10.0.0 <11.0.10": ">=11.0.10"
+  # >=7.6.6 fixes GHSA-vr58-973w-rrxh (CVE-2026-137194, unbounded recursion in
+  # Any.fromObject) and GHSA-85hq-9rm8-3w8q (CVE-2026-137193, malformed input
+  # decoded across message boundaries). onnxruntime-web asks for ^7.2.4, which
+  # allows it, but the lockfile held 7.6.5. Capped <8 so a later major is a
+  # deliberate change.
+  protobufjs: ">=7.6.6 <8"
   # >=7.29.1 clears the 7.x advisory cluster: GHSA-4cwx-7wf7-3272 and
   # GHSA-jr45-8vmc-qm54 (cross-user disclosure via degenerate / whitespaced
   # Cache-Control directives), GHSA-8xcm-r25x-g524 (downstream response
