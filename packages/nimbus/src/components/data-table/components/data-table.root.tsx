@@ -26,13 +26,20 @@ import type {
   TableSelectionContextValue,
   DataTableRowItem,
 } from "../data-table.types";
+import type { DataTableRegistry } from "../utils/registry.types";
 import {
   defaultGetRowKey,
   findRowKeyProblems,
   formatRowKeyProblems,
 } from "../utils/row-keys.utils";
 import { filterRows, hasExpandableRows, sortRows } from "../utils/rows.utils";
-import { useStableArray } from "../hooks";
+import {
+  useStableArray,
+  useStableKeySet,
+  useDevWarning,
+  useDataTableApi,
+  useStickyStacks,
+} from "../hooks";
 import { useLocalizedStringFormatter } from "@/hooks";
 import { dataTableMessagesStrings } from "../data-table.messages";
 import { DATA_TABLE_DEFAULT_SIZE } from "../utils/sizes.utils";
@@ -47,6 +54,7 @@ export const DataTableRoot = function DataTableRoot<
 >(props: DataTableProps<T>) {
   const {
     ref: forwardedRef,
+    apiRef,
     columns: columnsProp = [],
     rows: rowsProp = [],
     visibleColumns: visibleColumnsProp,
@@ -68,6 +76,8 @@ export const DataTableRoot = function DataTableRoot<
     onRowClick,
     renderNestedContent,
     disabledKeys,
+    draggableKeys: draggableKeysProp,
+    stickyRows,
     onRowAction,
     isResizable,
     expandedRows: controlledExpandedRows,
@@ -97,6 +107,14 @@ export const DataTableRoot = function DataTableRoot<
   const ref = useObjectRef(mergeRefs(localRef, forwardedRef));
   const msg = useLocalizedStringFormatter(dataTableMessagesStrings);
   const selectRowLabel = msg.format("selectRow");
+
+  // What rows, header and columns tell `apiRef`. One object for the life of
+  // the table; writing to it re-renders nothing.
+  const [registry] = useState<DataTableRegistry>(() => ({
+    rowElements: new Map(),
+    headerElement: null,
+    tableState: null,
+  }));
 
   const size = sizeProp ?? DATA_TABLE_DEFAULT_SIZE;
   // Latches once the table has had `xl` at any render and stays set. The
@@ -308,7 +326,31 @@ export const DataTableRoot = function DataTableRoot<
     [filteredRows, nestedKey]
   );
   const hasExpandableContent = hasNestedKeyContent || !!renderNestedContent;
+  // Same keys, same set: a new iterable with the same keys on each render does
+  // not re-create the wrapped `dragAndDropHooks` or re-evaluate every row.
+  const draggableKeys = useStableKeySet(draggableKeysProp);
   const showExpandColumn = hasExpandableContent && allowsExpandColumn;
+
+  // `draggableKeys` is documented as unsupported together with selection and
+  // with expandable rows. `DataTable.Table` warns when `dragAndDropHooks` is
+  // missing, because only it receives that prop.
+  const hasDraggableKeys = draggableKeys !== undefined;
+  useDevWarning(
+    hasDraggableKeys && selectionMode !== "none",
+    "[Nimbus] DataTable: `draggableKeys` together with `selectionMode` is not supported. Remove `selectionMode`, or remove `draggableKeys`."
+  );
+  useDevWarning(
+    hasDraggableKeys && hasExpandableContent,
+    "[Nimbus] DataTable: `draggableKeys` together with expandable rows is not supported. Remove the nested rows or `renderNestedContent`, or remove `draggableKeys`."
+  );
+  // Rows only stick in a scroll area with a sticky header, which needs
+  // `maxHeight`. Without it no row is sticky, so say why.
+  const hasStickyRows = !!stickyRows && stickyRows.size > 0;
+  const hasMaxHeight = !!maxHeight;
+  useDevWarning(
+    hasStickyRows && !hasMaxHeight,
+    "[Nimbus] DataTable: `stickyRows` has no effect without `maxHeight`. Rows only stick in a scroll area with a sticky header. Set `maxHeight`, or remove `stickyRows`."
+  );
   // The single rule for whether the selection column exists. Header, cells
   // and the nested row's colSpan all read it, so they cannot disagree.
   const showSelectionColumn = selectionMode !== "none";
@@ -439,6 +481,9 @@ export const DataTableRoot = function DataTableRoot<
       selectRowLabel,
       isResizable,
       disabledKeys,
+      draggableKeys,
+      stickyRows,
+      registry,
       onRowActionRef,
       togglePin,
       onColumnsChangeRef,
@@ -472,6 +517,9 @@ export const DataTableRoot = function DataTableRoot<
       selectRowLabel,
       isResizable,
       disabledKeys,
+      draggableKeys,
+      stickyRows,
+      registry,
       togglePin,
       getRowKey,
     ]
@@ -499,6 +547,7 @@ export const DataTableRoot = function DataTableRoot<
       togglePin,
       selectRowLabel,
       getRowKey,
+      registry,
     }),
     [
       activeColumns,
@@ -517,8 +566,28 @@ export const DataTableRoot = function DataTableRoot<
       togglePin,
       selectRowLabel,
       getRowKey,
+      registry,
     ]
   );
+
+  useDataTableApi({
+    apiRef,
+    rootRef: localRef,
+    registry,
+    sortedRows,
+    getRowKey,
+    disabledKeys,
+  });
+
+  // Rows only stick in a scroll area with a sticky header, which needs
+  // `maxHeight` (see `DataTable.Body`).
+  useStickyStacks({
+    rootRef: localRef,
+    registry,
+    isEnabled: hasMaxHeight && hasStickyRows,
+    stickyRows,
+    sortedRows,
+  });
 
   const selectionContextValue: TableSelectionContextValue = useMemo(
     () => ({
@@ -543,6 +612,8 @@ export const DataTableRoot = function DataTableRoot<
       size={size}
       density={recipeDensity}
       maxH={maxHeight}
+      // Tables with sticky rows draw their dividers on the cells, see the recipe.
+      data-has-sticky-rows={hasMaxHeight && hasStickyRows ? "" : undefined}
       {...rest}
       asChild
     >

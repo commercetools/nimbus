@@ -17,7 +17,7 @@ describe("Separator - Basic rendering", () => {
     );
 
     const separator = screen.getByTestId("separator-test");
-    expect(separator).toHaveAttribute("role", "separator");
+    expect(screen.getByRole("separator")).toBe(separator);
   });
 
   it("renders horizontal separator by default", () => {

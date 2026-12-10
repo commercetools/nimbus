@@ -1,5 +1,6 @@
 import type { ReactNode, FC, Ref } from "react";
 import type { DataTableRowKeyResolver } from "./utils/row-keys.utils";
+import type { DataTableRegistry } from "./utils/registry.types";
 import type {
   SortDirection as RaSortDirection,
   TableHeaderProps as RaTableHeaderProps,
@@ -8,6 +9,7 @@ import type {
   RowProps as RaRowProps,
   CellProps as RaCellProps,
   Selection,
+  Key,
   DragAndDropHooks as RaDragAndDropHooks,
 } from "react-aria-components";
 import type {
@@ -129,6 +131,71 @@ export type DataTableDensity = "default" | "condensed";
  */
 export type DataTableSize = "sm" | "md" | "lg" | "xl";
 
+/**
+ * Options for `DataTableApi.scrollToRow`.
+ */
+export type DataTableScrollToRowOptions = {
+  /**
+   * Where the row ends up in the visible area, which starts below the header.
+   * `"nearest"` does not scroll when the row is already fully visible, and
+   * otherwise scrolls the shortest distance. The first and last rows stop at
+   * the edges of the scroll range. A sticky row that is stuck at an edge never
+   * scrolls, whatever `align` is, because it is already in view.
+   *
+   * @default "nearest"
+   */
+  align?: "start" | "center" | "end" | "nearest";
+  /**
+   * How the table scrolls. `"auto"` scrolls instantly. `"smooth"` scrolls
+   * instantly when the user prefers reduced motion.
+   *
+   * @default "auto"
+   */
+  behavior?: ScrollBehavior;
+  /**
+   * Also move keyboard focus to the row after the scroll. React Aria's focused
+   * key is always set, so the next Tab or arrow key starts at the row. Ignored
+   * for a disabled row.
+   *
+   * @default false
+   */
+  focus?: boolean;
+};
+
+/**
+ * The imperative handle that `DataTable` writes to `apiRef`.
+ */
+export type DataTableApi = {
+  /**
+   * Scrolls a row into view. Call it after the rows have rendered.
+   *
+   * Resolves `true` when the row is at its final position. Resolves `false`,
+   * without scrolling, for a key that is not a shown row: an unknown key, a row
+   * that `search` hides, or a nested child row. It also resolves `false` when
+   * `DataTable.Root` is used without `DataTable.Table`. It resolves `false`
+   * too, without moving focus, when the row is not in place when the scrolling
+   * ends: the user scrolled during a smooth scroll, the container does not
+   * scroll (a smooth scroll that does not move for 500ms gives up), or the row
+   * moved or was removed while the scroll ran.
+   *
+   * Rejects with a `DOMException` named `"AbortError"` when a newer call
+   * replaces it, and when the table unmounts. Ignore that error:
+   * `.catch((error) => { if (error.name !== "AbortError") throw error; })`.
+   *
+   * A disabled row is scrolled to, and the Promise resolves `true`, but focus
+   * does not change.
+   */
+  scrollToRow: (
+    key: string,
+    options?: DataTableScrollToRowOptions
+  ) => Promise<boolean>;
+  /**
+   * The element that scrolls: the same element as the `ref` of the component.
+   * `null` before the table has mounted.
+   */
+  getScrollContainer: () => HTMLDivElement | null;
+};
+
 export type DataTableCustomSettings = {
   icon?: ReactNode;
   label: ReactNode;
@@ -203,6 +270,10 @@ export type DataTableContextValue<T extends object = Record<string, unknown>> =
     pinnedRowIds: string[];
     selectRowLabel: string;
     disabledKeys?: Selection;
+    draggableKeys?: ReadonlySet<string>;
+    stickyRows?: Set<string>;
+    /** What `apiRef` needs from rows, header and cells. Stable across renders. */
+    registry: DataTableRegistry;
     onRowActionRef: React.RefObject<
       ((row: DataTableRowItem<T>) => void) | undefined
     >;
@@ -252,10 +323,46 @@ export type DataTableProps<T extends object = Record<string, unknown>> = Omit<
    */
   ref?: React.Ref<HTMLDivElement>;
   /**
+   * Receives the imperative handle: `scrollToRow(key, options)` and
+   * `getScrollContainer()`. The handle is `null` until the table has mounted.
+   * `ref` still points to the root element.
+   */
+  apiRef?: Ref<DataTableApi>;
+  /**
    * Drag-and-drop hooks returned by `useDragAndDrop`.
    * When provided, enables row drag-and-drop reordering.
    */
   dragAndDropHooks?: RaDragAndDropHooks;
+  /**
+   * Row ids that can be dragged, as any iterable (`Set`, array, ...). Rows not
+   * listed show a hidden, disabled drag button labelled "Row cannot be
+   * reordered", cannot start a drag, and stay focusable, clickable and valid
+   * drop targets.
+   * `undefined` (default) makes every row draggable; an empty iterable makes
+   * none draggable. Needs `dragAndDropHooks`. A disabled row is never
+   * draggable; a listed disabled row shows its drag handle as disabled.
+   *
+   * Not supported together with `selectionMode` or expandable rows.
+   * `onReorder` reports positions in the displayed order, which matters when
+   * column sorting is on. Pass a stable value (for example from `useMemo`).
+   */
+  draggableKeys?: Iterable<Key>;
+  /**
+   * Row ids that stay visible at the top or bottom edge of the scroll area when
+   * they are scrolled out of view. Several sticky rows stack in row order below
+   * the header at the top, and at the bottom edge. A sticky row has a slight
+   * background highlight.
+   *
+   * Needs `maxHeight`, as the sticky header does: without it no row is sticky,
+   * and a warning is logged in development. Also in development, a warning is
+   * logged when a stack is taller than half of the visible height. Ids that are
+   * not top-level rows are ignored. Virtualized tables are not covered.
+   *
+   * Pass a new `Set` to change it (a `Set` changed in place is not noticed), and
+   * keep it stable between renders (for example with `useMemo`). A background
+   * set on a sticky row must be opaque, or rows scrolling under it show through.
+   */
+  stickyRows?: Set<string>;
   columns: DataTableColumnItem<T>[];
   unstyled?: boolean;
   rows: DataTableRowItem<T>[];
@@ -382,6 +489,20 @@ export type DataTableRowRenderProps = {
   isFirstPinned: boolean;
   isLastPinned: boolean;
   isSinglePinned: boolean;
+  /**
+   * `true` when `draggableKeys` is set and does not contain this row. The row
+   * renders a visually hidden, disabled drag button and cannot start a drag.
+   * A listed disabled row is `false`: its handle shows, disabled.
+   * It is `false` for every row when `dragAndDropHooks` is not set, because
+   * `draggableKeys` has no effect then.
+   */
+  isDragDisabled: boolean;
+  /**
+   * `true` when the row is sticky: its id is in `stickyRows` and the table has
+   * `maxHeight`. It is `false` for every other row, also when `stickyRows` is
+   * not set.
+   */
+  isSticky: boolean;
 };
 
 /**
