@@ -126,6 +126,13 @@ overrides:
   # let executable content through (namespace / control-character bypasses in
   # links, and HTML inside foreignObject elements).
   svgo: ">=4.1.0"
+  # >=8.1.0 fixes GHSA-4x64-245j-54h4 (css-what re-emits raw CSS structural
+  # delimiters in selectors, Dependabot #279). svgo 4.1.0 (^7.0.0, the latest
+  # svgo) and css-select 6.0.0 (^7.0.0) declare css-what 7, so this moves both
+  # past their declared range. They only use `parse` and `stringify`, which
+  # css-what 8 keeps. Capped <9 so a later major is a deliberate change. Remove
+  # once svgo declares css-what ^8.
+  css-what: ">=8.1.0 <9"
   # hono >=4.12.34 clears GHSA-8j4g-w8fx-2239 (ReDoS in CORS middleware),
   # GHSA-54fx-42gc-7vw4 (algorithmic-complexity DoS in language middleware),
   # GHSA-f23p-vx2j-j53r (memo() retains SSR output across requests) and
