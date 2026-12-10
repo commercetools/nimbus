@@ -75,6 +75,16 @@ describe("splitLineAtWords", () => {
     ]);
   });
 
+  it("merges overlapping occurrences of the same word", () => {
+    expect(splitLineAtWords([token("banana")], ["ana"])).toEqual([
+      { isMatch: false, tokens: [token("b")] },
+      { isMatch: true, tokens: [token("anana")] },
+    ]);
+    expect(splitLineAtWords([token("aaaa")], ["aa"])).toEqual([
+      { isMatch: true, tokens: [token("aaaa")] },
+    ]);
+  });
+
   it("ignores empty words", () => {
     expect(splitLineAtWords([token("abc")], [""])).toEqual([
       { isMatch: false, tokens: [token("abc")] },

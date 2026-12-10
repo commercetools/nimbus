@@ -28,7 +28,9 @@ const findWordRanges = (
     let index = text.indexOf(word);
     while (index !== -1) {
       ranges.push([index, index + word.length]);
-      index = text.indexOf(word, index + word.length);
+      // The next search starts one character later, not after the match, so
+      // that an occurrence overlapping this one (`ana` in `banana`) is found.
+      index = text.indexOf(word, index + 1);
     }
   }
 
