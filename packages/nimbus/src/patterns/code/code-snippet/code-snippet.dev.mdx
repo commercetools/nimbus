@@ -244,6 +244,9 @@ const App = () => {
 
 `onCopy` is called once after each successful copy. Copy uses the Clipboard
 API and falls back to `document.execCommand("copy")` when it is not available.
+To react to a failed copy, compose `CodeBlock` and pass `onCopyError` to
+`CodeBlock.CopyTrigger`. See "Copying" in the Implementation tab of
+[CodeBlock](/components/data-display/codeblock).
 
 ```jsx live-dev
 const App = () => {

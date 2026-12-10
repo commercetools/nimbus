@@ -5,9 +5,9 @@ tab-order: 4
 
 ## Accessibility
 
-CodeBlock follows WCAG 2.1 AA. People who use a keyboard or a screen reader can
-reach, read, scroll and copy the code, and can tell marked lines apart without
-color.
+CodeBlock follows WCAG 2.1 AA, except for the light-mode colors listed under
+"Known issues (Beta)". People who use a keyboard or a screen reader can reach,
+read, scroll and copy the code, and can tell marked lines apart without color.
 
 ```jsx live
 const App = () => (
@@ -71,6 +71,14 @@ const App = () => (
 - **Text direction:** The code area is always left-to-right (`dir="ltr"`), also
   on right-to-left pages, because code is left-to-right text. The header,
   actions and footer follow the page direction.
+
+### Known issues (Beta)
+
+- **Light-mode contrast:** In light mode, the syntax colors of strings,
+  numbers, functions, tags, attributes and operators have a contrast ratio
+  below 4.5:1 on some backgrounds (WCAG 1.4.3). The underline of a highlighted
+  word has a contrast ratio below 3:1 (WCAG 1.4.11). Dark mode meets both
+  ratios. New light-mode colors will follow in a later release.
 
 ### Keyboard navigation
 
