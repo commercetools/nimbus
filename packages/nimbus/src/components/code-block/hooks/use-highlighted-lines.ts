@@ -1,9 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type {
   CodeHighlighter,
   CodeLine,
 } from "../highlighter/code-highlighter.types";
 import { normalizeLines } from "../utils/normalize-lines";
+
+/**
+ * A store that never changes. With it, `useSyncExternalStore` returns the
+ * server snapshot on the server and while hydrating, and the client snapshot
+ * otherwise.
+ */
+const subscribeToNothing = () => () => {};
+const getClientSnapshot = () => false;
+const getServerSnapshot = () => true;
 
 /**
  * The last settled result of an asynchronous highlighter.
@@ -24,7 +33,8 @@ type SettledResult = {
 /**
  * Returns the highlighted lines of `code`, normalized with `normalizeLines`.
  *
- * - The result is memoized by `code`, `language` and `highlighter`.
+ * - The result is memoized by `code`, `language` and `highlighter`. After
+ *   hydration, it is computed once more (see the last point).
  * - Without a language, or for a language the highlighter does not support,
  *   the lines are plain text.
  * - When the highlighter returns a Promise, the lines always show the current
@@ -36,6 +46,9 @@ type SettledResult = {
  * - Highlighting fails when `highlight` throws, when its Promise rejects, or
  *   when the result does not have one entry per line. The lines are then
  *   plain text.
+ * - On the server and while hydrating, code that needs a grammar that loads
+ *   on demand is plain text (`bundledOnly`), so that the first render in the
+ *   browser matches the server HTML. It is highlighted after hydration.
  *
  * @param code - The source code, with any line breaks.
  * @param language - The language id or alias, as given to `CodeBlock.Root`.
@@ -44,7 +57,7 @@ type SettledResult = {
  *
  * @example
  * ```tsx
- * const highlighter = useCodeHighlighter();
+ * const highlighter = getDefaultCodeHighlighter();
  * const lines = useHighlightedLines("const a = 1;", "tsx", highlighter);
  * // lines[0] → [{ content: "const", types: ["keyword"] }, …]
  * ```
@@ -69,6 +82,15 @@ export const useHighlightedLines = (
     [language, highlighter]
   );
 
+  // The server cannot load grammars, so it renders code that needs an
+  // on-demand grammar as plain text. Hydration renders the same, even when
+  // the browser has already loaded that grammar for another block.
+  const bundledOnly = useSyncExternalStore(
+    subscribeToNothing,
+    getClientSnapshot,
+    getServerSnapshot
+  );
+
   const result = useMemo(() => {
     if (languageId === undefined || lines.length === 0) return plainLines;
     // Every part of the block counts lines from `lines`, so a result with
@@ -79,7 +101,9 @@ export const useHighlightedLines = (
         : plainLines;
     let highlighted: readonly CodeLine[] | Promise<readonly CodeLine[]>;
     try {
-      highlighted = highlighter.highlight(lines.join("\n"), languageId);
+      highlighted = highlighter.highlight(lines.join("\n"), languageId, {
+        bundledOnly,
+      });
     } catch {
       return plainLines;
     }
@@ -89,7 +113,7 @@ export const useHighlightedLines = (
     // render that React discards, and not for the second call of this
     // function in StrictMode.
     return highlighted.then(checkLineCount, () => plainLines);
-  }, [lines, plainLines, languageId, highlighter]);
+  }, [lines, plainLines, languageId, highlighter, bundledOnly]);
 
   const [settled, setSettled] = useState<SettledResult>();
 

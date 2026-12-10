@@ -1,8 +1,14 @@
-import { StrictMode } from "react";
+import { StrictMode, type ReactElement } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import type { Syntax } from "refractor/core";
 import { useHighlightedLines } from "./use-highlighted-lines";
-import { createPrismHighlighter } from "../highlighter/create-prism-highlighter";
+import {
+  createPrismHighlighter,
+  type OnDemandLanguage,
+} from "../highlighter/create-prism-highlighter";
 import type {
   CodeHighlighter,
   CodeLine,
@@ -85,6 +91,69 @@ const collectUnhandledRejections = async (run: () => Promise<void>) => {
   return reasons;
 };
 
+/**
+ * An on-demand language whose grammar marks the word `HEY` as a keyword.
+ * Each test uses its own name, because all highlighters share one grammar
+ * registry.
+ */
+const shoutLanguage = (name: string): OnDemandLanguage => {
+  const grammar: Syntax = Object.assign(
+    (prism: Parameters<Syntax>[0]) => {
+      prism.languages[name] = { keyword: /\bHEY\b/ };
+    },
+    { displayName: name }
+  );
+  return { load: () => Promise.resolve({ default: grammar }) };
+};
+
+/**
+ * Renders the highlighted lines, with one element per typed token, so that
+ * the HTML changes when the tokens change.
+ */
+const Lines = ({ code, language, highlighter }: HookProps) => {
+  const lines = useHighlightedLines(code, language, highlighter);
+  return (
+    <pre>
+      {lines.map((line, lineIndex) => (
+        <span key={lineIndex}>
+          {line.map((token, tokenIndex) => (
+            <span key={tokenIndex} className={token.types.join(" ")}>
+              {token.content}
+            </span>
+          ))}
+        </span>
+      ))}
+    </pre>
+  );
+};
+
+/**
+ * Renders `element` to HTML as a server would, runs `beforeHydration`, and
+ * then hydrates that HTML. Returns the container and the errors that React
+ * recovered from, such as a hydration mismatch.
+ */
+const hydrateServerHtml = async (
+  element: ReactElement,
+  beforeHydration: () => Promise<unknown>
+) => {
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(element);
+  document.body.appendChild(container);
+  await beforeHydration();
+
+  const recoverableErrors: unknown[] = [];
+  const root = await act(async () =>
+    hydrateRoot(container, element, {
+      onRecoverableError: (error) => recoverableErrors.push(error),
+    })
+  );
+  const unmount = async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  };
+  return { container, recoverableErrors, unmount };
+};
+
 describe("useHighlightedLines", () => {
   const prism = createPrismHighlighter();
 
@@ -109,7 +178,9 @@ describe("useHighlightedLines", () => {
     };
     renderLines({ code: "a\r\nb\rc\n", language: "x", highlighter });
 
-    expect(highlighter.highlight).toHaveBeenCalledWith("a\nb\nc", "x");
+    expect(highlighter.highlight).toHaveBeenCalledWith("a\nb\nc", "x", {
+      bundledOnly: false,
+    });
   });
 
   it("highlights with the resolved language id", () => {
@@ -119,7 +190,9 @@ describe("useHighlightedLines", () => {
     };
     renderLines({ code: "ls", language: "sh", highlighter });
 
-    expect(highlighter.highlight).toHaveBeenCalledWith("ls", "bash");
+    expect(highlighter.highlight).toHaveBeenCalledWith("ls", "bash", {
+      bundledOnly: false,
+    });
   });
 
   it("returns plain lines without a language", () => {
@@ -427,5 +500,51 @@ describe("useHighlightedLines", () => {
       content: "const",
       types: ["keyword"],
     });
+  });
+
+  it("hydrates code in an on-demand language whose grammar loaded meanwhile", async () => {
+    const highlighter = createPrismHighlighter({
+      onDemand: { hydrateone: shoutLanguage("hydrateone") },
+    });
+    const element = (
+      <Lines code="HEY you" language="hydrateone" highlighter={highlighter} />
+    );
+
+    const { container, recoverableErrors, unmount } = await hydrateServerHtml(
+      element,
+      // Another block on the page loads the grammar before this block
+      // hydrates.
+      () => Promise.resolve(highlighter.highlight("HEY", "hydrateone"))
+    );
+
+    expect(recoverableErrors).toEqual([]);
+    await waitFor(() =>
+      expect(container.querySelector(".keyword")?.textContent).toBe("HEY")
+    );
+    await unmount();
+  });
+
+  it("hydrates Markdown with a fence in an on-demand language whose grammar loaded meanwhile", async () => {
+    const highlighter = createPrismHighlighter({
+      onDemand: { hydratetwo: shoutLanguage("hydratetwo") },
+    });
+    const element = (
+      <Lines
+        code={"# Title\n\n```hydratetwo\nHEY you\n```"}
+        language="markdown"
+        highlighter={highlighter}
+      />
+    );
+
+    const { container, recoverableErrors, unmount } = await hydrateServerHtml(
+      element,
+      () => Promise.resolve(highlighter.highlight("HEY", "hydratetwo"))
+    );
+
+    expect(recoverableErrors).toEqual([]);
+    await waitFor(() =>
+      expect(container.querySelector(".keyword")?.textContent).toBe("HEY")
+    );
+    await unmount();
   });
 });

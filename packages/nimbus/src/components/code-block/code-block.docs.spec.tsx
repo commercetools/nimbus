@@ -1,15 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useMemo, useState } from "react";
-import java from "refractor/java";
-import {
-  CodeBlock,
-  CodeHighlighterProvider,
-  NimbusProvider,
-  createPrismHighlighter,
-  type CodeHighlighter,
-} from "@commercetools/nimbus";
+import { useState } from "react";
+import { CodeBlock, NimbusProvider } from "@commercetools/nimbus";
 
 // ---------------------------------------------------------------------------
 // Sample code
@@ -316,104 +309,25 @@ describe("CodeBlock - Download", () => {
 });
 
 /**
- * @docs-section additional-languages
- * @docs-title Adding Languages With createPrismHighlighter
- * @docs-description Create your own highlighter once, with `additionalLanguages` and `aliases`, and give it to your code blocks with `CodeHighlighterProvider`. Use `resolveLanguage` to check whether a highlighter supports a language. Your app needs `refractor` as a dependency to import extra grammars.
+ * @docs-section on-demand-languages
+ * @docs-title Testing Code in a Language That Loads on Demand
+ * @docs-description Java, PHP and C# are highlighted after their grammar has loaded, the first time a block uses the language. The code is visible as plain text at once, so a test can find it right away. Wait for the highlighting only when the test needs it.
  * @docs-order 6
  */
-describe("CodeBlock - Additional languages", () => {
-  // Create highlighters once, outside of render.
-  const highlighter = createPrismHighlighter({
-    additionalLanguages: [java],
-    aliases: { jsonc: "json" },
-  });
-
+describe("CodeBlock - Languages that load on demand", () => {
   const javaCode = 'public class Hello { String name = "nimbus"; }';
 
-  it("checks which languages a highlighter supports", () => {
-    expect(highlighter.resolveLanguage("java")).toBe("java");
-    expect(highlighter.resolveLanguage("jsonc")).toBe("json");
-    expect(highlighter.resolveLanguage("sh")).toBe("bash");
-    expect(createPrismHighlighter().resolveLanguage("java")).toBeUndefined();
-  });
-
-  it("highlights the added language inside a provider", () => {
+  it("shows the code at once and highlights it after the grammar loads", async () => {
     render(
       <NimbusProvider>
-        <CodeHighlighterProvider highlighter={highlighter}>
-          <CodeBlock.Root code={javaCode} language="java" aria-label="Java">
-            <CodeBlock.Content />
-          </CodeBlock.Root>
-        </CodeHighlighterProvider>
+        <CodeBlock.Root code={javaCode} language="java" aria-label="Java">
+          <CodeBlock.Content />
+        </CodeBlock.Root>
       </NimbusProvider>
     );
 
-    expect(
-      screen
-        .getByRole("region", { name: "Java" })
-        .querySelector(".token.keyword")
-    ).toBeInTheDocument();
-  });
-
-  it("creates the highlighter once with useMemo", () => {
-    const Example = () => {
-      const memoized = useMemo(
-        () => createPrismHighlighter({ additionalLanguages: [java] }),
-        []
-      );
-      return (
-        <CodeHighlighterProvider highlighter={memoized}>
-          <CodeBlock.Root code={javaCode} language="java" aria-label="Memo">
-            <CodeBlock.Content />
-          </CodeBlock.Root>
-        </CodeHighlighterProvider>
-      );
-    };
-
-    render(
-      <NimbusProvider>
-        <Example />
-      </NimbusProvider>
-    );
-
-    expect(
-      screen
-        .getByRole("region", { name: "Memo" })
-        .querySelector(".token.keyword")
-    ).toBeInTheDocument();
-  });
-});
-
-/**
- * @docs-section custom-highlighter
- * @docs-title Using a Custom Highlighter
- * @docs-description Implement the `CodeHighlighter` type to use another engine. `highlight` may return a Promise. The code shows as plain text until the first result is ready. Use the token type names from the "Token types that get colors" list.
- * @docs-order 7
- */
-describe("CodeBlock - Custom highlighter", () => {
-  const asyncHighlighter: CodeHighlighter = {
-    resolveLanguage: (language) => language,
-    highlight: async (code) =>
-      code
-        .split("\n")
-        .map((line) =>
-          line === "" ? [] : [{ content: line, types: ["keyword"] }]
-        ),
-  };
-
-  it("shows plain text first and tokens after the Promise resolves", async () => {
-    render(
-      <NimbusProvider>
-        <CodeHighlighterProvider highlighter={asyncHighlighter}>
-          <CodeBlock.Root code="a = 1" language="any" aria-label="Async">
-            <CodeBlock.Content />
-          </CodeBlock.Root>
-        </CodeHighlighterProvider>
-      </NimbusProvider>
-    );
-
-    const region = screen.getByRole("region", { name: "Async" });
-    expect(region).toHaveTextContent("a = 1");
+    const region = screen.getByRole("region", { name: "Java" });
+    expect(region).toHaveTextContent(javaCode);
     await waitFor(() =>
       expect(region.querySelector(".token.keyword")).toBeInTheDocument()
     );

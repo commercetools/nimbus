@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { renderToString } from "react-dom/server";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { NimbusProvider } from "../nimbus-provider/nimbus-provider";
 import { CodeBlock } from "./code-block";
+import { createPrismHighlighter } from "./highlighter/create-prism-highlighter";
 import type { CodeHighlighter } from "./highlighter/code-highlighter.types";
 import { useHighlightedLines } from "./hooks/use-highlighted-lines";
 
@@ -79,6 +80,47 @@ describe("CodeBlock - server rendering", () => {
     expect(sectionTag).toBeDefined();
     expect(sectionTag).not.toContain('role="region"');
     expect(sectionTag).not.toContain("aria-labelledby");
+  });
+
+  it("renders an on-demand language as plain text without loading it", () => {
+    const load = vi.fn();
+    const highlighter = createPrismHighlighter({
+      onDemand: { java: { load } },
+    });
+    const javaCode = 'public class A {\n  String name = "nimbus";\n}';
+    const Lines = () => (
+      <pre>
+        {useHighlightedLines(javaCode, "java", highlighter).map(
+          (line, index) => (
+            <span key={index} data-types={line.flatMap((t) => t.types).join()}>
+              {line.map((token) => token.content).join("")}
+            </span>
+          )
+        )}
+      </pre>
+    );
+
+    const html = renderToString(<Lines />);
+
+    expect(html).toContain("public class A {");
+    expect(html).not.toMatch(/data-types="[^"]/);
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("highlights bundled languages on the server, and not on-demand ones", () => {
+    const renderContent = (blockCode: string, language: string) =>
+      renderToString(
+        <NimbusProvider loadFonts={false}>
+          <CodeBlock.Root code={blockCode} language={language}>
+            <CodeBlock.Content />
+          </CodeBlock.Root>
+        </NimbusProvider>
+      );
+    const javaHtml = renderContent("public class A {}", "java");
+
+    expect(renderContent(code, "js")).toContain('class="token keyword"');
+    expect(javaHtml).toContain("public class A {}");
+    expect(javaHtml).not.toContain('class="token');
   });
 
   it("renders plain text and handles the rejection of an async highlighter", async () => {

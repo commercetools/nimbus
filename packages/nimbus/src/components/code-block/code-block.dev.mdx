@@ -11,12 +11,9 @@ tab-order: 3
 ```tsx
 import {
   CodeBlock,
-  CodeHighlighterProvider,
-  createPrismHighlighter,
   type CodeBlockRootProps,
   type CodeBlockContentProps,
   type CodeBlockExpandTriggerRenderProps,
-  type CodeHighlighter,
 } from "@commercetools/nimbus";
 ```
 
@@ -516,9 +513,9 @@ position of the code area. The header, the actions and the triggers are not
 remounted, so a copy button keeps its state. Incomplete code, such as an open
 string or comment, renders without errors.
 
-The default highlighter is synchronous, so new text is highlighted in the same
-render. For a highlighter that returns a Promise, see "Custom and asynchronous
-engines" below:
+New text is highlighted in the same render. For a language that loads on
+demand, this is true once its grammar has loaded; until then, the text shows
+as plain text. See "Languages" below.
 
 ```jsx live-dev
 const App = () => {
@@ -565,16 +562,15 @@ const App = () => (
 )
 ```
 
-## Highlighting engine
+## Languages
 
-CodeBlock turns code into lines of typed tokens with a `CodeHighlighter`. You
-can use the default engine, extend it, or write your own.
+Nimbus highlights the code: set `language` on `CodeBlock.Root`. There is
+nothing to install or configure.
 
-### Default engine
+### Languages in the bundle
 
-Without any setup, every `CodeBlock.Root` uses a shared Prism highlighter that
-is built with `createPrismHighlighter()`. It uses `refractor` and supports these
-14 languages:
+These 14 languages are in the bundle. They are highlighted at once, also in
+server-rendered HTML:
 
 `tsx`, `typescript`, `javascript`, `jsx`, `json`, `css`, `markup`, `bash`,
 `yaml`, `graphql`, `diff`, `sql`, `markdown` and `http`.
@@ -619,147 +615,46 @@ const App = () => (
 )
 ```
 
-#### Check whether a language is supported
+### Languages that load on demand
 
-Call `resolveLanguage` on a highlighter. It returns the canonical language id,
-or `undefined` when the highlighter does not support the language:
+These languages are also highlighted, but their grammars are not in the main
+bundle:
 
-```ts
-import { createPrismHighlighter } from "@commercetools/nimbus";
+| Language | Aliases        |
+| -------- | -------------- |
+| `java`   | —              |
+| `php`    | —              |
+| `csharp` | `cs`, `dotnet` |
 
-// Created once, outside of render.
-const highlighter = createPrismHighlighter();
-
-highlighter.resolveLanguage("yml"); // "yaml"
-highlighter.resolveLanguage("tsx"); // "tsx"
-highlighter.resolveLanguage("java"); // undefined
-```
-
-### Adding languages and aliases
-
-Use `additionalLanguages` to add grammars, and `aliases` to add names. A grammar
-has the type `PrismLanguageDefinition`, for example the default export of
-`refractor/java`. Create the highlighter once, at module scope or with
-`useMemo`. Create the highlighter again only when the options change.
-
-Your app needs `refractor` as a dependency to import extra grammars:
-
-```tsx
-import {
-  CodeBlock,
-  CodeHighlighterProvider,
-  createPrismHighlighter,
-} from "@commercetools/nimbus";
-import java from "refractor/java";
-
-// Created once, outside of render.
-const highlighter = createPrismHighlighter({
-  additionalLanguages: [java],
-  aliases: { jsonc: "json" },
-});
-
-export const App = () => (
-  <CodeHighlighterProvider highlighter={highlighter}>
-    <CodeBlock.Root
-      language="java"
-      code={'public class Hello {\n  String name = "nimbus";\n}'}
-    >
-      <CodeBlock.Content />
-    </CodeBlock.Root>
-  </CodeHighlighterProvider>
-);
-```
-
-Aliases that you pass take priority over the default aliases. An alias can
-point to another alias, for example `{ mjs: "js" }`. Each highlighter
-resolves only the languages and aliases that it was created with. No global
-object, such as `window.Prism`, is changed.
-
-> [!NOTE]\
-> Grammars are registered in one registry that all highlighters in your bundle
-> share. A grammar that extends another grammar, for example `refractor/jsdoc`
-> extends `javascript`, changes that grammar for every highlighter.
-
-### CodeHighlighterProvider
-
-`CodeHighlighterProvider` gives a highlighter to every `CodeBlock.Root` below
-it. It renders no DOM element. When providers are nested, each
-`CodeBlock.Root` uses the nearest one. The CodeSnippet pattern also uses it.
-
-The example below uses a small custom highlighter, because extra grammars need
-imports that are not available in live examples:
+A grammar loads the first time a block uses its language, so your app
+downloads only the grammars that it shows. Until the grammar has loaded, the
+code shows as plain text. A `markdown` block loads these grammars too, for
+fenced code in these languages. In server-rendered HTML, code that needs one of
+these grammars is plain text, and the browser highlights it after hydration.
 
 ```jsx live-dev
-const App = () => {
-  const highlighter = useMemo(
-    () => ({
-      resolveLanguage: (language) => (language === "shout" ? "shout" : undefined),
-      highlight: (code) =>
-        code.split("\n").map((line) =>
-          line === "" ? [] : [{ content: line, types: ["keyword"] }]
-        ),
-    }),
-    []
-  );
-
-  return (
-    <CodeHighlighterProvider highlighter={highlighter}>
-      <CodeBlock.Root
-        language="shout"
-        aria-label="Custom highlighter"
-        code={`HELLO NIMBUS\nGOODBYE NIMBUS`}
-      >
-        <CodeBlock.Content />
-      </CodeBlock.Root>
-    </CodeHighlighterProvider>
-  );
-}
+const App = () => (
+  <CodeBlock.Root
+    language="java"
+    aria-label="Java"
+    code={`public class Greeter {\n  String name = "nimbus";\n}`}
+  >
+    <CodeBlock.Header>
+      <CodeBlock.LanguageLabel />
+    </CodeBlock.Header>
+    <CodeBlock.Content />
+  </CodeBlock.Root>
+)
 ```
 
-### Custom and asynchronous engines
+### Another language
 
-To use another engine, implement the `CodeHighlighter` type:
-
-```ts
-type CodeHighlighter = {
-  resolveLanguage(language: string): string | undefined;
-  highlight(
-    code: string,
-    language: string
-  ): readonly CodeLine[] | Promise<readonly CodeLine[]>;
-};
-
-type CodeLine = readonly CodeToken[];
-type CodeToken = { content: string; types: readonly string[] };
-```
-
-- `resolveLanguage` returns the canonical language id, or `undefined` when the
-  language is not supported. The code is then shown as plain text.
-- `highlight` returns one entry per line of `code`. The joined `content` of the
-  tokens of a line must equal that line. A token never contains a line break.
-- `types` lists the token types from the outermost to the innermost element, for
-  example `["tag", "punctuation"]`. An empty list means plain text.
-- `highlight` may return a Promise, for engines that load grammars on demand.
-  Before the first result is ready, the code shows as plain text. When `code`
-  changes, the new text appears at once. Lines that did not change keep their
-  colors. New or changed lines show as plain text until the new result is
-  ready. A result for outdated input is not shown.
-
-Provide your engine with `CodeHighlighterProvider`, and create it once.
-
-#### Token types that get colors
-
-These token type names get a color in the code area:
-
-`keyword`, `atrule`, `attr-name`, `string`, `char`, `comment`, `prolog`,
-`doctype`, `cdata`, `number`, `boolean`, `constant`, `symbol`, `entity`, `url`,
-`variable`, `function`, `class-name`, `tag`, `selector`, `property`,
-`attr-value`, `punctuation`, `operator`, `regex`, `important`, `inserted` and
-`deleted`.
-
-Tokens with other type names use the plain text color. These are the token
-names that Prism uses. If your engine uses other names, map them to these
-names in `types`.
+To get another language highlighted, ask the Nimbus team in the
+#ask-nimbus-anything
+[Slack channel](https://commercetools.slack.com/archives/C0ACFBKAHTM), or open
+a [GitHub discussion](https://github.com/commercetools/nimbus/discussions). When
+the language is added, set `language` to its name; nothing else changes in your
+code.
 
 ## Component requirements
 
@@ -841,9 +736,8 @@ the props that are described in the examples above. Their types are exported as
 function child of `CodeBlock.ExpandTrigger` receives has the type
 `CodeBlockExpandTriggerRenderProps`.
 
-The highlighting engine exports the types `CodeHighlighter`, `CodeLine`,
-`CodeToken`, `CodeLineSelection`, `PrismLanguageDefinition`,
-`CreatePrismHighlighterOptions` and `CodeHighlighterProviderProps`.
+The line props `highlightedLines`, `addedLines`, `removedLines` and
+`outputLines` have the type `CodeLineSelection`.
 
 ## Testing your implementation
 

@@ -122,10 +122,10 @@ Use the `CodeBlock` parts directly for layouts such as:
   layouts.
 - **Streaming:** The block can show code that grows while it is generated. Its
   buttons keep their state and the scroll position stays. New text appears at
-  once. With the default engine, new text also gets its colors at once. With an
-  engine that works asynchronously, lines that did not change keep their
-  colors, and new or changed lines are plain text until the engine is ready.
-- **Languages:** The default engine supports 14 languages and ignores letter
-  case, so `TSX` works like `tsx`. The language label shows the value as it is
-  given. Other languages show as plain text, unless your app adds a grammar.
-  See the Implementation tab.
+  once and gets its colors at once. For Java, PHP and C#, colors appear after
+  the language has loaded the first time.
+- **Languages:** 14 common languages are highlighted at once, and Java, PHP and
+  C# once their grammar has loaded. Language names ignore letter case, so `TSX` works like
+  `tsx`. The language label shows the value as it is given. Other languages
+  show as plain text; ask the Nimbus team to add one. See the Implementation
+  tab.

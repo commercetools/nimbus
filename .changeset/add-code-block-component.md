@@ -15,10 +15,11 @@ Compose `CodeBlock.Root` with `Header`, `Title`, `LanguageLabel`, `Actions`,
 - Highlighting for tsx, typescript, javascript, jsx, json, css, markup (aliases
   `html`, `xml` and `svg`), bash, yaml, graphql, diff, sql, markdown and http,
   with aliases such as `ts`, `sh` and `yml`. Language names ignore letter case.
-- More languages: install `refractor` in your app, import the grammars you need,
-  and pass them to `createPrismHighlighter({ additionalLanguages, aliases })`
-  inside a `CodeHighlighterProvider`. You can also plug in your own
-  `CodeHighlighter`.
+- Java, PHP and C# (aliases `cs` and `dotnet`) are highlighted too, also in
+  Markdown code fences. Their grammars load the first time a block uses them, so
+  an app downloads only the grammars it shows. In server-rendered HTML, this
+  code is plain text until the page has hydrated. To get another language, ask
+  the Nimbus team.
 - Line numbers with a start number, highlighted lines and ranges, added and
   removed lines with `+`/`−` markers, word highlights, command prompts with
   output lines, and wrapping of long lines. Marked lines are announced to screen

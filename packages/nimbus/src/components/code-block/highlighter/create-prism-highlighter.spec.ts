@@ -1,23 +1,24 @@
-import { describe, it, expect } from "vitest";
-import java from "refractor/java";
+import { describe, it, expect, vi } from "vitest";
+import type { Syntax } from "refractor/core";
 import {
   createPrismHighlighter,
   defaultCodeLanguages,
+  onDemandCodeLanguages,
+  type OnDemandLanguage,
 } from "./create-prism-highlighter";
-import type {
-  CodeLine,
-  PrismLanguageDefinition,
-} from "./code-highlighter.types";
+import type { CodeLine } from "./code-highlighter.types";
 
 /**
- * The prism highlighter is synchronous; this narrows the return type.
+ * The prism highlighter is synchronous for loaded languages; this narrows the
+ * return type.
  */
 const highlightSync = (
   code: string,
   language: string,
-  highlighter = createPrismHighlighter()
+  highlighter = createPrismHighlighter(),
+  options?: { bundledOnly?: boolean }
 ): readonly CodeLine[] => {
-  const result = highlighter.highlight(code, language);
+  const result = highlighter.highlight(code, language, options);
   if (result instanceof Promise) throw new Error("Expected a sync result");
   return result;
 };
@@ -27,6 +28,21 @@ const joinLines = (lines: readonly CodeLine[]): string =>
 
 const hasTypedToken = (lines: readonly CodeLine[]): boolean =>
   lines.some((line) => line.some((token) => token.types.length > 0));
+
+/**
+ * An on-demand language whose grammar marks the word `HEY` as a keyword.
+ * Each test uses its own name, because all highlighters share one grammar
+ * registry.
+ */
+const loadGrammar = (name: string): OnDemandLanguage => {
+  const grammar: Syntax = Object.assign(
+    (prism: Parameters<Syntax>[0]) => {
+      prism.languages[name] = { keyword: /\bHEY\b/ };
+    },
+    { displayName: name }
+  );
+  return { load: vi.fn(() => Promise.resolve({ default: grammar })) };
+};
 
 describe("createPrismHighlighter", () => {
   it("lists the default languages", () => {
@@ -113,60 +129,6 @@ describe("createPrismHighlighter", () => {
     expect(highlightSync(code, "sh")).toEqual(highlightSync(code, "bash"));
   });
 
-  it.each(["plaintext", "text", "txt", "brainfuck", ""])(
-    "returns plain tokens for the language %j",
-    (language) => {
-      const highlighter = createPrismHighlighter();
-      const lines = highlightSync("const a = 1;", language, highlighter);
-
-      expect(highlighter.resolveLanguage(language)).toBeUndefined();
-      expect(lines).toEqual([[{ content: "const a = 1;", types: [] }]]);
-    }
-  );
-
-  it("returns one empty line for empty code", () => {
-    expect(highlightSync("", "tsx")).toEqual([[]]);
-    expect(highlightSync("", "plaintext")).toEqual([[]]);
-  });
-
-  it("adds languages with additionalLanguages", () => {
-    const highlighter = createPrismHighlighter({ additionalLanguages: [java] });
-    const lines = highlightSync("public class A {}", "java", highlighter);
-
-    expect(highlighter.resolveLanguage("java")).toBe("java");
-    expect(hasTypedToken(lines)).toBe(true);
-  });
-
-  it("adds aliases, which win over the default aliases", () => {
-    const highlighter = createPrismHighlighter({
-      aliases: { jsonc: "json", js: "typescript", foo: "unknown" },
-    });
-
-    expect(highlighter.resolveLanguage("jsonc")).toBe("json");
-    expect(highlighter.resolveLanguage("js")).toBe("typescript");
-    expect(highlighter.resolveLanguage("foo")).toBeUndefined();
-  });
-
-  it("resolves an alias that points to another alias", () => {
-    const highlighter = createPrismHighlighter({
-      aliases: { mjs: "js", es: "mjs" },
-    });
-
-    expect(highlighter.resolveLanguage("mjs")).toBe("javascript");
-    expect(highlighter.resolveLanguage("es")).toBe("javascript");
-    expect(highlightSync("const a = 1;", "mjs", highlighter)).toEqual(
-      highlightSync("const a = 1;", "javascript", highlighter)
-    );
-  });
-
-  it("returns undefined for aliases that point to each other", () => {
-    const highlighter = createPrismHighlighter({
-      aliases: { a: "b", b: "a" },
-    });
-
-    expect(highlighter.resolveLanguage("a")).toBeUndefined();
-  });
-
   it.each([
     ["TSX", "tsx"],
     ["Json", "json"],
@@ -201,69 +163,239 @@ describe("createPrismHighlighter", () => {
     }
   );
 
-  it("ignores letter case in the aliases option, keys and targets", () => {
+  it.each(["plaintext", "text", "txt", "brainfuck", ""])(
+    "returns plain tokens for the language %j",
+    (language) => {
+      const highlighter = createPrismHighlighter();
+      const lines = highlightSync("const a = 1;", language, highlighter);
+
+      expect(highlighter.resolveLanguage(language)).toBeUndefined();
+      expect(lines).toEqual([[{ content: "const a = 1;", types: [] }]]);
+    }
+  );
+
+  it("returns one empty line for empty code", () => {
+    expect(highlightSync("", "tsx")).toEqual([[]]);
+    expect(highlightSync("", "plaintext")).toEqual([[]]);
+  });
+
+  it("lists the on-demand languages", () => {
+    expect(Object.keys(onDemandCodeLanguages)).toEqual([
+      "csharp",
+      "java",
+      "php",
+    ]);
+  });
+
+  it.each(Object.entries(onDemandCodeLanguages))(
+    "lists the id and aliases of the %s grammar",
+    async (languageId, language) => {
+      const { default: grammar } = await language.load();
+
+      expect(grammar.displayName).toBe(languageId);
+      expect([...(language.aliases ?? [])].sort()).toEqual(
+        [...(grammar.aliases ?? [])].sort()
+      );
+    }
+  );
+
+  it.each([
+    ["java", "java"],
+    ["Java", "java"],
+    ["php", "php"],
+    ["csharp", "csharp"],
+    ["cs", "csharp"],
+    ["DotNet", "csharp"],
+  ])(
+    "resolves the on-demand language %s to %s before it is loaded",
+    (language, languageId) => {
+      expect(createPrismHighlighter().resolveLanguage(language)).toBe(
+        languageId
+      );
+    }
+  );
+
+  it.each([
+    ["java", 'public class A {\n  String name = "nimbus";\n}'],
+    ["php", '<?php\necho "nimbus";'],
+    ["csharp", 'var name = "nimbus";\nConsole.WriteLine(name);'],
+  ])("loads and highlights %s", async (language, code) => {
+    const highlighter = createPrismHighlighter();
+    const lines = await highlighter.highlight(code, language);
+
+    expect(joinLines(lines)).toBe(code);
+    expect(hasTypedToken(lines)).toBe(true);
+    // Once loaded, the language is highlighted synchronously.
+    expect(highlightSync(code, language, highlighter)).toEqual(lines);
+  });
+
+  it("returns a Promise while a grammar loads, and sync lines afterwards", async () => {
     const highlighter = createPrismHighlighter({
-      aliases: { JSONC: "json", Mjs: "JavaScript" },
+      onDemand: { shoutone: loadGrammar("shoutone") },
     });
 
-    expect(highlighter.resolveLanguage("jsonc")).toBe("json");
-    expect(highlighter.resolveLanguage("JsonC")).toBe("json");
-    expect(highlighter.resolveLanguage("MJS")).toBe("javascript");
-  });
+    const pending = highlighter.highlight("HEY you", "shoutone");
 
-  it("lets the aliases option win over a default alias in another case", () => {
-    const highlighter = createPrismHighlighter({
-      aliases: { JS: "typescript" },
-    });
-
-    expect(highlighter.resolveLanguage("js")).toBe("typescript");
-    expect(highlighter.resolveLanguage("Js")).toBe("typescript");
-  });
-
-  it("ignores letter case for additional languages and their aliases", () => {
-    const additionalLanguages: PrismLanguageDefinition[] = [java];
-    const highlighter = createPrismHighlighter({ additionalLanguages });
-
-    expect(highlighter.resolveLanguage("Java")).toBe("java");
-    expect(
-      hasTypedToken(highlightSync("public class A {}", "JAVA", highlighter))
-    ).toBe(true);
-  });
-
-  it("ignores letter case for the aliases a grammar defines", () => {
-    const shout: PrismLanguageDefinition = Object.assign(
-      (prism: Parameters<PrismLanguageDefinition>[0]) => {
-        prism.languages.shout = { keyword: /\bHEY\b/ };
-      },
-      { displayName: "shout", aliases: ["Yell"] }
+    expect(pending).toBeInstanceOf(Promise);
+    expect(hasTypedToken(await pending)).toBe(true);
+    expect(hasTypedToken(highlightSync("HEY", "shoutone", highlighter))).toBe(
+      true
     );
+  });
+
+  it("loads a grammar once for several highlights", async () => {
+    const language = loadGrammar("shouttwo");
     const highlighter = createPrismHighlighter({
-      additionalLanguages: [shout],
+      onDemand: { shouttwo: language },
     });
 
-    expect(highlighter.resolveLanguage("yell")).toBe("shout");
-    expect(highlighter.resolveLanguage("YELL")).toBe("shout");
-    expect(highlighter.resolveLanguage("SHOUT")).toBe("shout");
+    await Promise.all([
+      highlighter.highlight("HEY", "shouttwo"),
+      highlighter.highlight("HEY you", "shouttwo"),
+    ]);
+
+    expect(language.load).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps highlighters isolated from each other", () => {
-    createPrismHighlighter({
-      additionalLanguages: [java],
-      aliases: { jav: "java" },
+  it("loads a grammar again after a failed load", async () => {
+    const language = loadGrammar("shoutthree");
+    vi.mocked(language.load).mockRejectedValueOnce(new Error("offline"));
+    const highlighter = createPrismHighlighter({
+      onDemand: { shoutthree: language },
     });
-    const other = createPrismHighlighter();
 
-    expect(other.resolveLanguage("java")).toBeUndefined();
-    expect(other.resolveLanguage("jav")).toBeUndefined();
+    await expect(highlighter.highlight("HEY", "shoutthree")).rejects.toThrow(
+      "offline"
+    );
+    const lines = await highlighter.highlight("HEY", "shoutthree");
+
+    expect(hasTypedToken(lines)).toBe(true);
+    expect(language.load).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads a grammar again after its registration failed", async () => {
+    const language = loadGrammar("shoutfour");
+    // A module without a grammar function: registering it throws.
+    vi.mocked(language.load).mockResolvedValueOnce({
+      default: {} as Syntax,
+    });
+    const highlighter = createPrismHighlighter({
+      onDemand: { shoutfour: language },
+    });
+
+    await expect(highlighter.highlight("HEY", "shoutfour")).rejects.toThrow();
+    const lines = await highlighter.highlight("HEY", "shoutfour");
+
+    expect(hasTypedToken(lines)).toBe(true);
+    expect(language.load).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns plain lines for an on-demand language with bundledOnly", async () => {
+    const language = loadGrammar("shoutfive");
+    const highlighter = createPrismHighlighter({
+      onDemand: { shoutfive: language },
+    });
+
     expect(
-      hasTypedToken(highlightSync("public class A {}", "java", other))
-    ).toBe(false);
+      highlightSync("HEY", "shoutfive", highlighter, { bundledOnly: true })
+    ).toEqual([[{ content: "HEY", types: [] }]]);
+    expect(language.load).not.toHaveBeenCalled();
+
+    // Also when the grammar has loaded.
+    await highlighter.highlight("HEY", "shoutfive");
+
+    expect(
+      highlightSync("HEY", "shoutfive", highlighter, { bundledOnly: true })
+    ).toEqual([[{ content: "HEY", types: [] }]]);
   });
 
-  it("does not change global objects", () => {
+  it("highlights a bundled language with bundledOnly", () => {
+    const code = "const a = 1;";
+
+    expect(
+      highlightSync(code, "tsx", createPrismHighlighter(), {
+        bundledOnly: true,
+      })
+    ).toEqual(highlightSync(code, "tsx"));
+  });
+
+  it("loads the grammar of a Markdown fence in an on-demand language", async () => {
+    const language = loadGrammar("shoutsix");
+    const highlighter = createPrismHighlighter({
+      onDemand: { shoutsix: language },
+    });
+    const code = "# Title\n\n```shoutsix\nHEY you\n```";
+
+    const pending = highlighter.highlight(code, "markdown");
+
+    expect(pending).toBeInstanceOf(Promise);
+    const lines = await pending;
+    expect(joinLines(lines)).toBe(code);
+    expect(lines[3]).toContainEqual({
+      content: "HEY",
+      types: ["code", "code-block", "language-shoutsix", "keyword"],
+    });
+    expect(highlightSync(code, "markdown", highlighter)).toEqual(lines);
+    expect(language.load).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["java", "C#", "cs", "dotnet", "php"])(
+    "highlights a Markdown fence named %s",
+    async (fence) => {
+      const code = "```" + fence + "\nclass A { }\n```";
+      const lines = await createPrismHighlighter().highlight(code, "markdown");
+
+      expect(joinLines(lines)).toBe(code);
+      expect(lines[1].some((token) => token.types.includes("keyword"))).toBe(
+        true
+      );
+    }
+  );
+
+  it("returns plain lines for Markdown with an on-demand fence with bundledOnly", async () => {
+    const language = loadGrammar("shoutseven");
+    const highlighter = createPrismHighlighter({
+      onDemand: { shoutseven: language },
+    });
+    const code = "# Title\n```shoutseven\nHEY\n```";
+    const plainLines = [
+      [{ content: "# Title", types: [] }],
+      [{ content: "```shoutseven", types: [] }],
+      [{ content: "HEY", types: [] }],
+      [{ content: "```", types: [] }],
+    ];
+
+    expect(
+      highlightSync(code, "markdown", highlighter, { bundledOnly: true })
+    ).toEqual(plainLines);
+    expect(language.load).not.toHaveBeenCalled();
+
+    // Also when the grammar of the fence has loaded.
+    await highlighter.highlight("HEY", "shoutseven");
+
+    expect(
+      highlightSync(code, "markdown", highlighter, { bundledOnly: true })
+    ).toEqual(plainLines);
+  });
+
+  it("highlights Markdown with a bundled fence with bundledOnly", () => {
+    const code = "# Title\n```js\nconst a = 1;\n```";
+
+    expect(
+      highlightSync(code, "markdown", createPrismHighlighter(), {
+        bundledOnly: true,
+      })
+    ).toEqual(highlightSync(code, "markdown"));
+  });
+
+  it("does not change global objects", async () => {
     const globalKeys = Object.keys(globalThis);
-    const highlighter = createPrismHighlighter({ additionalLanguages: [java] });
-    highlightSync("public class A {}", "java", highlighter);
+    // `shouteight` is loaded for the first time here; `java` may have been
+    // loaded by an earlier test.
+    await createPrismHighlighter({
+      onDemand: { shouteight: loadGrammar("shouteight") },
+    }).highlight("HEY", "shouteight");
+    await createPrismHighlighter().highlight("public class A {}", "java");
 
     expect(Object.keys(globalThis)).toEqual(globalKeys);
     expect("Prism" in globalThis).toBe(false);

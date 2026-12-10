@@ -1,7 +1,7 @@
-import type { Syntax } from "refractor/core";
-
 /**
  * One highlighted piece of a line.
+ *
+ * @internal
  */
 export type CodeToken = {
   /**
@@ -18,14 +18,17 @@ export type CodeToken = {
 /**
  * One line of highlighted code, as a list of tokens. An empty line has no
  * tokens.
+ *
+ * @internal
  */
 export type CodeLine = readonly CodeToken[];
 
 /**
- * A highlighting engine that turns code into lines of typed tokens.
+ * The engine that turns code into lines of typed tokens. Code blocks use the
+ * one highlighter that `getDefaultCodeHighlighter` returns; the type is not
+ * part of the public API.
  *
- * Use `createPrismHighlighter` for the default engine, or implement this type
- * to use another engine with `CodeHighlighterProvider`.
+ * @internal
  */
 export type CodeHighlighter = {
   /**
@@ -35,20 +38,32 @@ export type CodeHighlighter = {
   resolveLanguage(language: string): string | undefined;
   /**
    * Highlights `code` as `language`. Returns one entry per line of `code`; the
-   * joined token contents of each line equal that line. May return a Promise
-   * for engines that load grammars on demand.
+   * joined token contents of each line equal that line. Returns a Promise
+   * while a grammar that the code needs is still loading. When it throws, its
+   * Promise rejects, or the result has another number of lines, the code is
+   * shown as plain text.
    */
   highlight(
     code: string,
-    language: string
+    language: string,
+    options?: CodeHighlightOptions
   ): readonly CodeLine[] | Promise<readonly CodeLine[]>;
 };
 
 /**
- * A Prism grammar in the `refractor` format, for example the default export of
- * `refractor/java`. Pass it to `createPrismHighlighter({ additionalLanguages })`.
+ * Options for `CodeHighlighter.highlight`.
+ *
+ * @internal
  */
-export type PrismLanguageDefinition = Syntax;
+export type CodeHighlightOptions = {
+  /**
+   * When `true`, code that needs a grammar that loads on demand is returned
+   * as plain text, even when that grammar has loaded, and nothing is loaded.
+   * Server rendering and hydration use it: the server cannot load grammars,
+   * so the first render in the browser must not use them either.
+   */
+  bundledOnly?: boolean;
+};
 
 /**
  * Line numbers and inclusive `[start, end]` ranges of displayed line numbers,

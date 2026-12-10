@@ -1,4 +1,4 @@
-import { refractor } from "refractor/core";
+import { refractor, type Syntax } from "refractor/core";
 import bash from "refractor/bash";
 import css from "refractor/css";
 import diff from "refractor/diff";
@@ -15,7 +15,7 @@ import typescript from "refractor/typescript";
 import yaml from "refractor/yaml";
 import type {
   CodeHighlighter,
-  PrismLanguageDefinition,
+  CodeHighlightOptions,
   CodeLine,
   CodeToken,
 } from "./code-highlighter.types";
@@ -38,14 +38,48 @@ const defaultLanguageDefinitions = [
 ] as const;
 
 /**
- * Ids of the languages that `createPrismHighlighter` supports by default.
- * Not part of the public API; the JSDoc of `createPrismHighlighter` lists the
- * same languages.
+ * Ids of the languages whose grammars are in the bundle from the start. The
+ * JSDoc of `createPrismHighlighter` lists the same languages.
  *
  * @internal
  */
 export const defaultCodeLanguages: readonly string[] =
   defaultLanguageDefinitions.map((definition) => definition.displayName);
+
+/**
+ * A language whose grammar is loaded the first time a code block uses it.
+ *
+ * @internal
+ */
+export type OnDemandLanguage = {
+  /**
+   * Aliases of the language, in lowercase. They are listed here because they
+   * must be known before the grammar is loaded.
+   */
+  aliases?: readonly string[];
+  /**
+   * Loads the module whose default export is the grammar.
+   */
+  load: () => Promise<{ default: Syntax }>;
+};
+
+/**
+ * Languages whose grammars are loaded on demand, by language id. Each grammar
+ * is a separate chunk, so an app downloads only the grammars that it shows.
+ * To support another language, add it here; the id and aliases are those of
+ * the grammar in `refractor/lang`.
+ *
+ * @internal
+ */
+export const onDemandCodeLanguages: Readonly<Record<string, OnDemandLanguage>> =
+  {
+    csharp: {
+      aliases: ["cs", "dotnet"],
+      load: () => import("refractor/csharp"),
+    },
+    java: { load: () => import("refractor/java") },
+    php: { load: () => import("refractor/php") },
+  };
 
 /**
  * Aliases added on top of the aliases that the grammars define themselves.
@@ -84,57 +118,44 @@ type HastRoot = ReturnType<typeof refractor.highlight>;
 type HastNode = HastRoot["children"][number];
 
 /**
- * Options for `createPrismHighlighter`.
- */
-export type CreatePrismHighlighterOptions = {
-  /**
-   * Extra grammars, for example the default export of `refractor/java`.
-   */
-  additionalLanguages?: readonly PrismLanguageDefinition[];
-  /**
-   * Extra aliases, as alias → language id or another alias (for example
-   * `{ jsonc: "json" }` or `{ mjs: "js" }`). They win over the default
-   * aliases. Letter case is ignored, as for all language names.
-   */
-  aliases?: Readonly<Record<string, string>>;
-};
-
-/**
- * Creates a synchronous `CodeHighlighter` that uses Prism grammars through
- * `refractor`. By default it supports `tsx`, `typescript`, `javascript`,
+ * Creates the `CodeHighlighter` that code blocks use, with Prism grammars
+ * through `refractor`. The grammars of `tsx`, `typescript`, `javascript`,
  * `jsx`, `json`, `css`, `markup` (HTML, XML, SVG), `bash`, `yaml`, `graphql`,
- * `diff`, `sql`, `markdown` and `http`, plus `additionalLanguages`.
+ * `diff`, `sql`, `markdown` and `http` are in the bundle, and these languages
+ * are highlighted synchronously. The grammars of the languages in `onDemand`
+ * are loaded the first time code needs them: code in such a language, or
+ * Markdown with a fenced code block in it. `highlight` returns a Promise until
+ * the grammars are loaded, and is synchronous afterwards.
+ *
+ * With the `bundledOnly` option, code that needs an on-demand grammar is
+ * returned as plain text and nothing is loaded. Server rendering and
+ * hydration use it, so that the server HTML and the first render in the
+ * browser match, whichever grammars the browser has already loaded.
  *
  * Language names and aliases are matched without regard to letter case, so
  * `"TSX"` resolves like `"tsx"`. `resolveLanguage` returns the id of the
  * grammar (lowercase for all Prism grammars).
  *
- * Each highlighter only resolves the languages and aliases it was created
- * with. The grammars themselves live in one registry shared by all
- * highlighters in the bundle, so a grammar that extends another grammar (for
- * example `refractor/jsdoc` extends `javascript`) changes that grammar for
- * every highlighter. No global object (such as `window.Prism`) is changed.
+ * Code blocks use one shared highlighter (`getDefaultCodeHighlighter`); tests
+ * create their own. No global object (such as `window.Prism`) is changed.
  *
- * @example
- * ```ts
- * import java from "refractor/java";
+ * @param options.onDemand - The languages to load on demand. Tests replace
+ * them; code blocks use `onDemandCodeLanguages`.
  *
- * const highlighter = createPrismHighlighter({ additionalLanguages: [java] });
- * ```
+ * @internal
  */
 export const createPrismHighlighter = ({
-  additionalLanguages = [],
-  aliases = {},
-}: CreatePrismHighlighterOptions = {}): CodeHighlighter => {
+  onDemand = onDemandCodeLanguages,
+}: {
+  onDemand?: Readonly<Record<string, OnDemandLanguage>>;
+} = {}): CodeHighlighter => {
   // Both maps are keyed by the lowercase name, so lookups ignore letter case.
-  // `languageIds` maps to the id the grammar is registered under.
+  // `languageIds` maps to the id the grammar is registered under, and
+  // `aliasTargets` maps an alias to a language id.
   const languageIds = new Map<string, string>();
   const aliasTargets = new Map<string, string>();
 
-  for (const definition of [
-    ...defaultLanguageDefinitions,
-    ...additionalLanguages,
-  ]) {
+  for (const definition of defaultLanguageDefinitions) {
     refractor.register(definition);
     languageIds.set(
       definition.displayName.toLowerCase(),
@@ -144,38 +165,111 @@ export const createPrismHighlighter = ({
       aliasTargets.set(alias.toLowerCase(), definition.displayName);
     }
   }
-
-  // Set in this order, so the `aliases` option wins over the default aliases.
-  for (const extraAliases of [defaultAliases, aliases]) {
-    for (const [alias, target] of Object.entries(extraAliases)) {
-      aliasTargets.set(alias.toLowerCase(), target);
+  for (const [languageId, { aliases = [] }] of Object.entries(onDemand)) {
+    languageIds.set(languageId.toLowerCase(), languageId);
+    for (const alias of aliases) {
+      aliasTargets.set(alias.toLowerCase(), languageId);
     }
   }
+  for (const [alias, languageId] of Object.entries(defaultAliases)) {
+    aliasTargets.set(alias, languageId);
+  }
 
-  // Follows aliases until it reaches a language id, so an alias can point to
-  // another alias (`mjs` → `js` → `javascript`). `visited` stops a cycle.
+  const isOnDemand = (languageId: string) =>
+    Object.hasOwn(onDemand, languageId);
+
   const resolveLanguage = (language: string): string | undefined => {
-    let name = language.toLowerCase();
+    const name = language.toLowerCase();
     if (plainTextLanguages.has(name)) return undefined;
-    const visited = new Set<string>();
-    while (!visited.has(name)) {
-      const languageId = languageIds.get(name);
-      if (languageId !== undefined) return languageId;
-      visited.add(name);
-      const target = aliasTargets.get(name);
-      if (target === undefined) return undefined;
-      name = target.toLowerCase();
-    }
-    return undefined;
+    return languageIds.get(name) ?? aliasTargets.get(name);
   };
 
-  const highlight = (code: string, language: string): readonly CodeLine[] => {
+  // One load per language, shared by every block that waits for it. A load
+  // that fails, or whose grammar fails to register, is forgotten, so that a
+  // later highlight tries again.
+  const loads = new Map<string, Promise<void>>();
+  const loadLanguage = (languageId: string): Promise<void> => {
+    let load = loads.get(languageId);
+    if (load === undefined) {
+      load = onDemand[languageId]
+        .load()
+        .then((module) => {
+          refractor.register(module.default);
+        })
+        .catch((error: unknown) => {
+          loads.delete(languageId);
+          throw error;
+        });
+      loads.set(languageId, load);
+    }
+    return load;
+  };
+
+  // The ids of the on-demand languages that code embedded in `root` is
+  // written in. The Markdown grammar gives a fenced code block the class
+  // `language-<name>`, and highlights it with the grammar registered under
+  // that name, if there is one. Its output therefore changes when such a
+  // grammar loads.
+  const getEmbeddedOnDemandLanguages = (root: HastRoot): Set<string> => {
+    const embedded = new Set<string>();
+    const visit = (nodes: readonly HastNode[]): void => {
+      for (const node of nodes) {
+        if (node.type !== "element") continue;
+        for (const type of getTokenTypes(node.properties)) {
+          if (!type.startsWith("language-")) continue;
+          const languageId = resolveLanguage(type.slice("language-".length));
+          if (languageId !== undefined && isOnDemand(languageId)) {
+            embedded.add(languageId);
+          }
+        }
+        visit(node.children);
+      }
+    };
+    visit(root.children);
+    return embedded;
+  };
+
+  const highlight = (
+    code: string,
+    language: string,
+    { bundledOnly = false }: CodeHighlightOptions = {}
+  ): readonly CodeLine[] | Promise<readonly CodeLine[]> => {
     const languageId = resolveLanguage(language);
     if (languageId === undefined) return toPlainLines(code);
-    return toLines(refractor.highlight(code, languageId));
+    const highlightLoaded = () =>
+      toLines(refractor.highlight(code, languageId));
+
+    if (isOnDemand(languageId)) {
+      if (bundledOnly) return toPlainLines(code);
+      return refractor.registered(languageId)
+        ? highlightLoaded()
+        : loadLanguage(languageId).then(highlightLoaded);
+    }
+
+    // A bundled language. Its output depends on an on-demand grammar only
+    // when it embeds code in that language, as a Markdown fence does.
+    const root = refractor.highlight(code, languageId);
+    const embedded = getEmbeddedOnDemandLanguages(root);
+    if (embedded.size === 0) return toLines(root);
+    if (bundledOnly) return toPlainLines(code);
+    const missing = [...embedded].filter((id) => !refractor.registered(id));
+    if (missing.length === 0) return toLines(root);
+    return Promise.all(missing.map(loadLanguage)).then(highlightLoaded);
   };
 
   return { resolveLanguage, highlight };
+};
+
+let defaultHighlighter: CodeHighlighter | undefined;
+
+/**
+ * Returns the highlighter that every code block uses, created on first use.
+ *
+ * @internal
+ */
+export const getDefaultCodeHighlighter = (): CodeHighlighter => {
+  defaultHighlighter ??= createPrismHighlighter();
+  return defaultHighlighter;
 };
 
 /**

@@ -9,7 +9,7 @@ import {
   type CodeBlockContextValue,
 } from "../code-block.context";
 import type { CodeBlockRootProps } from "../code-block.types";
-import { useCodeHighlighter } from "../highlighter/code-highlighter-provider";
+import { getDefaultCodeHighlighter } from "../highlighter/create-prism-highlighter";
 import { useHighlightedLines } from "../hooks/use-highlighted-lines";
 import { removeLines } from "../utils/remove-lines";
 import { toLineNumberSet } from "../utils/line-selection";
@@ -52,7 +52,7 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
   const [recipeProps, restRecipeProps] = recipe.splitVariantProps(restProps);
   const [styleProps, functionalProps] = extractStyleProps(restRecipeProps);
 
-  const highlighter = useCodeHighlighter();
+  const highlighter = getDefaultCodeHighlighter();
   const lines = useHighlightedLines(code, language, highlighter);
   const expandedState = useDisclosureState({
     isExpanded,
