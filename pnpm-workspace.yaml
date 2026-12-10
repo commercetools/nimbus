@@ -206,6 +206,14 @@ overrides:
   # >=11.0.10 fixes GHSA-3924-r96c-gp9w (CVE-2026-141514, proto key bypasses
   # cache-key weighting). Every parent that asks for 10.x or ^11.0.5 allows it.
   "minimatch@>=10.0.0 <11.0.10": ">=11.0.10"
+  # ^14.0.6 fixes GHSA-c6wh-w8c3-cv3g and GHSA-qxr8-q827-836c (Dependabot #274
+  # and #267, 13.x and older) and GHSA-3g3m-2fjr-6pw4 (Dependabot #266, before
+  # 13.0.7). This moves three parents past their declared range:
+  # @figma/code-connect 1.5.3 (^11.0.4), @bundled-es-modules/glob 13.0.6 (^13.0.6)
+  # and @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 (^13.0.1). They
+  # only use the named `glob` / `globSync` / `glob/raw` exports, which glob 14
+  # keeps. Remove once these parents declare glob ^14.
+  "glob@>=11.0.0 <14": "^14.0.6"
   # >=7.6.6 fixes GHSA-vr58-973w-rrxh (CVE-2026-137194, unbounded recursion in
   # Any.fromObject) and GHSA-85hq-9rm8-3w8q (CVE-2026-137193, malformed input
   # decoded across message boundaries). onnxruntime-web asks for ^7.2.4, which
