@@ -358,6 +358,7 @@ overrides:
   lodash-es@<4.18.0: '>=4.18.0'
   ajv@>=8.0.0 <8.18.0: '>=8.18.0'
   minimatch@>=10.0.0 <11.0.10: '>=11.0.10'
+  minimatch@>=9.0.0 <10: '>=11.0.10'
   glob@>=11.0.0 <14: ^14.0.6
   protobufjs: '>=7.6.6 <8'
   undici: '>=7.30.1 <8'
@@ -7294,10 +7295,6 @@ packages:
   minimatch@5.1.9:
     resolution: {integrity: sha512-7o1wEA2RyMP7Iu7GNba9vc0RWWGACJOCZBJX2GJWip0ikV+wcOsgVuY9uE8CPiyQhkGFSlhuSkZPavN7u1c2Fw==}
     engines: {node: '>=10'}
-
-  minimatch@9.0.9:
-    resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
-    engines: {node: '>=16 || 14 >=14.17'}
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
@@ -14661,7 +14658,7 @@ snapshots:
       glob: 14.0.9
       jsdom: 30.0.1
       lodash: 4.18.1
-      minimatch: 9.0.9
+      minimatch: 11.0.12
       ora: 5.4.1
       parse5: 7.3.0
       prettier: 2.8.8
@@ -20263,10 +20260,6 @@ snapshots:
       brace-expansion: 2.1.7
 
   minimatch@5.1.9:
-    dependencies:
-      brace-expansion: 2.1.7
-
-  minimatch@9.0.9:
     dependencies:
       brace-expansion: 2.1.7
 
