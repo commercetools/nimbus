@@ -327,9 +327,9 @@ overrides:
   rollup: ^4.70.1
   '@babel/runtime': ^7.29.17
   typescript: ~5.9.3
-  react-aria: 3.53.1
-  react-aria-components: 1.22.1
-  react-stately: 3.51.0
+  react-aria: 3.54.0
+  react-aria-components: 1.23.0
+  react-stately: 3.52.0
   '@react-aria/interactions': 3.28.1
   brace-expansion@<2: ^2.1.7
   brace-expansion@2: ^2.1.7
@@ -567,11 +567,11 @@ importers:
         specifier: catalog:react
         version: 19.2.0
       react-aria:
-        specifier: 3.53.1
-        version: 3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: 3.54.0
+        version: 3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-aria-components:
-        specifier: 1.22.1
-        version: 1.22.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: 1.23.0
+        version: 1.23.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-docgen-typescript:
         specifier: catalog:tooling
         version: 2.4.0(typescript@5.9.3)
@@ -588,8 +588,8 @@ importers:
         specifier: catalog:apps
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-stately:
-        specifier: 3.51.0
-        version: 3.51.0(@types/react@19.3.3)(react@19.2.0)
+        specifier: 3.52.0
+        version: 3.52.0(@types/react@19.3.3)(react@19.2.0)
       react-syntax-highlighter:
         specifier: catalog:apps
         version: 16.1.2(react@19.2.0)
@@ -801,11 +801,11 @@ importers:
         specifier: catalog:react
         version: 0.4.6(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-aria:
-        specifier: 3.53.1
-        version: 3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: 3.54.0
+        version: 3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-aria-components:
-        specifier: 1.22.1
-        version: 1.22.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: 1.23.0
+        version: 1.23.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-hotkeys-hook:
         specifier: catalog:react
         version: 5.4.0(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -813,8 +813,8 @@ importers:
         specifier: catalog:markdown
         version: 10.1.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       react-stately:
-        specifier: 3.51.0
-        version: 3.51.0(@types/react@19.3.3)(react@19.2.0)
+        specifier: 3.52.0
+        version: 3.52.0(@types/react@19.3.3)(react@19.2.0)
       react-use:
         specifier: catalog:react
         version: 17.6.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -7902,17 +7902,25 @@ packages:
     resolution: {integrity: sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==}
     engines: {node: '>= 0.10'}
 
-  react-aria-components@1.22.1:
-    resolution: {integrity: sha512-UTHaYHOaM71bOCjGPF50DcLywlrwAodE63IP64LB4kO+OizatQEL8TesVEOM8+TkBeSgHoflJ45388IlJfa7aw==}
+  react-aria-components@1.23.0:
+    resolution: {integrity: sha512-l/GI0pZalvQd2c6CwiTHU0JeTg+3LWAOUmj76cU+AsuX0su1ACts9N8JDhMNoK9Jigo5ShK2pradxNwoTnTWVg==}
     peerDependencies:
+      '@types/react': ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
-  react-aria@3.53.1:
-    resolution: {integrity: sha512-dikisyOjJd3D2fFrIDWmVWzqiLz5B86GzZv1zxs7xI4dVc0JIz/1Wa52I20gYvVL2WXeFXlygYsle/QcOMhtcg==}
+  react-aria@3.54.0:
+    resolution: {integrity: sha512-i87UGNJbmto2Zz2ZNxWqnU1ajuR33K4FixxaYGl/BbkluBlllj0xRhz4S6F0+N5846NTbONquF0OytIaBeGQJA==}
     peerDependencies:
+      '@types/react': ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-docgen-typescript@2.4.0:
     resolution: {integrity: sha512-ZtAp5XTO5HRzQctjPU0ybY0RRCQO19X/8fxn3w7y2VVTUbGHDKULPTL4ky3vB05euSgG5NpALhEhDPvQ56wvXg==}
@@ -8066,10 +8074,14 @@ packages:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  react-stately@3.51.0:
-    resolution: {integrity: sha512-YJcmkAXu2XOQP97hO/qz/cC3qv9kni3oVhwBlxWr358BHePJUpY15XwL3YSRMKxYt4EkslPqAz11JRirMfANGw==}
+  react-stately@3.52.0:
+    resolution: {integrity: sha512-Qubi31XB+08TlfpHY3H9U7SSGTOcCixvXcm2FsMhJzZdYgJDkVoEAOGPrVqgp+PX3Ohk2h3WWaTySX7HyhjW5Q==}
     peerDependencies:
+      '@types/react': ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-style-singleton@2.2.3:
     resolution: {integrity: sha512-b6jSvxvVnyptAiLjbkWLE/lOnR4lfTtDAl+eUC7RZy+QQWc6wRzIV2CE6xBuMmDxc2qIihtDCZD5NPOFl7fRBQ==}
@@ -16175,7 +16187,7 @@ snapshots:
       '@react-types/shared': 3.37.1(@types/react@19.3.3)(react@19.2.0)
       '@swc/helpers': 0.5.17
       react: 19.2.0
-      react-aria: 3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react-aria: 3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-dom: 19.2.0(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -16188,9 +16200,9 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.17
       react: 19.2.0
-      react-aria: 3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react-aria: 3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-dom: 19.2.0(react@19.2.0)
-      react-stately: 3.51.0(@types/react@19.3.3)(react@19.2.0)
+      react-stately: 3.52.0(@types/react@19.3.3)(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
 
@@ -20930,7 +20942,7 @@ snapshots:
       iconv-lite: 0.7.2
       unpipe: 1.0.0
 
-  react-aria-components@1.22.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  react-aria-components@1.23.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/string': 3.2.10
@@ -20938,14 +20950,14 @@ snapshots:
       '@swc/helpers': 0.5.17
       client-only: 0.0.1
       react: 19.2.0
-      react-aria: 3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react-aria: 3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-dom: 19.2.0(react@19.2.0)
-      react-stately: 3.51.0(@types/react@19.3.3)(react@19.2.0)
+      react-stately: 3.52.0(@types/react@19.3.3)(react@19.2.0)
       use-sync-external-store: 1.6.0(react@19.2.0)
-    transitivePeerDependencies:
-      - '@types/react'
+    optionalDependencies:
+      '@types/react': 19.3.3
 
-  react-aria@3.53.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  react-aria@3.54.0(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
@@ -20956,10 +20968,10 @@ snapshots:
       clsx: 2.1.1
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-stately: 3.51.0(@types/react@19.3.3)(react@19.2.0)
+      react-stately: 3.52.0(@types/react@19.3.3)(react@19.2.0)
       use-sync-external-store: 1.6.0(react@19.2.0)
-    transitivePeerDependencies:
-      - '@types/react'
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   react-docgen-typescript@2.4.0(typescript@5.9.3):
     dependencies:
@@ -21237,7 +21249,7 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  react-stately@3.51.0(@types/react@19.3.3)(react@19.2.0):
+  react-stately@3.52.0(@types/react@19.3.3)(react@19.2.0):
     dependencies:
       '@internationalized/date': 3.12.4
       '@internationalized/number': 3.6.10
@@ -21246,8 +21258,8 @@ snapshots:
       '@swc/helpers': 0.5.17
       react: 19.2.0
       use-sync-external-store: 1.6.0(react@19.2.0)
-    transitivePeerDependencies:
-      - '@types/react'
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   react-style-singleton@2.2.3(@types/react@19.3.3)(react@19.2.0):
     dependencies:

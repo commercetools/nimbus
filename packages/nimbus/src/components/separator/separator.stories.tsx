@@ -20,7 +20,7 @@ export const Base: Story = {
     const separator = canvas.getByTestId("separator-test");
 
     await step("Has correct role", async () => {
-      await expect(separator).toHaveAttribute("role", "separator");
+      await expect(canvas.getByRole("separator")).toBe(separator);
     });
 
     await step(

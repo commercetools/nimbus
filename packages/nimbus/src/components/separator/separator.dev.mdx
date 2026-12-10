@@ -64,7 +64,7 @@ const App = () => (
 
 The Separator component handles accessibility requirements internally using React Aria:
 
-- Automatically applies `role="separator"` for screen readers
+- Exposes the `separator` role to screen readers (horizontal separators render a native `<hr>`, vertical ones a `<div role="separator">`)
 - Sets `aria-orientation` when orientation is `"vertical"` (horizontal is the default and doesn't require explicit ARIA)
 - Non-focusable by default (separators are presentational elements)
 
