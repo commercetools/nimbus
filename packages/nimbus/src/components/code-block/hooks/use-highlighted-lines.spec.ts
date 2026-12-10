@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useHighlightedLines } from "./use-highlighted-lines";
@@ -37,9 +38,12 @@ const createAsyncHighlighter = () => {
         })
     ),
   };
-  const resolve = async (code: string) => {
+  const resolve = async (
+    code: string,
+    lines: CodeLine[] = marked(...code.split("\n"))
+  ) => {
     await act(async () => {
-      pending.get(code)?.resolve(marked(...code.split("\n")));
+      pending.get(code)?.resolve(lines);
     });
   };
   const reject = async (code: string) => {
@@ -62,6 +66,24 @@ const renderLines = (initialProps: HookProps) =>
       useHighlightedLines(code, language, highlighter),
     { initialProps }
   );
+
+/**
+ * Runs `run` and returns the reasons of every Promise rejection that Node
+ * reports as unhandled meanwhile.
+ */
+const collectUnhandledRejections = async (run: () => Promise<void>) => {
+  const reasons: unknown[] = [];
+  const onRejection = (reason: unknown) => reasons.push(reason);
+  process.on("unhandledRejection", onRejection);
+  try {
+    await run();
+    // Node reports an unhandled rejection once the microtask queue is empty.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  } finally {
+    process.off("unhandledRejection", onRejection);
+  }
+  return reasons;
+};
 
 describe("useHighlightedLines", () => {
   const prism = createPrismHighlighter();
@@ -311,6 +333,83 @@ describe("useHighlightedLines", () => {
     const { result } = renderLines({ code: "a", language: "x", highlighter });
 
     await waitFor(() => expect(result.current).toEqual(plain("a")));
+  });
+
+  it("handles the rejection of a Promise that React discards", async () => {
+    // A plain function, not `vi.fn`: `vi.fn` attaches its own handler to a
+    // returned Promise, which would hide an unhandled rejection.
+    let calls = 0;
+    const highlighter: CodeHighlighter = {
+      resolveLanguage: (language) => language,
+      highlight: () => {
+        calls += 1;
+        return Promise.reject(new Error("grammar failed"));
+      },
+    };
+
+    const unhandled = await collectUnhandledRejections(async () => {
+      // StrictMode calls the memo twice and discards one of the Promises, so
+      // no effect is run for it.
+      const { result } = renderHook(
+        () => useHighlightedLines("a", "x", highlighter),
+        { wrapper: StrictMode }
+      );
+      await waitFor(() => expect(result.current).toEqual(plain("a")));
+    });
+
+    expect(calls).toBe(2);
+    expect(unhandled).toEqual([]);
+  });
+
+  it("falls back to plain lines when a synchronous highlighter throws", () => {
+    const highlighter: CodeHighlighter = {
+      resolveLanguage: (language) => language,
+      highlight: () => {
+        throw new Error("engine failed");
+      },
+    };
+    const { result } = renderLines({
+      code: "a\nb",
+      language: "x",
+      highlighter,
+    });
+
+    expect(result.current).toEqual(plain("a", "b"));
+  });
+
+  it.each([
+    { count: "fewer", lines: marked("a") },
+    { count: "more", lines: marked("a", "b", "c") },
+  ])(
+    "falls back to plain lines when a synchronous result has $count lines than the code",
+    ({ lines }) => {
+      const highlighter: CodeHighlighter = {
+        resolveLanguage: (language) => language,
+        highlight: () => lines,
+      };
+      const { result } = renderLines({
+        code: "a\nb",
+        language: "x",
+        highlighter,
+      });
+
+      expect(result.current).toEqual(plain("a", "b"));
+    }
+  );
+
+  it("falls back to plain lines when an async result has another number of lines", async () => {
+    const { highlighter, resolve } = createAsyncHighlighter();
+    const { result, rerender } = renderLines({
+      code: "a",
+      language: "x",
+      highlighter,
+    });
+    await resolve("a");
+
+    rerender({ code: "a\nb", language: "x", highlighter });
+    await resolve("a\nb", marked("a"));
+
+    expect(result.current).toEqual(plain("a", "b"));
   });
 
   it("returns sync results right away after an async highlighter", async () => {

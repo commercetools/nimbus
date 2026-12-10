@@ -3,6 +3,8 @@ import { renderToString } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { NimbusProvider } from "../nimbus-provider/nimbus-provider";
 import { CodeBlock } from "./code-block";
+import type { CodeHighlighter } from "./highlighter/code-highlighter.types";
+import { useHighlightedLines } from "./hooks/use-highlighted-lines";
 
 const code = `const greeting = "Hello";\nconsole.log(greeting);\nexport {};`;
 
@@ -77,5 +79,38 @@ describe("CodeBlock - server rendering", () => {
     expect(sectionTag).toBeDefined();
     expect(sectionTag).not.toContain('role="region"');
     expect(sectionTag).not.toContain("aria-labelledby");
+  });
+
+  it("renders plain text and handles the rejection of an async highlighter", async () => {
+    const highlighter: CodeHighlighter = {
+      resolveLanguage: (language) => language,
+      highlight: () => Promise.reject(new Error("grammar failed to load")),
+    };
+    const Lines = () => {
+      const lines = useHighlightedLines(code, "x", highlighter);
+      return (
+        <pre>
+          {lines
+            .map((line) => line.map((token) => token.content).join(""))
+            .join("\n")}
+        </pre>
+      );
+    };
+    const unhandled: unknown[] = [];
+    const onRejection = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onRejection);
+
+    try {
+      // Effects do not run on the server, so the hook must handle the
+      // rejection without one.
+      const html = renderToString(<Lines />);
+      // Node reports an unhandled rejection once the microtask queue is empty.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(html).toContain("console.log(greeting);");
+    } finally {
+      process.off("unhandledRejection", onRejection);
+    }
+    expect(unhandled).toEqual([]);
   });
 });

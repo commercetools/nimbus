@@ -17,7 +17,7 @@ type SettledResult = {
   languageId: string;
   /** The text of each line that was highlighted. */
   sourceLines: readonly string[];
-  /** The highlighted lines, or plain lines when the Promise rejected. */
+  /** The highlighted lines, or plain lines when highlighting failed. */
   lines: readonly CodeLine[];
 };
 
@@ -32,8 +32,10 @@ type SettledResult = {
  *   highlighted result when that result came from the same highlighter and
  *   language id and has the same text at the same line index; other lines
  *   are plain text. When the Promise resolves, its lines are used. Results
- *   for outdated input are discarded, and a rejected Promise gives plain
- *   lines.
+ *   for outdated input are discarded.
+ * - Highlighting fails when `highlight` throws, when its Promise rejects, or
+ *   when the result does not have one entry per line. The lines are then
+ *   plain text.
  *
  * @param code - The source code, with any line breaks.
  * @param language - The language id or alias, as given to `CodeBlock.Root`.
@@ -69,7 +71,24 @@ export const useHighlightedLines = (
 
   const result = useMemo(() => {
     if (languageId === undefined || lines.length === 0) return plainLines;
-    return highlighter.highlight(lines.join("\n"), languageId);
+    // Every part of the block counts lines from `lines`, so a result with
+    // another number of lines is not used.
+    const checkLineCount = (highlighted: readonly CodeLine[]) =>
+      Array.isArray(highlighted) && highlighted.length === lines.length
+        ? highlighted
+        : plainLines;
+    let highlighted: readonly CodeLine[] | Promise<readonly CodeLine[]>;
+    try {
+      highlighted = highlighter.highlight(lines.join("\n"), languageId);
+    } catch {
+      return plainLines;
+    }
+    if (!(highlighted instanceof Promise)) return checkLineCount(highlighted);
+    // The rejection is handled here, where the Promise is created, because
+    // the effect below does not always run: not on the server, not for a
+    // render that React discards, and not for the second call of this
+    // function in StrictMode.
+    return highlighted.then(checkLineCount, () => plainLines);
   }, [lines, plainLines, languageId, highlighter]);
 
   const [settled, setSettled] = useState<SettledResult>();
@@ -78,7 +97,9 @@ export const useHighlightedLines = (
     // A Promise is only returned for a resolved language id.
     if (!(result instanceof Promise) || languageId === undefined) return;
     let isCurrent = true;
-    const settle = (settledLines: readonly CodeLine[]) => {
+    // `result` never rejects: the memo above turns a rejection into plain
+    // lines.
+    result.then((settledLines) => {
       if (isCurrent) {
         setSettled({
           request: result,
@@ -88,12 +109,11 @@ export const useHighlightedLines = (
           lines: settledLines,
         });
       }
-    };
-    result.then(settle, () => settle(plainLines));
+    });
     return () => {
       isCurrent = false;
     };
-  }, [result, highlighter, languageId, lines, plainLines]);
+  }, [result, highlighter, languageId, lines]);
 
   // While a Promise is pending: the current lines, with the tokens of the
   // last result for every line whose text is unchanged at the same index.
