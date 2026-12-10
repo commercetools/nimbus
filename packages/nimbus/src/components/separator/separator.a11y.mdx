@@ -19,8 +19,10 @@ const App = () => (
 
 ### Accessibility standards
 
-- **Role attribute:** The component applies `role="separator"` to define it as a
-  non-focusable, decorative divider.
+- **Separator role:** The component exposes the `separator` role to define it as
+  a non-focusable, decorative divider. Horizontal separators render a native
+  `<hr>`, which has this role built in. Vertical separators render a `<div>` with
+  `role="separator"`.
 - **Semantic separation:** Ensure separators genuinely aid in content
   organization for all users, including those relying on assistive technologies.
 - **Visual contrast:** While decorative, ensure the separator has sufficient
