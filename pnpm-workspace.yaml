@@ -244,7 +244,7 @@ overrides:
 
 catalogs:
   tooling:
-    "@figma/code-connect": ^2.1.1
+    "@figma/code-connect": ^1.5.3
     # Exact pin: even patch releases (1.14.1, 1.14.2) added warnings that fail
     # CI's `openspec validate --all --strict`. Bump it in its own PR.
     "@fission-ai/openspec": 1.15.0
