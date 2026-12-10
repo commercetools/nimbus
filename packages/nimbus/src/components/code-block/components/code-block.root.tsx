@@ -82,11 +82,16 @@ export const CodeBlockRoot = (props: CodeBlockRootProps) => {
     [outputLines, startLineNumber, lastLineNumber]
   );
   // When every line is an output line, nothing would be left, so the full
-  // code is copied instead of an empty string.
-  const getCopyText = useCallback(() => {
-    const commands = removeLines(code, outputLineIndexes);
-    return commands === "" ? code : commands;
-  }, [code, outputLineIndexes]);
+  // code is copied instead. `lines` has one entry per line of `code`, and
+  // `outputLineIndexes` holds only indexes of those lines.
+  const lineCount = lines.length;
+  const getCopyText = useCallback(
+    () =>
+      outputLineIndexes.size === lineCount
+        ? code
+        : removeLines(code, outputLineIndexes),
+    [code, lineCount, outputLineIndexes]
+  );
 
   // `count` re-keys the message node, so an identical message (a second copy)
   // is announced again.

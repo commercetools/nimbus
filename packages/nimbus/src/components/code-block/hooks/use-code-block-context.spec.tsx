@@ -116,4 +116,20 @@ describe("useCodeBlockContext", () => {
       "added 3 packages\naudited 4 packages"
     );
   });
+
+  it("copies the full code when every line of CRLF code is an output line", () => {
+    const { result } = renderInRoot("added 3 packages\r\naudited\r\n", {
+      outputLines: [1, 2],
+    });
+
+    expect(result.current.getCopyText()).toBe(
+      "added 3 packages\r\naudited\r\n"
+    );
+  });
+
+  it("leaves out the output lines when only a blank line is left", () => {
+    const { result } = renderInRoot("\nalice", { outputLines: [2] });
+
+    expect(result.current.getCopyText()).toBe("");
+  });
 });
