@@ -13,12 +13,12 @@ commands and multi-language snippets with hand-made `pre` blocks, and Nimbus
 The code block has three layers, following the Component vs Pattern split in
 `docs/file-type-guidelines/component-vs-pattern.md`:
 
-- **Layer 1 — highlighting engine.** A small `CodeHighlighter` interface that
-  turns code into lines of typed tokens. The default implementation,
-  `createPrismHighlighter`, uses `refractor` (Prism grammars) with 14 bundled
-  languages, including `bash`, `diff` and `http`. Language names ignore letter
-  case. Consumers can add languages and aliases, or supply their own engine
-  through `CodeHighlighterProvider`.
+- **Layer 1 — highlighting engine (internal).** Nimbus turns code into lines
+  of typed tokens with `refractor` (Prism grammars): 14 languages in the
+  bundle, including `bash`, `diff` and `http`, and Java, PHP and C# loaded on
+  demand. Language names ignore letter case. Nothing of the engine is
+  exported: consumers do not install or configure a highlighting library, and
+  a team that needs another language asks the Nimbus team.
 - **Layer 2 — `CodeBlock` compound component** (`src/components/code-block/`).
   Parts: `CodeBlock.Root`, `.Header`, `.Title`, `.LanguageLabel`, `.Actions`,
   `.CopyTrigger`, `.DownloadTrigger`, `.Content`, `.ExpandTrigger`, `.Footer`.
@@ -54,23 +54,21 @@ unchanged.
 ## Impact
 
 - **New code**: `packages/nimbus/src/components/code-block/` (compound
-  component, highlighter, provider) and `packages/nimbus/src/patterns/code/`
+  component, internal highlighter) and `packages/nimbus/src/patterns/code/`
   (one pattern), with stories, docs and consumer tests.
 - **Dependencies**: add `refractor` `^5.0.0` (utils catalog) to
-  `packages/nimbus/package.json`. Measured engine size: 24.1 KB gzip with 14
-  languages (`research.md` §2). `pnpm check:bundle-size` and
-  `pnpm check:package-shape` apply.
-- **Exports**: from the components barrel, `CodeBlock`,
-  `createPrismHighlighter`, `CodeHighlighterProvider` and the types
+  `packages/nimbus/package.json`. It is bundled into the Nimbus dist, so
+  consumers do not install it. Measured engine size: 24.1 KB gzip with 14
+  languages (`research.md` §2); Java, PHP and C# are separate chunks. `pnpm
+  check:bundle-size` and `pnpm check:package-shape` apply.
+- **Exports**: from the components barrel, `CodeBlock` and the types
   `CodeBlockRootProps`, `CodeBlockHeaderProps`, `CodeBlockTitleProps`,
   `CodeBlockLanguageLabelProps`, `CodeBlockActionsProps`,
   `CodeBlockCopyTriggerProps`, `CodeBlockDownloadTriggerProps`,
   `CodeBlockContentProps`, `CodeBlockExpandTriggerProps`,
-  `CodeBlockExpandTriggerRenderProps`, `CodeBlockFooterProps`,
-  `CreatePrismHighlighterOptions`, `CodeHighlighterProviderProps`,
-  `CodeHighlighter`, `PrismLanguageDefinition`, `CodeLine`,
-  `CodeLineSelection` and `CodeToken`; from the patterns barrel, `CodeSnippet`
-  and `CodeSnippetProps`.
+  `CodeBlockExpandTriggerRenderProps`, `CodeBlockFooterProps` and
+  `CodeLineSelection`; from the patterns barrel, `CodeSnippet` and
+  `CodeSnippetProps`.
 - **Theme**: new `nimbusCodeBlock` slot recipe, registered in
   `packages/nimbus/src/theme/slot-recipes/index.ts`.
 - **i18n**: 12 new `Nimbus.CodeBlock.*` messages (copy, copied, copy failed,
@@ -79,5 +77,4 @@ unchanged.
 - **Changeset**: a minor changeset that introduces `CodeBlock` (Beta) and
   `CodeSnippet` (Beta).
 - **Not changed here** (follow-up changes): Nimbus `Markdown` using `CodeBlock`
-  for fences, the Nimbus docs app replacing `react-syntax-highlighter`, an
-  optional Shiki engine entry point.
+  for fences, and the Nimbus docs app replacing `react-syntax-highlighter`.

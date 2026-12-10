@@ -265,10 +265,44 @@
       split story files share `title` and `component` and type stories with
       `StoryObj<typeof CodeBlock.Root>`; play functions use `userEvent.tab()`
       instead of `element.focus()`.
+- [x] 11.25 A failing highlighter gives plain text: a sync throw, a rejected
+      Promise (also when no effect runs: server rendering, a discarded render,
+      StrictMode) and a result with another number of lines (specs
+      "Failing highlighter" and "Asynchronous results"); verify with unit
+      tests in `use-highlighted-lines.spec.ts` and a `renderToString` test in
+      `code-block.ssr.spec.tsx`.
+- [x] 11.26 Copy falls back to the full code only when every line is an output
+      line, not when the copied text is empty; verify with unit tests for
+      `"\nalice"` with `outputLines={[2]}` and for CRLF code.
+- [x] 11.27 Word highlighting finds overlapping occurrences of the same word
+      and covers them with one `mark`; verify with unit tests for
+      `banana`/`ana` and `aaaa`/`aa`.
+- [x] 11.28 Document the light-mode contrast gap in the accessibility docs,
+      and how to react to a failed copy in `CodeSnippet`.
+- [x] 11.29 Close the highlighting extension points before the first release
+      (design Decision 2, "Nimbus owns highlighting"): remove
+      `createPrismHighlighter`, `CodeHighlighterProvider`, `CodeHighlighter`,
+      `PrismLanguageDefinition`, `CodeLine` and `CodeToken` from the exports;
+      verify with `typecheck:dev` and the "Import surface" scenario.
+- [x] 11.30 Load Java, PHP and C# (aliases `cs`, `dotnet`) on demand, each
+      grammar as its own chunk, plain text on the server (specs "Languages
+      loaded on demand" and "Loading a grammar"); verify with unit tests for
+      loading once, retrying after a failed load and server rendering, the
+      `OnDemandLanguage` story, and the chunks in `dist/chunks` after `pnpm
+      build`, with `check:bundle-size`, `check:bundler-compat` and
+      `check:package-shape`.
+- [x] 11.31 Render code that needs an on-demand grammar as plain text on the
+      server and while hydrating, load the grammars of Markdown fences in
+      on-demand languages, and forget a load whose grammar fails to register
+      (specs "Server rendering and hydration with grammars loaded on demand",
+      "Markdown fences in languages loaded on demand" and "Loading a
+      grammar"); verify with `hydrateRoot` tests that report no mismatch after
+      the grammar has loaded, unit tests for fences, `bundledOnly` and a
+      failed registration, a test that the listed aliases match each grammar,
+      and the server HTML in `code-block.ssr.spec.tsx`.
 
 ## Follow-up changes (not tracked in this change)
 
 - Nimbus `Markdown` renders code fences with `CodeBlock` and maps fence meta
   (`{1,3-4}`, `/word/`) to the line options of `Root`.
 - The Nimbus docs app replaces `react-syntax-highlighter` with `CodeSnippet`.
-- Optional Shiki engine entry point `@commercetools/nimbus/code-block/shiki`.

@@ -15,16 +15,13 @@ contain exactly these parts: `Root`, `Header`, `Title`, `LanguageLabel`,
 #### Scenario: Import surface
 
 - **WHEN** a consumer imports from `@commercetools/nimbus`
-- **THEN** the values `CodeBlock`, `createPrismHighlighter` and
-  `CodeHighlighterProvider` are exported
+- **THEN** the value `CodeBlock` is exported
 - **AND** the types `CodeBlockRootProps`, `CodeBlockHeaderProps`,
   `CodeBlockTitleProps`, `CodeBlockLanguageLabelProps`,
   `CodeBlockActionsProps`, `CodeBlockCopyTriggerProps`,
   `CodeBlockDownloadTriggerProps`, `CodeBlockContentProps`,
   `CodeBlockExpandTriggerProps`, `CodeBlockExpandTriggerRenderProps`,
-  `CodeBlockFooterProps`, `CreatePrismHighlighterOptions`,
-  `CodeHighlighterProviderProps`, `CodeHighlighter`, `PrismLanguageDefinition`,
-  `CodeLine`, `CodeLineSelection` and `CodeToken` are exported
+  `CodeBlockFooterProps` and `CodeLineSelection` are exported
 - **AND** these are the only names that the code block adds to the package
   exports
 
@@ -74,19 +71,34 @@ render the code area and accept only `children` (such as a floating
 - **THEN** the code area is not taller than 200px, has the `data-testid`
   attribute, and shows the copy button inside the code area
 
-### Requirement: Highlighter interface
+### Requirement: Built-in highlighting
 
-A `CodeHighlighter` SHALL provide `resolveLanguage(language)`, which returns a
-canonical language id or `undefined`, and `highlight(code, language)`, which
-returns either an array of lines or a Promise of that array. Each line SHALL be
-an array of tokens `{ content, types }`. No token `content` SHALL contain a line
-break, and the concatenated `content` of line _i_ SHALL equal line _i_ of the
-input code.
+`CodeBlock` SHALL highlight code with a highlighter that Nimbus owns. The
+package MUST NOT export a way to supply another highlighter, to add grammars or
+to add aliases, and a consumer MUST NOT need to install a highlighting library.
+A language is added by changing Nimbus. Highlighting MUST NOT change global
+objects such as `window.Prism`.
+
+#### Scenario: No setup
+
+- **WHEN** a consumer renders `CodeBlock.Root` with `language="bash"` and no
+  other setup
+- **THEN** the code is highlighted
+
+#### Scenario: No global object changes
+
+- **WHEN** code is highlighted, including in a language that loads on demand
+- **THEN** `window.Prism` is not defined or changed
+
+### Requirement: Highlighter output
+
+The highlighter SHALL turn code into one array of tokens `{ content, types }`
+per line. No token `content` SHALL contain a line break, and the concatenated
+`content` of line _i_ SHALL equal line _i_ of the input code.
 
 #### Scenario: Multi-line token is split per line
 
-- **WHEN** the default highlighter highlights a JavaScript block comment that
-  spans three lines
+- **WHEN** a JavaScript block comment that spans three lines is highlighted
 - **THEN** the result has one token per line for the comment, each with type
   `comment`, and no token contains a line break
 
@@ -96,17 +108,30 @@ input code.
 - **THEN** joining the token contents of each line, and joining the lines with
   `\n`, reproduces the normalized input exactly
 
-#### Scenario: Checking language support
+### Requirement: Failing highlighter
 
-- **WHEN** a consumer calls `resolveLanguage("sh")` and
-  `resolveLanguage("brainfuck")` on the default highlighter
-- **THEN** the first call returns `"bash"` and the second returns `undefined`
+When `highlight` throws, or returns a result that does not have one entry per
+line of the code, the block SHALL render the code as plain text and MUST NOT
+throw.
 
-### Requirement: Default Prism highlighter
+#### Scenario: Highlighter throws
 
-`createPrismHighlighter()` SHALL return a synchronous `CodeHighlighter` backed
-by `refractor` with these languages: tsx, typescript, javascript, jsx, json,
-css, markup, bash, yaml, graphql, diff, sql, markdown, http.
+- **WHEN** the highlighter throws
+- **THEN** the code is visible as plain text and no error is thrown
+
+#### Scenario: Wrong number of lines
+
+- **WHEN** the highlighter returns two lines for code with three lines
+- **THEN** the code is visible as plain text, with three lines
+
+### Requirement: Languages in the bundle
+
+The grammars of these languages SHALL be in the bundle, and code in them SHALL
+be highlighted synchronously, also during server rendering: tsx, typescript,
+javascript, jsx, json, css, markup, bash, yaml, graphql, diff, sql, markdown,
+http. The grammars SHALL come from `refractor`. The exception is Markdown with a
+fenced code block in a language that loads on demand (Requirement: Markdown
+fences in languages loaded on demand).
 
 #### Scenario: Shell code is highlighted
 
@@ -115,14 +140,14 @@ css, markup, bash, yaml, graphql, diff, sql, markdown, http.
 - **THEN** the output contains at least one token with a non-plain type (for
   example `function` or `comment`)
 
-#### Scenario: Default languages resolve
+#### Scenario: Languages in the bundle resolve
 
-- **WHEN** `resolveLanguage` is called with each of the 14 default language ids
-- **THEN** each call returns that id
+- **WHEN** each of the 14 language ids is used as `language`
+- **THEN** each one resolves to that language id
 
 ### Requirement: Default aliases and plain text
 
-The default Prism highlighter SHALL resolve these aliases: `ts`→typescript,
+The highlighter SHALL resolve these aliases: `ts`→typescript,
 `js`→javascript, `html`/`xml`/`svg`→markup,
 `sh`/`shell`/`zsh`/`console`/`terminal`/`curl`→bash, `yml`→yaml, `md`→markdown,
 `gql`→graphql. The values `plaintext`, `text` and `txt` SHALL mean "no
@@ -141,21 +166,19 @@ highlighting".
 
 ### Requirement: Language names ignore letter case
 
-A Prism highlighter SHALL match language ids and aliases without regard to
-letter case. This SHALL apply to the default languages, the default aliases, and
-the languages and aliases added with `createPrismHighlighter`.
+The highlighter SHALL match language ids and aliases without regard to letter
+case, for the languages in the bundle, the languages that load on demand, and
+all aliases.
 
-#### Scenario: Mixed-case default names
+#### Scenario: Mixed-case names in the bundle
 
 - **WHEN** `language` is `"TSX"`, `"Json"` or `"YML"`
 - **THEN** the code is highlighted like `"tsx"`, `"json"` or `"yaml"`
 
-#### Scenario: Mixed-case added names
+#### Scenario: Mixed-case names that load on demand
 
-- **WHEN** a highlighter is created with `additionalLanguages: [java]` and
-  `aliases: { jdk: "java" }`
-- **THEN** `resolveLanguage("JAVA")` and `resolveLanguage("JDK")` both return
-  `"java"`
+- **WHEN** `language` is `"JAVA"` or `"DotNet"`
+- **THEN** the code is highlighted like `"java"` or `"csharp"`
 
 ### Requirement: Language label text
 
@@ -174,85 +197,101 @@ SHALL show the `language` value of `CodeBlock.Root` exactly as given.
   `<CodeBlock.LanguageLabel>TypeScript</CodeBlock.LanguageLabel>`
 - **THEN** the label shows "TypeScript"
 
-### Requirement: Adding languages and aliases
+### Requirement: Languages loaded on demand
 
-`createPrismHighlighter` SHALL accept `additionalLanguages` (refractor language
-definitions, typed as `PrismLanguageDefinition`) and `aliases` (alias → language
-id or another alias), and the returned highlighter SHALL resolve and highlight
-them. An alias that points to another alias SHALL resolve to the language of
-that alias.
+Code in these languages SHALL be highlighted with grammars that load the first
+time a block uses the language: `java`, `php` and `csharp` (aliases `cs` and
+`dotnet`). Each of these grammars SHALL be a separate chunk of the build, so an
+app downloads only the grammars that it shows. Until the grammar has loaded,
+the code SHALL render as plain text.
 
-#### Scenario: Additional language is highlighted
+#### Scenario: Language is highlighted after its grammar loads
 
-- **WHEN** a highlighter is created with `additionalLanguages: [java]` and
-  provided to a `CodeBlock.Root` with `language="java"`
-- **THEN** the Java code is highlighted
+- **WHEN** `language="java"` is set
+- **THEN** the code is visible as plain text at once
+- **AND** it is highlighted after the grammar has loaded
 
-#### Scenario: Added alias resolves
+#### Scenario: Alias of a language that loads on demand
 
-- **WHEN** a highlighter is created with `aliases: { mjs: "javascript" }`
-- **THEN** its `resolveLanguage("mjs")` returns `"javascript"`
+- **WHEN** `language="cs"` is set
+- **THEN** the code is highlighted with the `csharp` grammar
 
-#### Scenario: Alias of an alias resolves
+#### Scenario: Grammar in its own chunk
 
-- **WHEN** a highlighter is created with `aliases: { mjs: "js" }`
-- **THEN** its `resolveLanguage("mjs")` returns `"javascript"`
+- **WHEN** the package is built
+- **THEN** each of these grammars is in its own chunk, and the code block chunk
+  loads it with a dynamic import
 
-### Requirement: Highlighter isolation
+### Requirement: Loading a grammar
 
-Each highlighter SHALL resolve only its own languages and aliases: a language or
-alias added to one highlighter MUST NOT be resolved by any other highlighter,
-and no global object (such as `window.Prism`) SHALL change.
+A grammar SHALL load once and serve every block that uses its language. When a
+grammar fails to load or to register, the code SHALL stay plain text without an
+error, and the next highlight in that language SHALL load the grammar again.
 
-#### Scenario: Highlighters are isolated
+#### Scenario: One load for many blocks
 
-- **WHEN** one highlighter is created with `additionalLanguages: [java]` and a
-  second one without it
-- **THEN** the second highlighter's `resolveLanguage("java")` returns
-  `undefined`
+- **WHEN** two blocks use `language="php"` before its grammar has loaded
+- **THEN** the grammar is loaded once
 
-#### Scenario: No global object changes
+#### Scenario: Failed load
 
-- **WHEN** a highlighter is created with `additionalLanguages: [java]`
-- **THEN** `window.Prism` is not defined or changed
+- **WHEN** the grammar of a language fails to load
+- **THEN** the code is visible as plain text and no error is thrown
+- **AND** the next highlight in that language loads the grammar again
 
-#### Scenario: Grammar extensions are shared
+### Requirement: Server rendering and hydration with grammars loaded on demand
 
-- **WHEN** a grammar that extends another grammar (for example `jsdoc`, which
-  extends `javascript`) is added to one highlighter
-- **THEN** the extension also applies when any other highlighter highlights
-  `javascript`, because grammars are registered in refractor's registry, which
-  all highlighters share
+On the server and while hydrating, code that needs a grammar that loads on
+demand SHALL render as plain text, also when the browser has already loaded
+that grammar, and no grammar SHALL be loaded. After hydration, the code SHALL
+be highlighted. The first render in the browser SHALL therefore match the
+server HTML, whichever grammars the browser has loaded.
 
-### Requirement: Highlighter provider
+#### Scenario: Server rendering
 
-Every `CodeBlock.Root` SHALL use the highlighter from the nearest
-`CodeHighlighterProvider`. Without a provider, it SHALL use a shared default
-Prism highlighter. `CodeHighlighterProvider` MUST NOT render a DOM element.
+- **WHEN** a block with `language="java"` is rendered with `renderToString`
+- **THEN** the HTML contains the code as plain text and the grammar is not
+  loaded
 
-#### Scenario: Default without provider
+#### Scenario: Grammar loaded before the block hydrates
 
-- **WHEN** `CodeBlock.Root` is rendered without a `CodeHighlighterProvider`
-- **THEN** code in a default language is highlighted
+- **WHEN** a block with `language="java"` is rendered on the server, and the
+  browser loads the Java grammar for another block before this block hydrates
+- **THEN** hydration reports no mismatch
+- **AND** the block is highlighted after hydration
 
-#### Scenario: Provider overrides the default
+### Requirement: Markdown fences in languages loaded on demand
 
-- **WHEN** a `CodeHighlighterProvider` with a custom highlighter wraps a
-  `CodeBlock.Root`
-- **THEN** that block uses the custom highlighter's tokens
+When Markdown code has a fenced code block in a language that loads on demand,
+the grammar of that language SHALL be loaded, and the fence SHALL be
+highlighted with it. The fence language is matched like the Markdown grammar
+matches it, by the language id or an alias. Such Markdown counts as code that
+needs a grammar that loads on demand.
+
+#### Scenario: Fence in Java
+
+- **WHEN** `language="markdown"` and the code has a fence that starts with
+  ` ```java `
+- **THEN** the Java grammar is loaded, and the code in the fence is highlighted
+  with it
+
+#### Scenario: Fence on the server
+
+- **WHEN** Markdown with a ` ```java ` fence is rendered on the server
+- **THEN** the HTML contains the whole Markdown as plain text
 
 ### Requirement: Asynchronous highlighters
 
-When `highlight` returns a Promise, the visible text of `CodeBlock.Content`
-SHALL always equal the current `code`. Before the first result arrives, every
-line SHALL render as plain text. When `code` changes, lines whose text did not
-change SHALL keep their tokens from the last result, and new or changed lines
-SHALL render as plain text until the new result arrives. Tokens from a result
-of another highlighter or another language id MUST NOT be kept.
+When the highlighter returns a Promise (while a grammar loads), the visible text
+of `CodeBlock.Content` SHALL always equal the current `code`. Before the first
+result arrives, every line SHALL render as plain text. When `code` changes,
+lines whose text did not change SHALL keep their tokens from the last result,
+and new or changed lines SHALL render as plain text until the new result
+arrives. Tokens from a result of another language id MUST NOT be kept.
 
 #### Scenario: Plain text while pending
 
-- **WHEN** a provided highlighter returns a Promise that has not resolved yet
+- **WHEN** the highlighter returns a Promise that has not resolved yet
 - **THEN** the full code text is visible as plain text
 
 #### Scenario: New text is visible at once
@@ -272,7 +311,8 @@ of another highlighter or another language id MUST NOT be kept.
 
 A result for an outdated `code` or `language` MUST NOT be rendered. When the
 Promise rejects, the block SHALL render the code as plain text and MUST NOT
-throw.
+throw. The rejection SHALL be handled also when the render that created the
+Promise is never committed, for example during server rendering.
 
 #### Scenario: Outdated result is discarded
 
@@ -284,6 +324,13 @@ throw.
 
 - **WHEN** the Promise returned by `highlight` rejects
 - **THEN** the code is visible as plain text and no error is thrown
+
+#### Scenario: Rejected result during server rendering
+
+- **WHEN** a component whose highlighter returns a rejecting Promise is
+  rendered with `renderToString`
+- **THEN** the HTML contains the code as plain text and no unhandled rejection
+  is reported
 
 ### Requirement: Read-only and safe rendering
 
@@ -346,7 +393,7 @@ plain color. Later versions SHALL keep every listed name and can add new ones.
 
 #### Scenario: Unlisted name uses the plain color
 
-- **WHEN** a custom highlighter returns a token with the type `namespace`
+- **WHEN** a grammar returns a token with the type `namespace`
 - **THEN** the token element has the class `namespace` and uses the plain color
 
 ### Requirement: Token color variables
@@ -742,8 +789,9 @@ part of copied text.
 
 `CodeBlock.Root` SHALL accept `highlightedWords`, a list of strings. Every
 exact, case-sensitive occurrence of each string SHALL be wrapped in a `mark`
-element, also when the occurrence spans more than one token. Syntax colors
-inside the match SHALL be kept.
+element, also when the occurrence spans more than one token. Occurrences that
+overlap, also of the same string, SHALL be covered by one `mark` element.
+Syntax colors inside the match SHALL be kept.
 
 #### Scenario: Word is marked
 
@@ -756,6 +804,11 @@ inside the match SHALL be kept.
 - **WHEN** `highlightedWords={["a.b"]}` is set on code `a.b`, where `a`, `.` and
   `b` are separate tokens
 - **THEN** one `mark` element covers `a.b`
+
+#### Scenario: Overlapping occurrences
+
+- **WHEN** `highlightedWords={["ana"]}` is set on code `banana`
+- **THEN** one `mark` element covers `anana`, and `b` is not marked
 
 ### Requirement: Prompt and output lines
 
@@ -831,6 +884,11 @@ the full code.
 - **WHEN** `startLineNumber={10}` and `outputLines={[11]}` are set on a
   three-line block and the user copies
 - **THEN** the clipboard contains the first and third lines only
+
+#### Scenario: Only a blank line is left
+
+- **WHEN** `code="\nalice"` and `outputLines={[2]}` are set and the user copies
+- **THEN** the clipboard does not contain `alice`
 
 #### Scenario: Text prop replaces the copied text
 

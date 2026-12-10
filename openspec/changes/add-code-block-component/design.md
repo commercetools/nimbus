@@ -33,11 +33,13 @@ Constraints:
 - Make the common case easy to find and use, through flat-props patterns.
 - Let teams build uncommon layouts from the same parts, through a compound
   component.
-- Keep the highlighting engine replaceable without changing the component API.
+- Keep the highlighting engine replaceable inside Nimbus without changing the
+  component API.
 - Keep the engine at or below the size of `prism-react-renderer` (the engine of
   the first version) while adding `bash`, `diff` and `http`.
 - Keep the public surface small for Beta: export only what consumers need to
-  compose blocks, add languages and plug in an engine.
+  compose blocks. Nimbus owns highlighting, so consumers do not install or
+  configure a highlighting library.
 
 **Non-Goals:**
 
@@ -48,11 +50,11 @@ Constraints:
 - Comment notation (`[!code ++]`) or Markdown meta strings (`{1,3-4}`) as an
   API. Props are the API; the Markdown follow-up can map fence meta to props.
 - Automatic language detection, virtualization, terminal window frames.
+- Highlighters, grammars or aliases supplied by consumers (Decision 2).
 - Interactive JSON trees and copyable secret fields: different components
   (`research.md` §3).
-- In this change: Markdown using `CodeBlock`, the docs app switching away from
-  `react-syntax-highlighter`, and a Shiki engine entry point. These are
-  follow-up changes.
+- In this change: Markdown using `CodeBlock`, and the docs app switching away
+  from `react-syntax-highlighter`. Both are follow-up changes.
 
 ## Decisions
 
@@ -64,7 +66,7 @@ that do "not need [their] own recipe". The code block maps onto that:
 
 | Layer | What                                                               | Where                        |
 | ----- | ------------------------------------------------------------------ | ---------------------------- |
-| 1     | `CodeHighlighter` engine interface                                 | `src/components/code-block/` |
+| 1     | Internal highlighter (not exported)                                | `src/components/code-block/` |
 | 2     | `CodeBlock` compound component                                     | `src/components/code-block/` |
 | 3     | `CodeSnippet`                                                      | `src/patterns/code/`         |
 
@@ -86,10 +88,10 @@ only, and `Root` is the first property.
   layouts, and building them from ten parts every time hurts discoverability and
   consistency.
 
-### Decision 2: Engine — `refractor` by default, behind a small interface
+### Decision 2: Engine — `refractor`, owned by Nimbus
 
-The default engine is `refractor` 5 (Prism grammars, output as a hast tree),
-wrapped by `createPrismHighlighter`. Measured cost (`research.md` §2):
+The engine is `refractor` 5 (Prism grammars, output as a hast tree), wrapped by
+an internal `createPrismHighlighter`. Measured cost (`research.md` §2):
 
 | Option                                | Gzip     |
 | ------------------------------------- | -------- |
@@ -109,23 +111,24 @@ Why `refractor`:
 - It covers the languages our products use (java, php, csharp, properties, yaml,
   markup, graphql, http); only `dotenv` is missing.
 
-Default languages: tsx, typescript, javascript, jsx, json, css, markup, bash,
-yaml, graphql, diff, sql, markdown, http. Default aliases: `ts`, `js`, `html`,
+Languages in the bundle: tsx, typescript, javascript, jsx, json, css, markup,
+bash, yaml, graphql, diff, sql, markdown, http. Languages loaded on demand:
+java, php, csharp. Default aliases: `ts`, `js`, `html`,
 `xml`, `svg`, `sh`, `shell`, `zsh`, `console`, `terminal`, `curl`, `yml`, `md`,
-`gql`. The shell aliases follow the commercetools docs kit. `plaintext`, `text`
-and `txt` mean "no highlighting".
+`gql`, plus `cs` and `dotnet` for csharp. The shell aliases follow the
+commercetools docs kit. `plaintext`, `text` and `txt` mean "no highlighting".
 
 - **Letter case.** Language ids and aliases are matched without regard to
   letter case (`TSX`, `Json` and `YML` resolve like their lowercase forms),
-  also for added languages and aliases. Reason: consumers expect `TSX` and
+  also for the languages that load on demand. Reason: consumers expect `TSX` and
   `tsx` to name the same language. `LanguageLabel` still shows the value as
   given.
-- **Default language list is internal.** The list of default language ids is
-  not exported. Reason: the smallest public surface for Beta. To check whether
-  a language is supported, consumers call `resolveLanguage(id)` on a
-  highlighter, which also covers added languages and aliases.
+- **Language lists are internal.** The language lists are not exported, and
+  there is no public `resolveLanguage`. Reason: the smallest public surface for
+  Beta. A check for supported languages can be added later without a breaking
+  change.
 
-The interface (TypeScript sketch):
+The internal interface (TypeScript sketch; not exported):
 
 ```ts
 type CodeToken = { content: string; types: readonly string[] };
@@ -139,35 +142,79 @@ type CodeHighlighter = {
     language: string
   ): readonly CodeLine[] | Promise<readonly CodeLine[]>;
 };
-
-createPrismHighlighter(options?: {
-  additionalLanguages?: readonly PrismLanguageDefinition[]; // e.g. refractor/java
-  aliases?: Readonly<Record<string, string>>;
-}): CodeHighlighter;
 ```
 
-The grammar type is named `PrismLanguageDefinition`. Reason: it is a Prism
-grammar in refractor's format, which only `createPrismHighlighter` accepts; the
-name says which engine it belongs to, so another engine can bring its own type.
+**Nimbus owns highlighting.** The package exports no way to pass a
+highlighter, a grammar or an alias. Reason: a consumer who brings a grammar or
+an engine also brings its version, and Nimbus cannot version it or keep it
+aligned. `refractor` is bundled into the Nimbus dist, so a grammar from the
+consumer's own `refractor` would run against another copy. A consumer engine
+would have to emit the token names that the recipe colors. A team that needs a
+language asks the Nimbus team, and the language is added to the internal list;
+the component API does not change.
 
-`refractor/core` exports one shared instance, so all highlighters in a bundle
-use one grammar registry. Each highlighter keeps its own list of languages and
-aliases and resolves only those. A grammar that extends another grammar (for
-example `refractor/jsdoc` extends `javascript`) therefore changes that grammar
-for every highlighter.
+**Languages loaded on demand.** java, php and csharp are listed in an internal
+map of language id → `() => import("refractor/<language>")`. Each grammar is a
+separate chunk of the build (for example `dist/chunks/java-*.es.js` and
+`.cjs`), so an app downloads only the grammars that it shows. The unminified
+grammar files in `refractor@5.0.0/lang` are 1.8 KB (java), 2.7 KB (php) and
+4.6 KB (csharp) gzip.
 
-`CodeHighlighterProvider` supplies a highlighter to every `CodeBlock.Root` below
-it. Without a provider, a shared default Prism highlighter is used. The name
-`additionalLanguages` follows Docusaurus.
+- Until a grammar has loaded, `highlight` returns a Promise and the block shows
+  plain text (the asynchronous path below). Afterwards, it is synchronous.
+- One load serves every block. A failed load, or a grammar that fails to
+  register, is forgotten, so the next highlight tries again.
+- On the server and while hydrating, code that needs an on-demand grammar
+  renders as plain text, and nothing is loaded (the internal `bundledOnly`
+  option). The hook reads this state from `useSyncExternalStore` with a server
+  snapshot, which React uses "only during server rendering and during
+  hydration of server-rendered content on the client"
+  ([react.dev](https://react.dev/reference/react/useSyncExternalStore)). After
+  hydration, React renders again with the client snapshot, and the code is
+  highlighted.
+- Reason: the registry is shared, so checking only whether a grammar has loaded
+  is not enough. A block that hydrates later (inside a `Suspense` boundary, or
+  in a second root) can find the grammar already loaded by another block,
+  render tokens, and not match the plain server HTML. A unit test reproduced
+  this: "Hydration failed because the server rendered text didn't match the
+  client".
+- Markdown fences: the Markdown grammar highlights a fenced code block with the
+  grammar registered under the fence's language name (`var grammar =
+  Prism.languages[codeLang]` in `refractor@5.0.0/lang/markdown.js`). So its
+  output changes when such a grammar loads. The highlighter finds the
+  `language-<name>` classes that the grammar puts on fences, loads the
+  on-demand grammars that they name, and treats this Markdown as code that
+  needs an on-demand grammar. The other bundled grammars do not depend on
+  on-demand grammars: `markup` looks up a grammar by name only in `addInlined`
+  and `addAttribute`, which only `css.js` and `javascript.js` call, and the PHP
+  hooks return early for code in any other language
+  (`markup-templating.js`: `if (env.language !== language)`).
 
-The interface allows a `Promise`, so that an asynchronous engine (Shiki with
-lazy grammars) can be added later without an API change. With such an engine:
+Reason for loading on demand: every language in the bundle adds to the size of
+every app that uses `CodeBlock`. Java, PHP and C# are needed by one known
+screen (`research.md`: merchant-center-frontend developer settings). Adding a
+language is one entry in the map and a test.
+
+`refractor/core` exports one shared instance, so all grammars are registered in
+one registry, once per name. No global object (such as `window.Prism`) is
+changed.
+
+`highlight` can return a `Promise`. Languages that load on demand use it
+today, and an asynchronous engine (Shiki with lazy grammars) could use it later
+without an API change. While a result is pending:
 
 - The visible text always equals `code`. When `code` changes, the new text is
   visible at once.
 - Lines whose text did not change keep their tokens from the last result. New
   or changed lines render as plain text until the new result arrives.
-- Outdated results are discarded. A rejected result shows plain text.
+- Outdated results are discarded. A rejected result shows plain text. The
+  rejection is handled where the Promise is created, because effects do not run
+  on the server or for a render that React discards.
+
+Any highlighter, sync or async, that throws or returns another number of lines
+than the code has also gives plain text. Root and Content count lines from the
+highlighted result, while copy works on the code itself, so a wrong count would
+make the visible lines and the copied text disagree.
 
 Reason: streamed code (chat, Markdown) must never show old text, and keeping
 the tokens of unchanged lines avoids the whole block flashing to plain text on
@@ -180,13 +227,18 @@ every update.
 - _Shiki as default._ Shiki is actively developed (4.5.0, 2026-10-01) and uses
   VS Code grammars. We tested that it works synchronously and maps colors to our
   token CSS variables. Rejected as default because it is about 7 times
-  larger for the same 14 languages and its first tsx highlight took 94 ms. It is
-  kept as a follow-up opt-in entry point
-  (`@commercetools/nimbus/code-block/shiki`, Shiki as an optional peer
-  dependency). Nimbus already ships subpath entry points such as `./theme`.
+  larger for the same 14 languages and its first tsx highlight took 94 ms. If
+  Nimbus adopts Shiki later, it replaces the internal engine; consumers do not
+  install it.
 - _sugar-high (10.8 KB gzip)._ Rejected: JavaScript-like languages only.
 - _highlight.js / lowlight._ Not measured; no advantage over Prism grammars was
   found that would justify a different token vocabulary.
+- _Let consumers add grammars (`createPrismHighlighter({ additionalLanguages,
+  aliases })`) or their own engine (`CodeHighlighterProvider`)._ This was the
+  first Beta API. Rejected before the first release: see "Nimbus owns
+  highlighting".
+- _Put every requested language in the bundle._ Rejected for languages that few
+  apps show: every app would download them.
 
 ### Decision 3: Rendering and theming — token classes mapped in the recipe
 
@@ -216,8 +268,9 @@ version, which used inline `style` attributes.
 
 **Token-name contract.** The type names in the right column are a stable,
 documented list: later versions keep every name and can add new ones. Every
-other name gets the plain color. Reason: consumers who plug in their own
-highlighter need to know which type names get a color.
+other name gets the plain color. Reason: the recipe and the engine must agree
+on these names; if the engine changes, the names it emits are mapped to this
+list.
 
 Shiki's CSS-variable theme uses the same `token-*` naming (`token-keyword`,
 `token-string`, `token-inserted`, …), so a later Shiki engine can share these
@@ -264,9 +317,10 @@ main files): `Root` (33), `Content` (11), `Header` (9), `Footer` (8), `Title`
   `disabled`, `aria-disabled` and `allowFocusWhenDisabled` props that come
   from `ButtonProps` stay, as on every other Nimbus button part. `isDisabled`
   can be added later without a breaking change.
-- **Copy when every line is output.** Copy leaves out `outputLines`; when that
-  would leave nothing, it copies the full code, so the clipboard is never
-  empty and the "Copied" announcement stays true.
+- **Copy when every line is output.** Copy leaves out `outputLines`; when every
+  line is an output line, it copies the full code, so the "Copied"
+  announcement stays true. The check counts lines, not the copied text: when
+  only blank lines are left, they are copied, and the output lines stay out.
 - **Expand label as a function.** `ExpandTrigger` accepts a render function
   that receives `CodeBlockExpandTriggerRenderProps` (`{ isExpanded }`). Reason:
   consumers expect to write labels that depend on the state (for example "Show
@@ -451,6 +505,9 @@ no slots).
   `aria-label`, `onCopy`, `footer`.
   - A `Header` is rendered when a title or the language label is shown.
   - Otherwise the actions float inside `Content`.
+  - `onCopyError` is left out to keep the Beta API small. A consumer who needs
+    it composes `CodeBlock` and passes `onCopyError` to `CodeBlock.CopyTrigger`.
+    Adding it later is not a breaking change.
 
 Further patterns (a tabbed or select-based group of examples, a JSON snippet and
 a command snippet) are deferred until a product asks for them. They can be built
@@ -472,10 +529,9 @@ on `CodeBlock` and `CodeSnippet` without changing this change's API.
 
 - `CodeBlock` and the props type of every part, plus
   `CodeBlockExpandTriggerRenderProps` for the `ExpandTrigger` render function;
-- `createPrismHighlighter` with `CreatePrismHighlighterOptions`;
-- `CodeHighlighterProvider` with `CodeHighlighterProviderProps`;
-- the engine types `CodeHighlighter`, `PrismLanguageDefinition`, `CodeLine`,
-  `CodeLineSelection` and `CodeToken`.
+- `CodeLineSelection`, the type of the line props such as `highlightedLines`.
+
+Nothing of the highlighting engine is exported (Decision 2).
 
 Reason: the smallest public surface for Beta. Anything left out (such as the
 default language list) can be exported later without a breaking change, while
@@ -484,20 +540,24 @@ an export, once published, can only be removed with one.
 ## Risks / Trade-offs
 
 - [Prism grammars are no longer actively developed; prismjs 1.30.0 is from
-  2025-03-10] → The engine interface allows a different engine without an API
-  change. Shiki is planned as an opt-in entry point.
-- [All highlighters share refractor's grammar registry, so a grammar that
-  extends another one (`jsdoc`, `js-extras`, `css-extras`) applies to every
-  highlighter in the bundle] → Accepted: these grammars only add tokens. Each
-  highlighter still resolves only its own languages and aliases.
-- [Extra grammars come from `refractor/<language>`, which ties the
-  `additionalLanguages` type to refractor and needs `refractor` as a consumer
-  dependency under strict pnpm] → Expose our own `PrismLanguageDefinition`
-  type alias and document the install step. See Open Questions.
-- [An asynchronous engine shows plain text first; with streaming this can
-  flicker] → Lines whose text did not change keep their tokens; only new or
-  changed lines are plain until the new result arrives. This only applies to
-  future asynchronous engines.
+  2025-03-10] → The engine is internal, so Nimbus can replace it without an API
+  change.
+- [Teams cannot add a language themselves] → They ask the Nimbus team, and the
+  language ships in a Nimbus release. Accepted: in exchange, Nimbus controls the
+  grammar versions and the token names.
+- [A language that loads on demand shows plain text until its grammar has
+  loaded, and in server-rendered HTML until the page has hydrated; the same
+  holds for Markdown with a fence in such a language] → Accepted for languages
+  outside the bundle. A language that most apps show belongs in the bundle
+  instead.
+- [After hydration, React renders each server-rendered block once more, because
+  the server snapshot differs from the client snapshot, and the block
+  highlights its code a second time] → Accepted: it happens once per block, and
+  only on pages rendered on the server. Client-only renders use the client
+  snapshot from the start and highlight once.
+- [While a grammar loads, streamed code can change] → Lines whose text did not
+  change keep their tokens; only new or changed lines are plain until the new
+  result arrives.
 - [Known open item: light-mode colors miss the WCAG 2.x contrast target.
   Measured from token values: dark mode passes everything. In light mode, the
   shade-11 syntax colors for string, number, function, tag, attr and operator
@@ -530,8 +590,6 @@ Rollback: revert the change; nothing else depends on it.
 
 ## Open Questions
 
-- **Extra languages.** Should Nimbus re-export a curated set of extra grammars
-  (for example java, php, csharp) from a subpath, so consumers do not need a
-  direct `refractor` dependency?
-- **Global highlighter.** Should the highlighter also be configurable on
-  `NimbusProvider`, in addition to `CodeHighlighterProvider`?
+None. The earlier questions, extra languages and a global highlighter, are
+answered by Decision 2: Nimbus loads extra languages on demand, and the
+highlighter is not configurable.
