@@ -1,14 +1,21 @@
 ---
 id: Components-SplitButton
-title: Split button
+title: SplitButton
 exportName: SplitButton
 description: A split button merges a main action with a dropdown for related, less common actions.
 lifecycleState: Stable
 order: 999
+related:
+  - Components-Button
+  - Components-IconButton
+  - Components-IconToggleButton
+  - Components-ToggleButton
+  - Components-ToggleButtonGroup
+  - Components-Menu
 menu:
   - Components
   - Buttons
-  - Split button
+  - SplitButton
 tags:
   - component
   - buttons
@@ -16,6 +23,16 @@ tags:
   - controls
 figmaLink: >-
   https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?m=auto&node-id=5748-39095&t=N9rn8aDkNAPrLOn4-1
+githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/split-button
+storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-buttons-splitbutton
+resources:
+  - label: "Figma library"
+    link: >-
+      https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?node-id=5602-17630&p=f&focus-id=6765-49694&m=dev
+  - label: "React Aria Menu"
+    link: https://react-spectrum.adobe.com/react-aria/Menu.html
+  - label: "ARIA Menu Button Pattern"
+    link: https://www.w3.org/WAI/ARIA/apg/patterns/menubutton/
 ---
 
 ## Overview
@@ -24,12 +41,6 @@ A split button merges a main action that is immediate with a secondary dropdown
 menu that holds related actions that are used less often. This component
 provides quick access to essential functions while offering a complete list of
 options, all while saving space.
-
-### Resources
-
-Deep dive into implementation details and access the Nimbus design library.
-
-[Figma library](https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?node-id=5602-17630&p=f&focus-id=6765-49694&m=dev)
 
 ## Variables
 

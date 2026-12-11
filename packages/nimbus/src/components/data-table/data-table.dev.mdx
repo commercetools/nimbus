@@ -541,7 +541,7 @@ const App = () => {
         value={search}
         onChange={setSearch}
         placeholder="Search..."
-        width="300px"
+        width="xs"
         aria-label="Search table"
       />
       <DataTable columns={columns} rows={rows} search={search} />
@@ -2154,14 +2154,3 @@ by Nimbus, these patterns help you verify your integration and
 application-specific logic.
 
 {{docs-tests: data-table.docs.spec.tsx}}
-
-
-## Resources
-
-- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/components-datatable--docs)
-- [React Aria Table](https://react-spectrum.adobe.com/react-aria/Table.html)
-- [ARIA Grid Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/)
-
-**Related components**
-
-- **[Table Component](/components/data-display/table)** - Use the simpler Table component for static, read-only data without interactive features

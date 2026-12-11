@@ -1,14 +1,21 @@
 ---
 id: Components-MoneyInput
-title: Money input
+title: MoneyInput
 exportName: MoneyInput
 description: A controlled input for money values that combines currency selection with amount input, supporting both standard and high-precision monetary values.
 lifecycleState: Stable
 order: 999
+related:
+  - Components-TextInput
+  - Components-MultilineTextInput
+  - Components-PasswordInput
+  - Components-SearchInput
+  - Components-ScopedSearchInput
+  - Components-NumberInput
 menu:
   - Components
   - Inputs
-  - Money input
+  - MoneyInput
 tags:
   - component
   - input
@@ -16,6 +23,13 @@ tags:
   - money
 figmaLink: >-
   https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?node-id=8463-23501&m=dev
+githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/components/money-input
+storybookLink: https://nimbus-storybook.vercel.app/?path=/story/components-moneyinput
+resources:
+  - label: "React Aria Docs"
+    link: https://react-spectrum.adobe.com/react-aria/NumberField.html
+  - label: "React Aria Select"
+    link: https://react-spectrum.adobe.com/react-aria/Select.html
 ---
 
 ## Overview
@@ -24,13 +38,6 @@ The money input component combines a currency selector (a dropdown menu) and a
 numerical input field into a single, cohesive unit, offering robust states like
 default, invalid, and disabled, alongside specialized handling for focused and
 hovered interactions.
-
-### Resources
-
-Deep dive into implementation details and access the Nimbus design library.
-
-[React Aria Docs](https://react-spectrum.adobe.com/react-aria/NumberField.html)
-[Figma library](https://www.figma.com/design/AvtPX6g7OGGCRvNlatGOIY/NIMBUS-design-system?node-id=8463-23501&m=dev)
 
 ## Variables
 

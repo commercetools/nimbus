@@ -1,47 +1,59 @@
 import { useAtom } from "jotai";
 import { Suspense } from "react";
-import { TabNav } from "@commercetools/nimbus";
+import { TabNav, type TabNavProps } from "@commercetools/nimbus";
 import { menuAtom } from "@/atoms/menu";
+import { findActiveSection } from "@/components/navigation/menu/shape-navigation";
 import { useRouteInfo } from "@/hooks/use-route-info";
 
+type SectionTabsProps = Omit<TabNavProps, "children" | "variant">;
+
 /**
- * AppNavBarMenu - Displays first-level menu items in tab-like navigation
- * Shows items like Home, Design Tokens, Components, etc.
+ * SectionTabs - The top-level sections as tabs, one per top-level `menu`
+ * entry, e.g. Home, Components, Patterns. The tab of the section that holds
+ * the current page is active. Other props go to `TabNav.Root`, for example the
+ * `aria-label` and the layout.
  *
  * Uses the Nimbus `TabNav` component for route-based navigation. `TabNav.Item`
  * renders React Aria `<a>` links, which are intercepted by the app's
  * `NimbusProvider router={{ navigate }}` for client-side routing.
  */
-export const AppNavBarMenu = () => {
+export const SectionTabs = (props: SectionTabsProps) => {
   const [menu] = useAtom(menuAtom);
   const { baseRoute } = useRouteInfo();
-  const activeRoute = baseRoute;
 
   if (!menu || menu.length === 0) {
     return null;
   }
 
-  return (
-    <TabNav.Root aria-label="Main navigation" variant="rounded" width="auto">
-      {menu.map((item) => {
-        // Check if this item or any of its children is active
-        const isActive =
-          activeRoute === item.route ||
-          activeRoute.startsWith(item.route + "/");
+  const activeSection = findActiveSection(menu, baseRoute);
 
-        return (
-          <TabNav.Item
-            key={item.id}
-            href={`/${item.route}`}
-            isCurrent={isActive}
-          >
-            {item.label}
-          </TabNav.Item>
-        );
-      })}
+  return (
+    <TabNav.Root variant="rounded" {...props}>
+      {menu.map((item) => (
+        <TabNav.Item
+          key={item.id}
+          href={`/${item.route}`}
+          isCurrent={item.id === activeSection?.id}
+        >
+          {item.label}
+        </TabNav.Item>
+      ))}
     </TabNav.Root>
   );
 };
+
+/**
+ * AppNavBarMenu - The section tabs in the top bar, from the `lg` breakpoint
+ * up. Below it, the top bar has no room for them, and the drawer of
+ * `MobileNav` shows them instead.
+ */
+export const AppNavBarMenu = () => (
+  <SectionTabs
+    aria-label="Main navigation"
+    width="auto"
+    display={{ base: "none", lg: "flex" }}
+  />
+);
 
 /**
  * Suspense wrapper for AppNavBarMenu

@@ -1,19 +1,28 @@
 ---
 id: Patterns-MoneyInputField
-title: Money input field
+title: MoneyInputField
 exportName: MoneyInputField
 description: This pattern component integrates the MoneyInput within a FormField using a simple, consistent, and opinionated API.
 order: 999
 menu:
   - Patterns
   - Fields
-  - Money input field
+  - MoneyInputField
 tags:
   - component
   - pattern
   - field
   - MoneyInput
   - MoneyInputField
+githubLink: https://github.com/commercetools/nimbus/tree/main/packages/nimbus/src/patterns/fields/money-input-field
+storybookLink: https://nimbus-storybook.vercel.app/?path=/docs/patterns-fields-moneyinputfield--docs
+related:
+  - Components-MoneyInput
+  - Components-FormField
+  - Components-FieldErrors
+resources:
+  - label: "React Aria NumberField"
+    link: https://react-spectrum.adobe.com/react-aria/NumberField.html
 ---
 
 ## Overview
@@ -21,11 +30,3 @@ tags:
 MoneyInputField is a pattern component that combines the FormField wrapper with the MoneyInput component. This integration provides a complete form field experience including accessible labels, helper text descriptions, info popovers for supplementary information, and comprehensive validation and error handling, all through a simplified, opinionated API.
 
 The component contains two focusable inputs: a currency selector and an amount input field, providing an intuitive interface for monetary value entry with automatic formatting based on the selected currency.
-
-### Resources
-
-For detailed guidance on the individual components that make up this pattern, consult the component guidelines:
-
-- [MoneyInput Guidelines](/components/inputs/moneyinput) - Monetary input patterns, currency handling, and interaction guidelines
-- [FormField Guidelines](/components/inputs/formfield) - Label options, helper text, validation patterns, and form field accessibility
-- [Storybook](https://nimbus-storybook.vercel.app/?path=/docs/patterns-fields-moneyinputfield--docs)

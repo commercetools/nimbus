@@ -6,7 +6,7 @@ import {
   getStylePropsSummary,
 } from "../data-loader.js";
 import { componentSupportsStyleProps } from "./get-component.js";
-import type { DocsPageResult } from "../types.js";
+import type { DocsPageResult, DocsResource } from "../types.js";
 import { stripMarkdown } from "../utils/markdown.js";
 import { routePathToSlug } from "../utils/route.js";
 
@@ -29,6 +29,21 @@ function getCachedStripped(viewObj: { mdx: string }): string {
     viewContentCache.set(viewObj, cached);
   }
   return cached;
+}
+
+/**
+ * Reads the `resources` front matter list of a page. Entries that are not a
+ * label with a link are skipped.
+ */
+function getResources(
+  meta: Record<string, unknown>
+): DocsResource[] | undefined {
+  if (!Array.isArray(meta.resources)) return undefined;
+  const resources = meta.resources.filter(
+    (entry): entry is DocsResource =>
+      typeof entry?.label === "string" && typeof entry?.link === "string"
+  );
+  return resources.length > 0 ? resources : undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -156,6 +171,8 @@ export function registerGetDocsPage(server: McpServer): void {
             sections: availableSections,
             content: getCachedStripped(view),
           };
+          const resources = getResources(meta);
+          if (resources) result.resources = resources;
 
           // Add styleProps hint for component pages
           await maybeAddStylePropsHint(result, meta.route);
@@ -188,6 +205,8 @@ export function registerGetDocsPage(server: McpServer): void {
           sections: availableSections,
           content,
         };
+        const resources = getResources(meta);
+        if (resources) result.resources = resources;
 
         // Add styleProps hint for component pages
         await maybeAddStylePropsHint(result, meta.route);

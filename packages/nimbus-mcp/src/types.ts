@@ -603,6 +603,12 @@ export interface MigrateCompoundResult {
 // Docs page tool types (used by tools/get-docs-page)
 // ---------------------------------------------------------------------------
 
+/** An external link of a docs page, from its `resources` front matter list. */
+export interface DocsResource {
+  label: string;
+  link: string;
+}
+
 /** Response from the get_docs_page tool. */
 export interface DocsPageResult {
   title: string;
@@ -610,6 +616,8 @@ export interface DocsPageResult {
   path: string;
   sections: string[];
   content: string;
+  /** External links of the page (React Aria, ARIA pattern, MDN). Left out when the page has none. */
+  resources?: DocsResource[];
   /** Hint that the component accepts style props, with a tool call for the full reference. */
   styleProps?: string;
 }
