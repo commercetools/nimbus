@@ -396,7 +396,7 @@ catalogs:
     "@types/mdx": 2.0.14
     "@types/react-syntax-highlighter": 15.5.13
     "@types/slug": 5.0.9
-    chokidar: 6.0.0
+    chokidar: 6.0.1
     fuse.js: 7.5.0
     github-slugger: 2.0.0
     jotai: 3.1.0
