@@ -299,6 +299,26 @@ describe("MoneyInput Static Methods", () => {
       });
     });
 
+    describe("MRU and VES currencies", () => {
+      it.each(["MRU", "VES"] as const)(
+        "Parses cent precision %s value with 2 fraction digits",
+        (currencyCode) => {
+          const result = MoneyInput.parseMoneyValue(
+            {
+              type: "centPrecision",
+              currencyCode,
+              centAmount: 1250,
+              fractionDigits: 2,
+            },
+            "en"
+          );
+
+          expect(result.amount).toBe("12.50");
+          expect(result.currencyCode).toBe(currencyCode);
+        }
+      );
+    });
+
     describe("Error cases", () => {
       it("Throws error when currencyCode is missing", () => {
         capturedWarnings = [];
