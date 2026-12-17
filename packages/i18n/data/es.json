@@ -89,7 +89,7 @@
   },
   "Nimbus.DataTable.dragRowDisabled": {
     "developer_comment": "aria-label for the drag handle button on a row that cannot be reordered",
-    "string": "Row cannot be reordered"
+    "string": "No se puede reorganizar la fila"
   },
   "Nimbus.DataTable.dragRowsColumn": {
     "developer_comment": "aria-label for the drag rows column header",
