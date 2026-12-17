@@ -1,5 +1,31 @@
 # @commercetools/nimbus
 
+## 3.10.1
+
+### Patch Changes
+
+- [#2266](https://github.com/commercetools/nimbus/pull/2266)
+  [`fe49532`](https://github.com/commercetools/nimbus/commit/fe49532536481e80f16ed59df8f190946ee96cbf)
+  Thanks [@nima-ct](https://github.com/nima-ct)! - `MoneyInput`: add the `MRU`
+  (Mauritanian ouguiya) and `VES` (Venezuelan bolívar soberano) currencies to
+  the supported currencies, so they are valid `CurrencyCode` values and are
+  formatted and parsed with 2 fraction digits.
+
+- [#2250](https://github.com/commercetools/nimbus/pull/2250)
+  [`6bf26e7`](https://github.com/commercetools/nimbus/commit/6bf26e7131a6dbb4b8148b93acaafa4744826361)
+  Thanks [@misama-ct](https://github.com/misama-ct)! - `Separator`: horizontal
+  separators no longer have an explicit `role="separator"` attribute. They
+  render a native `<hr>`, which already has that role, so screen readers
+  announce them the same way. Tests or CSS that select `[role="separator"]` on a
+  horizontal separator should select `hr` or use `getByRole("separator")`
+  instead. Vertical separators are unchanged.
+
+  Update runtime dependencies: `react-aria` 3.53.1 → 3.54.0,
+  `react-aria-components` 1.22.1 → 1.23.0, `react-stately` 3.51.0 → 3.52.0 and
+  the bundled `dompurify` 3.5.0 → 3.5.1. See the
+  [React Aria 1.23.0 release notes](https://react-aria.adobe.com/releases/v1-23-0)
+  if a component behaves differently after upgrading.
+
 ## 3.10.0
 
 ### Minor Changes
