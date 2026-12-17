@@ -69,6 +69,11 @@ export default defineConfig(async () => {
         "@chakra-ui/react/kbd",
         "@storybook/react-vite",
         "storybook/test",
+        // Grammars that the CodeBlock highlighter loads on demand. Discovered
+        // mid-run, they make Vite reload the test, which fails it.
+        "refractor/csharp",
+        "refractor/java",
+        "refractor/php",
       ],
     },
     plugins: [

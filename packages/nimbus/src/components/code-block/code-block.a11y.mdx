@@ -1,0 +1,104 @@
+---
+tab-title: Accessibility
+tab-order: 4
+---
+
+## Accessibility
+
+CodeBlock follows WCAG 2.1 AA, except for the light-mode colors listed under
+"Known issues (Beta)". People who use a keyboard or a screen reader can reach,
+read, scroll and copy the code, and can tell marked lines apart without color.
+
+```jsx live
+const App = () => (
+  <CodeBlock.Root
+    language="js"
+    code={`const total = price;\nconst total = price * quantity;\nreturn total;`}
+    showLineNumbers
+    removedLines={[1]}
+    addedLines={[2]}
+  >
+    <CodeBlock.Header>
+      <CodeBlock.Title>total.js</CodeBlock.Title>
+      <CodeBlock.LanguageLabel />
+      <CodeBlock.Actions>
+        <CodeBlock.DownloadTrigger fileName="total.js" />
+        <CodeBlock.CopyTrigger />
+      </CodeBlock.Actions>
+    </CodeBlock.Header>
+    <CodeBlock.Content />
+  </CodeBlock.Root>
+)
+```
+
+### Accessibility standards
+
+- **Region (landmark):** A block is a `region` only when it has a name. The
+  name comes from `aria-label` on `CodeBlock.Root`, or from `CodeBlock.Title`.
+  If both are set, `aria-label` takes priority. A block without a name is a
+  plain section, so several unnamed blocks on one page do not create duplicate
+  landmarks. Use distinct names for blocks that people should find.
+- **Server rendering:** A block that is named only by `CodeBlock.Title` becomes
+  a region after it loads in the browser. Set `aria-label` on `CodeBlock.Root`
+  when the region must exist in the HTML from the server.
+- **Language label:** `CodeBlock.LanguageLabel` is hidden from assistive
+  technology. It is a visual hint only.
+- **Keyboard navigation:** Focus follows the DOM order. Triggers in the header,
+  such as Download and Copy, come first. The code area comes next. Triggers
+  inside the code area or after the code, such as `CodeBlock.ExpandTrigger`,
+  come last.
+- **Scrollable code:** The code area (`pre`) has `tabIndex` 0. Keyboard users
+  can focus it and scroll long or wide code with the arrow keys (WCAG 2.1.1).
+  No other part of the block is a tab stop.
+- **Copy feedback:** The copy button has the name "Copy code". A polite live
+  region announces "Copied" after success and "Copy failed" after a failure
+  (WCAG 4.1.3). The feedback does not rely on the icon alone.
+- **Marked lines without color:** Highlighted lines have a bar on the left side.
+  Added and removed lines have `+` and `−` markers. Each group of marked lines
+  has visually hidden start and end text for screen readers, for example "Added
+  lines start" and "Added lines end" (WCAG 1.4.1). A line in more than one group
+  gets one mark and one text: removed first, then added, then highlighted.
+- **Line numbers, prompts and markers:** When line numbers are shown, screen
+  readers read them. The `+` and `−` markers and the prompt are hidden from
+  screen readers. None of them can be selected, and none of them are copied.
+- **Expand button:** `CodeBlock.ExpandTrigger` sets `aria-expanded` and
+  `aria-controls`. Focus stays on the button after it is activated.
+- **Target size:** Every trigger has a clickable area of at least 44 × 44
+  pixels, also in the `sm` size.
+- **Dark mode:** Colors come from design tokens and change with the color mode.
+  The DOM structure stays the same.
+- **Safe rendering:** Code is rendered as text, never as markup.
+- **Text direction:** The code area is always left-to-right (`dir="ltr"`), also
+  on right-to-left pages, because code is left-to-right text. The header,
+  actions and footer follow the page direction.
+
+### Known issues (Beta)
+
+- **Light-mode contrast:** In light mode, the syntax colors of strings,
+  numbers, functions, tags, attributes and operators have a contrast ratio
+  below 4.5:1 on some backgrounds (WCAG 1.4.3). The underline of a highlighted
+  word has a contrast ratio below 3:1 (WCAG 1.4.11). Dark mode meets both
+  ratios. New light-mode colors will follow in a later release.
+
+### Keyboard navigation
+
+The table follows the order in which focus moves through a block that has
+header triggers, code and an expand trigger.
+
+| Key                                     | Action                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Tab`                                   | Moves focus to the next stop: header triggers, the code area, then triggers after the code |
+| `Shift` + `Tab`                         | Moves focus to the previous stop                                                           |
+| `Enter` / `Space`                       | Activates the focused trigger: Download, Copy or Show more / Show less                     |
+| `Arrow keys`                            | Scroll the code when the code area has focus                                               |
+| `Page Up` / `Page Down`, `Home` / `End` | Scroll the code when the code area has focus                                               |
+
+### Resources
+
+- [WCAG 2.1.1 Keyboard](https://www.w3.org/TR/WCAG21/#keyboard)
+- [WCAG 1.4.1 Use of Color](https://www.w3.org/TR/WCAG21/#use-of-color)
+- [WCAG 4.1.3 Status Messages](https://www.w3.org/TR/WCAG21/#status-messages)
+- [WCAG 2.5.5 Target Size](https://www.w3.org/TR/WCAG21/#target-size)
+- [W3C ARIA Authoring Practices Guide (APG): Landmark Regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/)
+- [W3C ARIA Authoring Practices Guide (APG): Disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)
+  (used by the expand button)
