@@ -280,8 +280,8 @@ catalogs:
     "@fission-ai/openspec": 1.15.0
     eslint-plugin-react-hooks: ^7.1.1
     globals: ^17.15.0
-    glob: ^14.0.6
-    typescript: ~5.9.3
+    glob: ^15.0.0
+    typescript: ~7.0.0
     typescript-eslint: ^8.75.0
     tsup: ^8.5.1
     tsx: ^4.23.15
@@ -325,7 +325,7 @@ catalogs:
     "@typescript-eslint/typescript-estree": ^8.75.0
     react-docgen-typescript: ^2.4.0
     storybook: ^10.6.10
-    eslint-plugin-storybook: ^10.6.10
+    eslint-plugin-storybook: ^11.0.0
     "@storybook/addon-a11y": ^10.6.10
     "@storybook/addon-docs": ^10.6.10
     "@storybook/addon-vitest": ^10.6.10
