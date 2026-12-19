@@ -154,8 +154,8 @@ catalogs:
       specifier: 1.15.0
       version: 1.15.0
     '@github-ui/storybook-addon-performance-panel':
-      specifier: ^1.3.2
-      version: 1.3.2
+      specifier: ^2.0.0
+      version: 2.1.0
     '@modelcontextprotocol/inspector':
       specifier: ^2.18.0
       version: 2.18.0
@@ -846,7 +846,7 @@ importers:
         version: link:../tokens
       '@github-ui/storybook-addon-performance-panel':
         specifier: catalog:tooling
-        version: 1.3.2(@storybook/icons@2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(supports-color@8.1.1)(typescript@5.9.3))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))
+        version: 2.1.0(@storybook/icons@2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))
       '@internationalized/date':
         specifier: catalog:react
         version: 3.12.4
@@ -2432,13 +2432,14 @@ packages:
       typescript:
         optional: true
 
-  '@github-ui/storybook-addon-performance-panel@1.3.2':
-    resolution: {integrity: sha512-9cgFFle58lvLw9RFzwH33lY9N2G8pPCI9vQt5/Lwi5hPe8Gy+GvoaIHwSFKOxLdH2uWONiXgD5anZF6lWyDBmA==}
+  '@github-ui/storybook-addon-performance-panel@2.1.0':
+    resolution: {integrity: sha512-8R45ct0XRYDtAfgt7GIV1Ve5pd1JIcleNmsxnl2OaMqrELiO6aFkoXWJ+OEfVkJT/KCKqaTPj38ICCIvInQO7g==}
+    engines: {node: '>=24'}
     peerDependencies:
       '@storybook/icons': ^2.0.0
-      '@storybook/react': ^10.1.0 || >=11.0.0-0 <12.0.0-0
-      react: ^19
-      storybook: ^10.1.0 || >=11.0.0-0 <12.0.0-0
+      '@storybook/react': ^11.0.0
+      react: ^18 || ^19
+      storybook: ^11.0.0
     peerDependenciesMeta:
       '@storybook/react':
         optional: true
@@ -14751,12 +14752,11 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  '@github-ui/storybook-addon-performance-panel@1.3.2(@storybook/icons@2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(supports-color@8.1.1)(typescript@5.9.3))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))':
+  '@github-ui/storybook-addon-performance-panel@2.1.0(@storybook/icons@2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))':
     dependencies:
       '@storybook/icons': 2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       storybook: 10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
     optionalDependencies:
-      '@storybook/react': 10.6.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(supports-color@8.1.1)(typescript@5.9.3)
       react: 19.2.0
 
   '@hello-pangea/dnd@18.0.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)':
