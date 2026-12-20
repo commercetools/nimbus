@@ -43,11 +43,11 @@ catalogs:
       specifier: 4.1.8
       version: 4.1.8
     react-router:
-      specifier: 8.5.4
-      version: 8.5.4
+      specifier: 8.5.5
+      version: 8.5.5
     react-router-dom:
-      specifier: 7.18.7
-      version: 7.18.7
+      specifier: 7.18.8
+      version: 7.18.8
     react-syntax-highlighter:
       specifier: 16.1.2
       version: 16.1.2
@@ -587,10 +587,10 @@ importers:
         version: 4.1.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-router:
         specifier: catalog:apps
-        version: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-router-dom:
         specifier: catalog:apps
-        version: 7.18.7(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        version: 7.18.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react-stately:
         specifier: 3.52.0
         version: 3.52.0(@types/react@19.3.3)(react@19.2.0)
@@ -7977,8 +7977,8 @@ packages:
     peerDependencies:
       react: '>=15'
 
-  react-router-dom@7.18.7:
-    resolution: {integrity: sha512-EBWBKV1TjvScebAIvidowN0Bfh9Bg7p54IDBRVJkFXz0wBKTBblDNLxUvCewx/GdzTiC7VWV/MOjWqsLWEMygA==}
+  react-router-dom@7.18.8:
+    resolution: {integrity: sha512-tBoMzcF25ShzymD2MtGwU7DZ08PXebgwGbHXS2VZS13Y0Ghm0K0cKxire4/WFaPxcZlpNFJNpa4byabt6l1sAQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
@@ -7989,8 +7989,8 @@ packages:
     peerDependencies:
       react: '>=15'
 
-  react-router@7.18.7:
-    resolution: {integrity: sha512-nXl672FFobymVY/Ywbo0DnlXV/+VXOB5pOslCeuVqoegwwL7sau2yASdyGoWHvPRxAoqUBrAiFZRdli4nT7Wow==}
+  react-router@7.18.8:
+    resolution: {integrity: sha512-LnPnMZTy6gMR7HWjFAC30coppvwdLOfLgjG0qCkagWg5lc6mwlZngf1UxIW4iONj/DM91q+uttSr4w298Jytsw==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@types/react': '>=18'
@@ -8002,8 +8002,8 @@ packages:
       react-dom:
         optional: true
 
-  react-router@8.5.4:
-    resolution: {integrity: sha512-3ZBpdF373JnGSbLLCleX0lLtBlazee2wglvSiyA1R0WARYs/hXHgWpkvkPBaysDYXnAYtRoaOsZtrwAV5SrQlQ==}
+  react-router@8.5.5:
+    resolution: {integrity: sha512-32uuYM/Yc647w2J5x/nbT+WNZbdoqGdUegH0Pg51nXEGdrt5VppHQzQ1V4cACcFMpdf00ohQw16eCGZwpJvATg==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@types/react': '>=19.2.0'
@@ -21040,11 +21040,11 @@ snapshots:
       tiny-invariant: 1.3.3
       tiny-warning: 1.0.3
 
-  react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  react-router-dom@7.18.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react-router: 7.18.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
 
@@ -21074,7 +21074,7 @@ snapshots:
       tiny-invariant: 1.3.3
       tiny-warning: 1.0.3
 
-  react-router@7.18.7(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  react-router@7.18.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       cookie: 1.1.1
       react: 19.2.0
@@ -21083,7 +21083,7 @@ snapshots:
       '@types/react': 19.3.3
       react-dom: 19.2.0(react@19.2.0)
 
-  react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@remix-run/route-pattern': 0.22.1
       cookie-es: 3.1.1
