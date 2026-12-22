@@ -1,5 +1,14 @@
 # @commercetools/nimbus-icons
 
+## 3.10.2
+
+### Patch Changes
+
+- [#2272](https://github.com/commercetools/nimbus/pull/2272)
+  [`cd8c67c`](https://github.com/commercetools/nimbus/commit/cd8c67c2406136ae900260c02995f6605a7e4d62)
+  Thanks [@ByronDWall](https://github.com/ByronDWall)! - Include the MIT LICENSE
+  file in published packages.
+
 ## 3.10.1
 
 No changes in this release.
