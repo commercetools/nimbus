@@ -214,8 +214,8 @@ catalogs:
       specifier: ^4.14.1
       version: 4.14.1
     chromatic:
-      specifier: ^18.18.0
-      version: 18.18.0
+      specifier: ^19.0.0
+      version: 19.0.3
     eslint:
       specifier: ^10.16.0
       version: 10.16.0
@@ -912,7 +912,7 @@ importers:
         version: 4.14.1
       chromatic:
         specifier: catalog:tooling
-        version: 18.18.0
+        version: 19.0.3
       dompurify:
         specifier: ^3.5.1
         version: 3.5.1
@@ -5468,8 +5468,8 @@ packages:
   chroma-js@3.1.2:
     resolution: {integrity: sha512-IJnETTalXbsLx1eKEgx19d5L6SRM7cH4vINw/99p/M11HCuXGRWL+6YmCm7FWFGIo6dtWuQoQi1dc5yQ7ESIHg==}
 
-  chromatic@18.18.0:
-    resolution: {integrity: sha512-JeeOxJLOuEtK0yW+JZe+srbD3/pBfzXt+/XfrliYicpse2GK08tej8RckhIklGrRDFyS9sDv6wOpyBjS6elG/A==}
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -18186,7 +18186,7 @@ snapshots:
 
   chroma-js@3.1.2: {}
 
-  chromatic@18.18.0:
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.5
 
