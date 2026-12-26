@@ -317,8 +317,8 @@ catalogs:
       specifier: ^4.18.1
       version: 4.18.1
     react-intl:
-      specifier: ^7.1.14
-      version: 7.1.14
+      specifier: ^13.0.0
+      version: 13.0.0
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -660,7 +660,7 @@ importers:
     dependencies:
       '@commercetools-frontend/ui-kit':
         specifier: catalog:tooling
-        version: 20.6.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+        version: 20.6.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools/nimbus':
         specifier: workspace:*
         version: link:../../packages/nimbus
@@ -678,7 +678,7 @@ importers:
         version: 19.2.0(react@19.2.0)
       react-intl:
         specifier: catalog:utils
-        version: 7.1.14(react@19.2.0)(typescript@5.9.3)
+        version: 13.0.0(@types/react@19.3.3)(react@19.2.0)
     devDependencies:
       '@commercetools/nimbus-mcp':
         specifier: workspace:*
@@ -2415,11 +2415,20 @@ packages:
   '@formatjs/fast-memoize@2.2.7':
     resolution: {integrity: sha512-Yabmi9nSvyOMrlSeGGWDiH7rf3a7sIwplbvo/dlz9WCIjzIQAfy1RMf4S0X3yG724n5Ghu2GmEl5NJIV6O9sZQ==}
 
+  '@formatjs/fast-memoize@3.1.8':
+    resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
+
   '@formatjs/icu-messageformat-parser@2.11.4':
     resolution: {integrity: sha512-7kR78cRrPNB4fjGFZg3Rmj5aah8rQj9KPzuLsmcSn4ipLXQvC04keycTI1F7kJYDwIXtT2+7IDEto842CfZBtw==}
 
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    resolution: {integrity: sha512-iB1fYfhtSGd8uH9A8b1m01Ujcv6QtQnJasefP3jPApmz72L/zNipzf3BdoinTMd1xuviVChjUJWL60iTwjUQ+w==}
+
   '@formatjs/icu-skeleton-parser@1.8.16':
     resolution: {integrity: sha512-H13E9Xl+PxBd8D5/6TVUluSpxGNvFSlN/b3coUp0e0JpuWXXnQDiavIpY3NnvSp4xhEMoXyyBvVfdFX8jglOHQ==}
+
+  '@formatjs/icu-skeleton-parser@2.1.13':
+    resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
   '@formatjs/intl-localematcher@0.6.2':
     resolution: {integrity: sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA==}
@@ -2431,6 +2440,9 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@formatjs/intl@6.2.3':
+    resolution: {integrity: sha512-xvKVZ+qPcl71oWeiHETCiUCoYioxzXkG+qhiFyW+t20za1jb7NvyeQtYifCY2O8LFkb2qydfSXl+aqu1943bsw==}
 
   '@github-ui/storybook-addon-performance-panel@1.3.2':
     resolution: {integrity: sha512-9cgFFle58lvLw9RFzwH33lY9N2G8pPCI9vQt5/Lwi5hPe8Gy+GvoaIHwSFKOxLdH2uWONiXgD5anZF6lWyDBmA==}
@@ -6602,6 +6614,9 @@ packages:
   intl-messageformat@10.7.18:
     resolution: {integrity: sha512-m3Ofv/X/tV8Y3tHXLohcuVuhWKo7BBq62cqY15etqmLxg2DZ34AGGgQDeR+SCta2+zICb1NX83af0GJmbQ1++g==}
 
+  intl-messageformat@13.0.0:
+    resolution: {integrity: sha512-vsGvnD+9LZNd069hpMX8kOQKFQLcoRoFhnO9bTtDUIG1oaBN1/zhk2XxmDZaEZKO0VTazCfB3MK3P6YL7B3Qrg==}
+
   ip-address@10.7.5:
     resolution: {integrity: sha512-t2v0rkILYv9WXmSL7TpAaU3HXgaFYOPUcH3QHgwQ++gpJuH3bqyMy4Fvt/DJCTKwzH3Cf+bAp5W/mFL39KPLzA==}
     engines: {node: '>= 12'}
@@ -7899,6 +7914,12 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
+
+  react-intl@13.0.0:
+    resolution: {integrity: sha512-JWHmE/nY69LAQ82EZJVRgZLmohP5SzwLjK28sGxAMx+qoUGiGMGeRpScyaYHx+qAt0SnWnIZIGv/CiFNoBWz4w==}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
 
   react-intl@7.1.14:
     resolution: {integrity: sha512-VE/0Wi/lHJlBC7APQpCzLUdIt3GB5B0GZrRW8Q+ACbkHI4j+Wwgg9J1TniN6zmLHmPH5gxXcMy+fkSPfw5p1WQ==}
@@ -10183,53 +10204,53 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@commercetools-frontend/ui-kit@20.6.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-frontend/ui-kit@20.6.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/accessible-hidden': 20.6.8(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/avatar': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/buttons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/buttons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/card': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/collapsible': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/collapsible-motion': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/collapsible-panel': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/data-table': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/data-table-manager': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/data-table-manager': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/dropdown-menu': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/field-errors': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/field-errors': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/field-label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/fields': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/fields': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/filters': 20.6.8(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/grid': 20.6.8(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/i18n': 20.6.8
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/inputs': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/link': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/inputs': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/link': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/loading-spinner': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/notifications': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/pagination': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/notifications': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/pagination': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/primary-action-dropdown': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/progress-bar': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/quick-filters': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/selectable-search-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/selectable-search-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/stamp': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/stamp': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tag': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@commercetools-uikit/view-switcher': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       moment: 2.31.0
       moment-timezone: 0.6.2
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-router-dom: 5.3.4(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -10393,6 +10414,31 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/async-creatable-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/loading-spinner': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/is-prop-valid': 1.4.0
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/async-creatable-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -10489,6 +10535,30 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/async-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/loading-spinner': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/async-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -10567,6 +10637,27 @@ snapshots:
       - react-dom
       - supports-color
 
+  '@commercetools-uikit/buttons@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/link-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/primary-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/secondary-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-router-dom: 5.3.4(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/buttons@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -10626,6 +10717,33 @@ snapshots:
       moment-timezone: 0.6.2
     transitivePeerDependencies:
       - react
+
+  '@commercetools-uikit/calendar-utils@20.6.8(@types/react@19.3.3)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      moment: 2.31.0
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
 
   '@commercetools-uikit/calendar-utils@20.6.8(@types/react@19.3.3)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
@@ -10935,6 +11053,29 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/creatable-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/creatable-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -10978,6 +11119,47 @@ snapshots:
       react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@types/react'
+      - supports-color
+      - typescript
+
+  '@commercetools-uikit/data-table-manager@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/accessible-hidden': 20.6.8(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/async-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/card': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/collapsible-motion': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/dropdown-menu': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/field-label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/grid': 20.6.8(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/primary-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/radio-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/secondary-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tag': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@hello-pangea/dnd': 18.0.1(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@types/debounce-promise': 3.1.9
+      debounce-promise: 3.1.2
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-router-dom
       - supports-color
       - typescript
 
@@ -11157,6 +11339,38 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/date-input@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/calendar-time-utils': 20.6.8(moment-timezone@0.6.2)(react@19.2.0)
+      '@commercetools-uikit/calendar-utils': 20.6.8(@types/react@19.3.3)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      downshift: 9.4.0(react@19.2.0)
+      moment: 2.31.0
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-is: 19.2.6
+      warning: 4.0.3
+    transitivePeerDependencies:
+      - '@types/react'
+      - moment-timezone
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/date-input@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -11269,6 +11483,38 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/date-range-input@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/calendar-time-utils': 20.6.8(moment-timezone@0.6.2)(react@19.2.0)
+      '@commercetools-uikit/calendar-utils': 20.6.8(@types/react@19.3.3)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      downshift: 9.4.0(react@19.2.0)
+      moment: 2.31.0
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-is: 19.2.6
+      warning: 4.0.3
+    transitivePeerDependencies:
+      - '@types/react'
+      - moment-timezone
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/date-range-input@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -11376,6 +11622,38 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - moment
+      - moment-timezone
+      - react-dom
+      - supports-color
+      - typescript
+
+  '@commercetools-uikit/date-time-input@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/calendar-time-utils': 20.6.8(moment-timezone@0.6.2)(react@19.2.0)
+      '@commercetools-uikit/calendar-utils': 20.6.8(@types/react@19.3.3)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      downshift: 9.4.0(react@19.2.0)
+      moment: 2.31.0
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-is: 19.2.6
+      warning: 4.0.3
+    transitivePeerDependencies:
+      - '@types/react'
       - moment-timezone
       - react-dom
       - supports-color
@@ -11530,6 +11808,21 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/field-errors@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/field-errors@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -11608,6 +11901,21 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/field-warnings@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/field-warnings@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -11638,7 +11946,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/fields@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/fields@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -11653,14 +11961,14 @@ snapshots:
       '@commercetools-uikit/money-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/multiline-text-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/number-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/password-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/password-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/radio-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/search-select-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/select-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/text-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/time-field': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-router-dom: 5.3.4(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -11936,6 +12244,24 @@ snapshots:
       - react-dom
       - supports-color
 
+  '@commercetools-uikit/input-utils@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-textarea-autosize: 8.5.9(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/input-utils@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -11972,36 +12298,36 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/inputs@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/inputs@20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
-      '@commercetools-uikit/async-creatable-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/async-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/async-creatable-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/async-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/checkbox-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/creatable-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/date-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/date-range-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/date-time-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/localized-money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/localized-multiline-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/localized-rich-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/localized-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/multiline-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/number-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/password-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/radio-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/rich-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/search-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/search-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/selectable-search-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/time-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/toggle-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/creatable-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/date-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/date-range-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/date-time-input': 20.6.8(@types/react@19.3.3)(moment-timezone@0.6.2)(moment@2.31.0)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-multiline-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-rich-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/multiline-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/number-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/password-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/radio-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/rich-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/search-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/search-text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/selectable-search-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/time-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/toggle-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-router-dom: 5.3.4(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -12050,6 +12376,22 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/label@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+
   '@commercetools-uikit/label@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -12077,6 +12419,27 @@ snapshots:
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react: 19.3.1
       react-intl: 7.1.14(react@19.3.1)(typescript@5.9.3)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+
+  '@commercetools-uikit/link-button@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      history: 4.10.1
+      lodash: 4.18.1
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-router-dom: 5.3.4(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -12124,7 +12487,7 @@ snapshots:
       - react-dom
       - supports-color
 
-  '@commercetools-uikit/link@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
+  '@commercetools-uikit/link@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -12138,7 +12501,7 @@ snapshots:
       '@types/react-router-dom': 5.3.3
       history: 4.10.1
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-router-dom: 5.3.4(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -12200,7 +12563,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/localized-money-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/localized-money-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -12209,11 +12572,11 @@ snapshots:
       '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/localized-utils': 20.6.8(react@19.2.0)
       '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/money-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
@@ -12221,7 +12584,7 @@ snapshots:
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@types/react'
@@ -12300,6 +12663,33 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/localized-multiline-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-utils': 20.6.8(react@19.2.0)
+      '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      react-textarea-autosize: 8.5.9(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/localized-multiline-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -12354,7 +12744,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/localized-rich-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/localized-rich-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -12364,13 +12754,13 @@ snapshots:
       '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/localized-utils': 20.6.8(react@19.2.0)
       '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/rich-text-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/rich-text-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
@@ -12381,7 +12771,7 @@ snapshots:
       lodash: 4.18.1
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-textarea-autosize: 8.5.9(@types/react@19.3.3)(react@19.2.0)
       slate: 0.75.0
       slate-history: 0.113.1(slate@0.75.0)
@@ -12466,6 +12856,32 @@ snapshots:
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react: 19.3.1
       react-intl: 7.1.14(react@19.3.1)(typescript@5.9.3)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
+  '@commercetools-uikit/localized-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/localized-utils': 20.6.8(react@19.2.0)
+      '@commercetools-uikit/messages': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -12622,6 +13038,30 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/money-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/money-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -12714,6 +13154,33 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/multiline-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      downshift: 9.4.0(react@19.2.0)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-textarea-autosize: 8.5.9(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/multiline-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -12768,7 +13235,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/notifications@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)':
+  '@commercetools-uikit/notifications@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -12778,7 +13245,7 @@ snapshots:
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -12844,6 +13311,24 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/number-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - react-intl
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/number-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -12880,26 +13365,26 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/pagination@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/pagination@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/number-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/number-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       formik: 2.4.9(@types/react@19.3.3)(react@19.2.0)
       lodash: 4.18.1
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -12932,26 +13417,26 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/password-field@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/password-field@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/field-errors': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/field-errors': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/field-label': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/field-warnings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/field-warnings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/password-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/password-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       react: 19.2.0
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -12984,13 +13469,13 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/password-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/password-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
@@ -13224,6 +13709,29 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/radio-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings-inset': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-is: 19.2.6
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - react-intl
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/radio-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -13270,7 +13778,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/rich-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/rich-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -13280,8 +13788,8 @@ snapshots:
       '@commercetools-uikit/flat-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/rich-text-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/rich-text-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/spacings-stack': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
@@ -13294,7 +13802,7 @@ snapshots:
       lodash: 4.18.1
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       slate: 0.75.0
       slate-history: 0.113.1(slate@0.75.0)
       slate-react: 0.75.0(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(slate@0.75.0)
@@ -13336,13 +13844,13 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/rich-text-utils@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/rich-text-utils@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/tooltip': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
@@ -13358,7 +13866,7 @@ snapshots:
       lodash: 4.18.1
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       slate: 0.75.0
       slate-history: 0.113.1(slate@0.75.0)
       slate-hyperscript: 0.100.0(slate@0.75.0)
@@ -13450,6 +13958,27 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/search-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/async-select-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/search-select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -13492,14 +14021,14 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/search-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/search-text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
@@ -13531,6 +14060,26 @@ snapshots:
       - react-intl
       - supports-color
       - typescript
+
+  '@commercetools-uikit/secondary-button@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-router-dom: 5.3.4(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
 
   '@commercetools-uikit/secondary-button@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react-router-dom@5.3.4(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
@@ -13658,6 +14207,28 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/is-prop-valid': 1.4.0
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/select-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -13697,6 +14268,29 @@ snapshots:
       react-dom: 19.2.0(react@19.3.1)
       react-intl: 7.1.14(react@19.3.1)(typescript@5.9.3)
       react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+      - typescript
+
+  '@commercetools-uikit/select-utils@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/checkbox-input': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/spacings': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@types/react'
       - supports-color
@@ -13748,7 +14342,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/selectable-search-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/selectable-search-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
@@ -13757,16 +14351,16 @@ snapshots:
       '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@commercetools-uikit/icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/secondary-icon-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
-      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/select-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       lodash: 4.18.1
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
-      react-intl: 7.1.14(react@19.2.0)(typescript@5.9.3)
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
       react-select: 5.10.2(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@types/react'
@@ -13930,13 +14524,13 @@ snapshots:
       - react-dom
       - supports-color
 
-  '@commercetools-uikit/stamp@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)':
+  '@commercetools-uikit/stamp@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/text': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       react: 19.2.0
@@ -14054,6 +14648,24 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - react-intl
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/text-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -14089,6 +14701,22 @@ snapshots:
       - react-intl
       - supports-color
       - typescript
+
+  '@commercetools-uikit/text@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      lodash: 4.18.1
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+      warning: 4.0.3
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
 
   '@commercetools-uikit/text@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)':
     dependencies:
@@ -14166,6 +14794,29 @@ snapshots:
       - supports-color
       - typescript
 
+  '@commercetools-uikit/time-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+    dependencies:
+      '@babel/runtime': 7.29.17
+      '@babel/runtime-corejs3': 7.29.7
+      '@commercetools-uikit/accessible-button': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/hooks': 20.6.8(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@commercetools-uikit/icons': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/spacings-inline': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
+      '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
+      '@emotion/is-prop-valid': 1.4.0
+      '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
+      react: 19.2.0
+      react-intl: 13.0.0(@types/react@19.3.3)(react@19.2.0)
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
+      - supports-color
+      - typescript
+
   '@commercetools-uikit/time-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
@@ -14212,13 +14863,13 @@ snapshots:
       - supports-color
       - typescript
 
-  '@commercetools-uikit/toggle-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
+  '@commercetools-uikit/toggle-input@20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@babel/runtime-corejs3': 7.29.7
       '@commercetools-uikit/constraints': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
       '@commercetools-uikit/design-system': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)
-      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@7.1.14(react@19.2.0)(typescript@5.9.3))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
+      '@commercetools-uikit/input-utils': 20.6.8(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0))(react@19.2.0)(supports-color@8.1.1)(typescript@5.9.3)
       '@commercetools-uikit/utils': 20.6.8(react@19.2.0)
       '@emotion/react': 11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.0)(supports-color@8.1.1)
@@ -14726,16 +15377,24 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
+  '@formatjs/fast-memoize@3.1.8': {}
+
   '@formatjs/icu-messageformat-parser@2.11.4':
     dependencies:
       '@formatjs/ecma402-abstract': 2.3.6
       '@formatjs/icu-skeleton-parser': 1.8.16
       tslib: 2.8.1
 
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    dependencies:
+      '@formatjs/icu-skeleton-parser': 2.1.13
+
   '@formatjs/icu-skeleton-parser@1.8.16':
     dependencies:
       '@formatjs/ecma402-abstract': 2.3.6
       tslib: 2.8.1
+
+  '@formatjs/icu-skeleton-parser@2.1.13': {}
 
   '@formatjs/intl-localematcher@0.6.2':
     dependencies:
@@ -14750,6 +15409,12 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       typescript: 5.9.3
+
+  '@formatjs/intl@6.2.3':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+      '@formatjs/icu-messageformat-parser': 3.5.23
+      intl-messageformat: 13.0.0
 
   '@github-ui/storybook-addon-performance-panel@1.3.2(@storybook/icons@2.0.2(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(supports-color@8.1.1)(typescript@5.9.3))(react@19.2.0)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))':
     dependencies:
@@ -19377,6 +20042,11 @@ snapshots:
       '@formatjs/icu-messageformat-parser': 2.11.4
       tslib: 2.8.1
 
+  intl-messageformat@13.0.0:
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.8
+      '@formatjs/icu-messageformat-parser': 3.5.23
+
   ip-address@10.7.5: {}
 
   ipaddr.js@1.9.1: {}
@@ -20894,6 +21564,14 @@ snapshots:
     dependencies:
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
+
+  react-intl@13.0.0(@types/react@19.3.3)(react@19.2.0):
+    dependencies:
+      '@formatjs/icu-messageformat-parser': 3.5.23
+      '@formatjs/intl': 6.2.3
+      '@types/react': 19.3.3
+      intl-messageformat: 13.0.0
+      react: 19.2.0
 
   react-intl@7.1.14(react@19.2.0)(typescript@5.9.3):
     dependencies:
