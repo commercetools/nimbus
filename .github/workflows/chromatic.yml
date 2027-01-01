@@ -90,7 +90,7 @@ jobs:
           (steps.changed-files.outputs.any_changed == 'true' ||
           github.event_name == 'workflow_dispatch') && github.head_ref !=
           'changeset-release/main'
-        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18
+        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           # storybookBaseDir + zip mirror chromatic.config.json (local-only);
