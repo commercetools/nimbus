@@ -227,7 +227,7 @@ overrides:
   # and @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 (^13.0.1). They
   # only use the named `glob` / `globSync` / `glob/raw` exports, which glob 14
   # keeps. Remove once these parents declare glob ^14.
-  "glob@>=11.0.0 <14": "^14.0.6"
+  "glob@>=11.0.0 <14": "^15.0.0"
   # >=7.6.6 fixes GHSA-vr58-973w-rrxh (CVE-2026-137194, unbounded recursion in
   # Any.fromObject) and GHSA-85hq-9rm8-3w8q (CVE-2026-137193, malformed input
   # decoded across message boundaries). onnxruntime-web asks for ^7.2.4, which
